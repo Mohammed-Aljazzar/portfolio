@@ -141,9 +141,23 @@ export default function AdminDashboardPage() {
     date: "2026",
     hours: 10,
     beneficiariesCount: 30,
-    descriptionAr: ""
+    descriptionAr: "",
+    descriptionEn: ""
   });
   const [showAddWorkshop, setShowAddWorkshop] = useState(false);
+  const [editingWorkshopId, setEditingWorkshopId] = useState<string | null>(null);
+  const [editingWorkshopData, setEditingWorkshopData] = useState<any>({
+    titleAr: "",
+    titleEn: "",
+    organizationAr: "",
+    organizationEn: "",
+    date: "2026",
+    hours: 10,
+    beneficiariesCount: 30,
+    descriptionAr: "",
+    descriptionEn: "",
+    isHidden: false
+  });
 
   const [newPartner, setNewPartner] = useState({
     nameAr: "",
@@ -1567,7 +1581,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* 3. Workshops (ورش العمل وإضافة ورشة) */}
+              {/* 3. Workshops (ورش العمل وإضافة وتعديل وحذف وحجب ورشة) */}
               <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                   <div>
@@ -1575,10 +1589,13 @@ export default function AdminDashboardPage() {
                       <Presentation className="w-4 h-4 text-indigo-400" />
                       <span>ورش العمل والمحاضرات المتخصصة ({workshops.length})</span>
                     </h3>
-                    <p className="text-xs text-slate-400">إدارة الورش: اسم الورشة، المؤسسة، عدد الساعات، المستفيدين، والتاريخ</p>
+                    <p className="text-xs text-slate-400">إدارة الورش بالكامل: إضافة، تعديل، حذف، وحجب من العرض مع ترجمة فورية بالذكاء الاصطناعي واختيار المؤسسة من القائمة</p>
                   </div>
                   <button
-                    onClick={() => setShowAddWorkshop(!showAddWorkshop)}
+                    onClick={() => {
+                      setShowAddWorkshop(!showAddWorkshop);
+                      setEditingWorkshopId(null);
+                    }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer w-fit"
                   >
                     <Plus className="w-4 h-4" />
@@ -1590,8 +1607,8 @@ export default function AdminDashboardPage() {
                 {showAddWorkshop && (
                   <div className="p-5 rounded-2xl bg-slate-850 border border-indigo-500/40 space-y-4 animate-in fade-in">
                     <div className="flex items-center justify-between border-b border-slate-750 pb-2">
-                      <h4 className="text-xs font-bold text-indigo-300">بيانات ورشة العمل الجديدة (عربي مع ترجمة فورية)</h4>
-                      <span className="text-[10px] text-indigo-400 font-mono">Auto Translated to English</span>
+                      <h4 className="text-xs font-bold text-indigo-300">بيانات ورشة العمل الجديدة (عربي مع ترجمة فورية بالـ AI)</h4>
+                      <span className="text-[10px] text-indigo-400 font-mono">Powered by Groq AI</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                       <div className="space-y-1">
@@ -1620,27 +1637,74 @@ export default function AdminDashboardPage() {
                           </div>
                         )}
                       </div>
+
+                      {/* Organization Dropdown + Manual Input */}
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / المركز (عربي)</label>
-                        <input
-                          type="text"
-                          value={newWorkshop.organizationAr}
-                          onChange={async (e) => {
-                            const val = e.target.value;
-                            setNewWorkshop((prev) => ({
-                              ...prev,
-                              organizationAr: val,
-                              organizationEn: translateArabicToEnglish(val)
-                            }));
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setNewWorkshop((prev) => ({ ...prev, organizationEn: apiTrans }));
-                            }
-                          }}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
-                          placeholder="مركز سديم / أكاديمية بيديا / فرصة بلس..."
-                        />
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">المؤسسة / المركز</label>
+                          <span className="text-[10px] text-indigo-400 font-mono">اختر شريكاً أو اكتب</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {trainingPartners.length > 0 && (
+                            <select
+                              value={trainingPartners.some(p => p.nameAr === newWorkshop.organizationAr) ? newWorkshop.organizationAr : ""}
+                              onChange={async (e) => {
+                                const selNameAr = e.target.value;
+                                if (!selNameAr) return;
+                                const matched = trainingPartners.find(p => p.nameAr === selNameAr);
+                                if (matched) {
+                                  setNewWorkshop((prev) => ({
+                                    ...prev,
+                                    organizationAr: matched.nameAr,
+                                    organizationEn: matched.nameEn || translateArabicToEnglish(matched.nameAr)
+                                  }));
+                                }
+                              }}
+                              className="px-2 py-2 rounded-xl bg-slate-800 border border-slate-700 text-indigo-300 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none max-w-[140px]"
+                            >
+                              <option value="">-- اختر شريكاً --</option>
+                              {trainingPartners.map((partner, pIdx) => (
+                                <option key={pIdx} value={partner.nameAr}>
+                                  {partner.nameAr}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <input
+                            type="text"
+                            value={newWorkshop.organizationAr}
+                            onChange={async (e) => {
+                              const val = e.target.value;
+                              const matched = trainingPartners.find(p => p.nameAr === val);
+                              if (matched) {
+                                setNewWorkshop((prev) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: matched.nameEn || translateArabicToEnglish(val)
+                                }));
+                              } else {
+                                setNewWorkshop((prev) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: translateArabicToEnglish(val)
+                                }));
+                                const apiTrans = await translateWithAPI(val);
+                                if (apiTrans) {
+                                  setNewWorkshop((prev) => ({ ...prev, organizationEn: apiTrans }));
+                                }
+                              }
+                            }}
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                            placeholder="مركز سديم / أكاديمية بيديا / فرصة بلس..."
+                          />
+                        </div>
+                        {newWorkshop.organizationAr && (
+                          <div className="text-[10px] font-mono text-indigo-400 px-1 truncate" dir="ltr">
+                            EN: {newWorkshop.organizationEn || translateArabicToEnglish(newWorkshop.organizationAr)}
+                          </div>
+                        )}
                       </div>
+
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">التاريخ</label>
                         <input
@@ -1670,14 +1734,33 @@ export default function AdminDashboardPage() {
                         />
                       </div>
                       <div className="space-y-1 sm:col-span-2 md:col-span-3">
-                        <label className="text-[11px] font-semibold text-slate-300">نبذة بسيطة عن الورشة (عربي)</label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">نبذة بسيطة عن الورشة (عربي)</label>
+                          <span className="text-[10px] text-indigo-400 font-mono">ترجمة تلقائية بالذكاء الاصطناعي ✓</span>
+                        </div>
                         <textarea
                           rows={2}
                           value={newWorkshop.descriptionAr}
-                          onChange={(e) => setNewWorkshop({ ...newWorkshop, descriptionAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewWorkshop((prev) => ({
+                              ...prev,
+                              descriptionAr: val,
+                              descriptionEn: prev.descriptionEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewWorkshop((prev) => ({ ...prev, descriptionEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                           placeholder="نبذة عن الورشة والمحاور العملية ومخرجات المتدربين..."
                         />
+                        {newWorkshop.descriptionEn && (
+                          <div className="text-[11px] font-mono text-indigo-300/80 px-1 truncate" dir="ltr">
+                            EN: {newWorkshop.descriptionEn}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <button
@@ -1688,7 +1771,7 @@ export default function AdminDashboardPage() {
                         }
                         const autoTitleEn = newWorkshop.titleEn || await translateWithAPI(newWorkshop.titleAr);
                         const autoOrgEn = newWorkshop.organizationEn || await translateWithAPI(newWorkshop.organizationAr);
-                        const autoDescEn = await translateWithAPI(newWorkshop.descriptionAr);
+                        const autoDescEn = newWorkshop.descriptionEn || await translateWithAPI(newWorkshop.descriptionAr);
 
                         const created: Workshop = {
                           id: `ws-${Date.now()}`,
@@ -1701,11 +1784,12 @@ export default function AdminDashboardPage() {
                           beneficiariesCount: newWorkshop.beneficiariesCount,
                           descriptionAr: newWorkshop.descriptionAr,
                           descriptionEn: autoDescEn,
-                          order: workshops.length + 1
+                          order: workshops.length + 1,
+                          isHidden: false
                         };
                         const updated = [created, ...workshops];
                         setWorkshops(updated);
-                        setNewWorkshop({ titleAr: "", titleEn: "", organizationAr: "", organizationEn: "", date: "2026", hours: 10, beneficiariesCount: 30, descriptionAr: "" });
+                        setNewWorkshop({ titleAr: "", titleEn: "", organizationAr: "", organizationEn: "", date: "2026", hours: 10, beneficiariesCount: 30, descriptionAr: "", descriptionEn: "" });
                         setShowAddWorkshop(false);
                         await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
                       }}
@@ -1716,46 +1800,296 @@ export default function AdminDashboardPage() {
                   </div>
                 )}
 
-                {/* Workshops Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {workshops.map((ws) => (
-                    <div
-                      key={ws.id}
-                      className="p-4 rounded-2xl bg-slate-850 border border-slate-800 space-y-2 hover:border-slate-700 transition-all flex flex-col justify-between"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">
-                            {ws.organizationAr}
-                          </span>
-                          <span className="text-xs font-mono text-slate-400">{ws.date}</span>
-                        </div>
-                        <h4 className="font-bold text-sm text-white">{ws.titleAr}</h4>
-                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{ws.descriptionAr || ws.summaryAr}</p>
-                        <p className="text-[10px] font-mono text-slate-500 truncate" dir="ltr">{ws.titleEn}</p>
+                {/* Edit Workshop Form */}
+                {editingWorkshopId && (
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-indigo-500/60 space-y-4 animate-in fade-in">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <div className="flex items-center gap-2">
+                        <Edit3 className="w-4 h-4 text-indigo-400" />
+                        <h4 className="text-xs font-bold text-indigo-300">تعديل بيانات ورشة العمل (مع ترجمة الذكاء الاصطناعي)</h4>
                       </div>
+                      <button
+                        onClick={() => setEditingWorkshopId(null)}
+                        className="text-xs text-slate-400 hover:text-white"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">
-                        <div className="flex items-center gap-3">
-                          <span>الساعات: {ws.hours || ws.totalHours || 0} س</span>
-                          <span>•</span>
-                          <span>المستفيدين: {ws.beneficiariesCount || ws.beneficiaries || 0}+</span>
-                        </div>
-                        <button
-                          onClick={async () => {
-                            if (confirm("حذف هذه الورشة من القائمة؟")) {
-                              const updated = workshops.filter((w) => w.id !== ws.id);
-                              setWorkshops(updated);
-                              await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">اسم الورشة (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingWorkshopData.titleAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingWorkshopData((prev: any) => ({
+                              ...prev,
+                              titleAr: val,
+                              titleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingWorkshopData((prev: any) => ({ ...prev, titleEn: apiTrans }));
                             }
                           }}
-                          className="p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                        />
+                        <div className="text-[10px] font-mono text-indigo-400 px-1 truncate" dir="ltr">
+                          EN: {editingWorkshopData.titleEn}
+                        </div>
+                      </div>
+
+                      {/* Edit Organization Dropdown + Manual Input */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">المؤسسة / المركز</label>
+                          <span className="text-[10px] text-indigo-400 font-mono">اختر شريكاً أو اكتب</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {trainingPartners.length > 0 && (
+                            <select
+                              value={trainingPartners.some(p => p.nameAr === editingWorkshopData.organizationAr) ? editingWorkshopData.organizationAr : ""}
+                              onChange={async (e) => {
+                                const selNameAr = e.target.value;
+                                if (!selNameAr) return;
+                                const matched = trainingPartners.find(p => p.nameAr === selNameAr);
+                                if (matched) {
+                                  setEditingWorkshopData((prev: any) => ({
+                                    ...prev,
+                                    organizationAr: matched.nameAr,
+                                    organizationEn: matched.nameEn || translateArabicToEnglish(matched.nameAr)
+                                  }));
+                                }
+                              }}
+                              className="px-2 py-2 rounded-xl bg-slate-800 border border-slate-700 text-indigo-300 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none max-w-[140px]"
+                            >
+                              <option value="">-- اختر شريكاً --</option>
+                              {trainingPartners.map((partner, pIdx) => (
+                                <option key={pIdx} value={partner.nameAr}>
+                                  {partner.nameAr}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <input
+                            type="text"
+                            value={editingWorkshopData.organizationAr}
+                            onChange={async (e) => {
+                              const val = e.target.value;
+                              const matched = trainingPartners.find(p => p.nameAr === val);
+                              if (matched) {
+                                setNewWorkshop((prev) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: matched.nameEn || translateArabicToEnglish(val)
+                                }));
+                              } else {
+                                setEditingWorkshopData((prev: any) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: translateArabicToEnglish(val)
+                                }));
+                                const apiTrans = await translateWithAPI(val);
+                                if (apiTrans) {
+                                  setEditingWorkshopData((prev: any) => ({ ...prev, organizationEn: apiTrans }));
+                                }
+                              }
+                            }}
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                            placeholder="مركز سديم / أكاديمية بيديا..."
+                          />
+                        </div>
+                        <div className="text-[10px] font-mono text-indigo-400 px-1 truncate" dir="ltr">
+                          EN: {editingWorkshopData.organizationEn}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">التاريخ</label>
+                        <input
+                          type="text"
+                          value={editingWorkshopData.date}
+                          onChange={(e) => setEditingWorkshopData({ ...editingWorkshopData, date: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">ساعات الورشة</label>
+                        <input
+                          type="number"
+                          value={editingWorkshopData.hours}
+                          onChange={(e) => setEditingWorkshopData({ ...editingWorkshopData, hours: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">عدد المستفيدين</label>
+                        <input
+                          type="number"
+                          value={editingWorkshopData.beneficiariesCount}
+                          onChange={(e) => setEditingWorkshopData({ ...editingWorkshopData, beneficiariesCount: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">نبذة بسيطة عن الورشة (عربي)</label>
+                          <span className="text-[10px] text-indigo-400 font-mono">ترجمة تلقائية بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editingWorkshopData.descriptionAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingWorkshopData((prev: any) => ({
+                              ...prev,
+                              descriptionAr: val,
+                              descriptionEn: prev.descriptionEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingWorkshopData((prev: any) => ({ ...prev, descriptionEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                        />
+                        {editingWorkshopData.descriptionEn && (
+                          <div className="text-[11px] font-mono text-indigo-300/80 px-1 truncate" dir="ltr">
+                            EN: {editingWorkshopData.descriptionEn}
+                          </div>
+                        )}
                       </div>
                     </div>
-                  ))}
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={async () => {
+                          const updated = workshops.map((w) =>
+                            w.id === editingWorkshopId ? { ...w, ...editingWorkshopData } : w
+                          );
+                          setWorkshops(updated);
+                          setEditingWorkshopId(null);
+                          await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-indigo-500/20"
+                      >
+                        حفظ التعديلات ونشرها
+                      </button>
+                      <button
+                        onClick={() => setEditingWorkshopId(null)}
+                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Workshops Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {workshops.map((ws) => {
+                    const isHidden = !!ws.isHidden;
+                    return (
+                      <div
+                        key={ws.id}
+                        className={`p-4 rounded-2xl bg-slate-850 border space-y-2 transition-all flex flex-col justify-between ${
+                          isHidden ? "border-amber-500/40 opacity-70 bg-amber-950/10" : "border-slate-800 hover:border-slate-700"
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">
+                              {ws.organizationAr}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {isHidden && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                  محجوبة من العرض
+                                </span>
+                              )}
+                              <span className="text-xs font-mono text-slate-400">{ws.date}</span>
+                            </div>
+                          </div>
+                          <h4 className="font-bold text-sm text-white">{ws.titleAr}</h4>
+                          <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{ws.descriptionAr || ws.summaryAr}</p>
+                          <p className="text-[10px] font-mono text-slate-500 truncate" dir="ltr">{ws.titleEn}</p>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">
+                          <div className="flex items-center gap-3">
+                            <span>الساعات: {ws.hours || ws.totalHours || 0} س</span>
+                            <span>•</span>
+                            <span>المستفيدين: {ws.beneficiariesCount || ws.beneficiaries || 0}+</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            {/* Toggle Hide / Show */}
+                            <button
+                              title={isHidden ? "إلغاء الحجب وإظهار في الموقع" : "حجب الورشة من العرض في الموقع"}
+                              onClick={async () => {
+                                const updated = workshops.map((w) =>
+                                  w.id === ws.id ? { ...w, isHidden: !w.isHidden } : w
+                                );
+                                setWorkshops(updated);
+                                await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
+                              }}
+                              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                isHidden ? "text-amber-400 bg-amber-500/10 hover:bg-amber-500/20" : "text-slate-500 hover:text-slate-300"
+                              }`}
+                            >
+                              {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+
+                            {/* Edit Button */}
+                            <button
+                              title="تعديل بيانات ورشة العمل"
+                              onClick={() => {
+                                setEditingWorkshopId(ws.id);
+                                setEditingWorkshopData({
+                                  titleAr: ws.titleAr,
+                                  titleEn: ws.titleEn,
+                                  organizationAr: ws.organizationAr,
+                                  organizationEn: ws.organizationEn,
+                                  date: ws.date,
+                                  hours: ws.hours || ws.totalHours || 10,
+                                  beneficiariesCount: ws.beneficiariesCount || ws.beneficiaries || 30,
+                                  descriptionAr: ws.descriptionAr || ws.summaryAr || "",
+                                  descriptionEn: ws.descriptionEn || ws.summaryEn || "",
+                                  isHidden: ws.isHidden
+                                });
+                                setShowAddWorkshop(false);
+                              }}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+
+                            {/* Delete Button */}
+                            <button
+                              title="حذف ورشة العمل نهائياً"
+                              onClick={async () => {
+                                if (confirm(`هل أنت متأكد من حذف ورشة "${ws.titleAr}" نهائياً؟`)) {
+                                  const updated = workshops.filter((w) => w.id !== ws.id);
+                                  setWorkshops(updated);
+                                  if (editingWorkshopId === ws.id) {
+                                    setEditingWorkshopId(null);
+                                  }
+                                  await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
+                                }
+                              }}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 

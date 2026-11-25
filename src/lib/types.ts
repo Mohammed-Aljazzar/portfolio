@@ -149,6 +149,7 @@ export interface Workshop {
   topicsAr?: string[];
   topicsEn?: string[];
   order: number;
+  isHidden?: boolean;
 }
 
 export interface SkillItem {
