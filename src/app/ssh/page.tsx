@@ -6,6 +6,7 @@ import Image from "next/image";
 import { initialData } from "@/lib/initialData";
 import { KNOWLEDGE_BASE } from "@/lib/ai/knowledgeBase";
 import { Project, Experience, TrainingProgram, Workshop, TrainingPartner } from "@/lib/types";
+import { translateArabicToEnglish } from "@/lib/autoTranslate";
 import {
   Shield,
   LayoutDashboard,
@@ -205,11 +206,66 @@ export default function AdminDashboardPage() {
     if (session === "true") {
       setIsAuthenticated(true);
     }
+
+    // Load persisted training data from API
+    fetch("/api/training")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && res?.data) {
+          if (res.data.trainingOverview) setTrainingOverview(res.data.trainingOverview);
+          if (res.data.trainingPrograms) setTrainingPrograms(res.data.trainingPrograms);
+          if (res.data.workshops) setWorkshops(res.data.workshops);
+          if (res.data.trainingPartners) setTrainingPartners(res.data.trainingPartners);
+          if (res.data.trainingOverview?.trainerPhotos) setTrainerPhotos(res.data.trainingOverview.trainerPhotos);
+        }
+      })
+      .catch((err) => console.log("Using initial training data"));
   }, []);
 
   const triggerToast = (msg: string) => {
     setSaveToast(msg);
     setTimeout(() => setSaveToast(null), 3200);
+  };
+
+  // Save all training updates to persistent backend
+  const persistTrainingData = async (
+    customOverview = trainingOverview,
+    customPrograms = trainingPrograms,
+    customWorkshops = workshops,
+    customPartners = trainingPartners,
+    customPhotos = trainerPhotos
+  ) => {
+    try {
+      const overviewToSave = {
+        ...customOverview,
+        trainerPhotos: customPhotos,
+        stats: {
+          ...customOverview.stats,
+          organizationsCount: customPartners.length,
+          programsCount: customPrograms.length,
+          workshopsCount: customWorkshops.length
+        }
+      };
+
+      const res = await fetch("/api/training", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          trainingOverview: overviewToSave,
+          trainingPrograms: customPrograms,
+          workshops: customWorkshops,
+          trainingPartners: customPartners
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        triggerToast("تم حفظ ونشر التعديلات فورياً على صفحة التدريب بالموقع! ✓");
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+      triggerToast("حدث خطأ أثناء حفظ البيانات على الخادم");
+    }
   };
 
   const handleLogin = (e: React.FormEvent) => {
@@ -808,108 +864,101 @@ export default function AdminDashboardPage() {
                   <div>
                     <h2 className="text-base font-bold text-white flex items-center gap-2">
                       <GraduationCap className="w-5 h-5 text-teal-400" />
-                      <span>بيانات المدرب والمنهجية التدريبية (Instructor & Philosophy)</span>
+                      <span>بيانات المدرب والمنهجية التدريبية</span>
                     </h2>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      التحكم الكامل بالمسمى الوظيفي التقني، الفترة الزمنية، الشارة، وفلسفة التعليم القائمة على المشاريع
+                      أدخل البيانات باللغة العربية وسيتم توليد الترجمة الإنجليزية تلقائياً وتحديث الموقع مباشرةً فور الحفظ
                     </p>
                   </div>
                   <button
-                    onClick={() => {
-                      triggerToast("تم تحديث بيانات فلسفة ومنهجية التدريب بنجاح!");
+                    onClick={async () => {
+                      const autoRoleEn = translateArabicToEnglish(trainingOverview.roleAr);
+                      const autoPeriodEn = translateArabicToEnglish(trainingOverview.periodAr);
+                      const autoMethodologyEn = translateArabicToEnglish(trainingOverview.methodologyAr || "منهجية تدريب قائمة على المشاريع");
+                      const autoPhilosophyEn = translateArabicToEnglish(trainingOverview.philosophyAr);
+                      
+                      const updated = {
+                        ...trainingOverview,
+                        roleEn: autoRoleEn,
+                        periodEn: autoPeriodEn,
+                        methodologyEn: autoMethodologyEn,
+                        philosophyEn: autoPhilosophyEn
+                      };
+                      setTrainingOverview(updated);
+                      await persistTrainingData(updated);
                     }}
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer w-fit"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all shadow-lg shadow-teal-500/20 cursor-pointer w-fit"
                   >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>حفظ التعديلات</span>
+                    <Save className="w-4 h-4" />
+                    <span>حفظ ونشر التعديلات بالموقع</span>
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300">المسمى التقني للمدرب (عربي)</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-300">المسمى التقني للمدرب (عربي)</label>
+                      <span className="text-[10px] text-teal-400 font-mono">ترجمة إنجليزية تلقائية ✓</span>
+                    </div>
                     <input
                       type="text"
                       value={trainingOverview.roleAr}
                       onChange={(e) => setTrainingOverview({ ...trainingOverview, roleAr: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       placeholder="مدرب ومحاضر تقني معتمد..."
                     />
+                    <div className="text-[11px] font-mono text-slate-400 px-1 truncate" dir="ltr">
+                      EN: {translateArabicToEnglish(trainingOverview.roleAr)}
+                    </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300">المسمى التقني للمدرب (إنجليزي)</label>
-                    <input
-                      type="text"
-                      value={trainingOverview.roleEn}
-                      onChange={(e) => setTrainingOverview({ ...trainingOverview, roleEn: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                      dir="ltr"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300">الفترة الزمنية من وإلى (عربي)</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-300">الفترة الزمنية من وإلى (عربي)</label>
+                      <span className="text-[10px] text-teal-400 font-mono">ترجمة إنجليزية تلقائية ✓</span>
+                    </div>
                     <input
                       type="text"
                       value={trainingOverview.periodAr}
                       onChange={(e) => setTrainingOverview({ ...trainingOverview, periodAr: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       placeholder="يناير 2026 – الآن"
                     />
+                    <div className="text-[11px] font-mono text-slate-400 px-1 truncate" dir="ltr">
+                      EN: {translateArabicToEnglish(trainingOverview.periodAr)}
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300">الفترة الزمنية (إنجليزي)</label>
-                    <input
-                      type="text"
-                      value={trainingOverview.periodEn}
-                      onChange={(e) => setTrainingOverview({ ...trainingOverview, periodEn: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
-                      dir="ltr"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300">عنوان المنهجية / الشارة (عربي)</label>
+                  <div className="space-y-1.5 md:col-span-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-300">عنوان المنهجية / الشارة البارزة (عربي)</label>
+                      <span className="text-[10px] text-teal-400 font-mono">ترجمة إنجليزية تلقائية ✓</span>
+                    </div>
                     <input
                       type="text"
                       value={trainingOverview.methodologyAr || "منهجية تدريب قائمة على المشاريع"}
                       onChange={(e) => setTrainingOverview({ ...trainingOverview, methodologyAr: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                     />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300">عنوان المنهجية (إنجليزي)</label>
-                    <input
-                      type="text"
-                      value={trainingOverview.methodologyEn || "Project-Based Pedagogy"}
-                      onChange={(e) => setTrainingOverview({ ...trainingOverview, methodologyEn: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                      dir="ltr"
-                    />
+                    <div className="text-[11px] font-mono text-slate-400 px-1 truncate" dir="ltr">
+                      EN: {translateArabicToEnglish(trainingOverview.methodologyAr || "منهجية تدريب قائمة على المشاريع")}
+                    </div>
                   </div>
 
                   <div className="space-y-1.5 md:col-span-2">
-                    <label className="text-xs font-bold text-slate-300">الوصف وفلسفة التدريب (عربي)</label>
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-300">الوصف وفلسفة التدريب (عربي فقط)</label>
+                      <span className="text-[10px] text-teal-400 font-mono">ترجمة إنجليزية احترافية فورية تلقائية ✓</span>
+                    </div>
                     <textarea
                       rows={3}
                       value={trainingOverview.philosophyAr}
                       onChange={(e) => setTrainingOverview({ ...trainingOverview, philosophyAr: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs leading-relaxed"
+                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs leading-relaxed focus:ring-1 focus:ring-teal-500 focus:outline-none"
                     />
-                  </div>
-
-                  <div className="space-y-1.5 md:col-span-2">
-                    <label className="text-xs font-bold text-slate-300">الوصف وفلسفة التدريب (إنجليزي)</label>
-                    <textarea
-                      rows={3}
-                      value={trainingOverview.philosophyEn}
-                      onChange={(e) => setTrainingOverview({ ...trainingOverview, philosophyEn: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs leading-relaxed"
-                      dir="ltr"
-                    />
+                    <div className="text-[11px] font-mono text-slate-400 p-2.5 rounded-lg bg-slate-850 border border-slate-800 line-clamp-2" dir="ltr">
+                      {translateArabicToEnglish(trainingOverview.philosophyAr)}
+                    </div>
                   </div>
                 </div>
 
@@ -917,12 +966,13 @@ export default function AdminDashboardPage() {
                 <div className="p-4 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 text-teal-300 font-bold">
                     <Sparkles className="w-4 h-4" />
-                    <span>إحصائيات التدريب المحسوبة تلقائياً على الموقع:</span>
+                    <span>إحصائيات التدريب المحسوبة ديناميكياً على الموقع:</span>
                   </div>
                   <div className="flex flex-wrap gap-4 font-mono font-semibold text-slate-300">
                     <span>الشركاء والمؤسسات: <strong className="text-white">+{trainingPartners.length}</strong></span>
-                    <span>الدورات: <strong className="text-white">+{trainingPrograms.length}</strong></span>
-                    <span>الورش: <strong className="text-white">+{workshops.length}</strong></span>
+                    <span>الدورات التدريبية: <strong className="text-white">+{trainingPrograms.length}</strong></span>
+                    <span>ورش العمل: <strong className="text-white">+{workshops.length}</strong></span>
+                    <span>معرض الصور: <strong className="text-white">+{trainerPhotos.length}</strong></span>
                   </div>
                 </div>
               </div>
@@ -933,9 +983,9 @@ export default function AdminDashboardPage() {
                   <div>
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-teal-400" />
-                      <span>الدورات التدريبية المعتمدة ({trainingPrograms.length})</span>
+                      <span>الدورات والبرامج التدريبية ({trainingPrograms.length})</span>
                     </h3>
-                    <p className="text-xs text-slate-400">إدارة الدورات: اسم الدورة، المؤسسة، الأفواج، الساعات، النبذة، والمتدربين</p>
+                    <p className="text-xs text-slate-400">إدارة الدورات: اسم الدورة، المؤسسة، عدد الأفواج، الساعات، النبذة، والمتدربين</p>
                   </div>
                   <button
                     onClick={() => setShowAddProgram(!showAddProgram)}
@@ -949,7 +999,10 @@ export default function AdminDashboardPage() {
                 {/* Add Program Form */}
                 {showAddProgram && (
                   <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/40 space-y-4 animate-in fade-in">
-                    <h4 className="text-xs font-bold text-teal-300">بيانات الدورة التدريبية الجديدة</h4>
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <h4 className="text-xs font-bold text-teal-300">إضافة دورة تدريبية جديدة (الإدخال بالعربي مع ترجمة فورية)</h4>
+                      <span className="text-[10px] text-teal-400 font-mono">Auto Translated to English</span>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">اسم الدورة (عربي)</label>
@@ -957,29 +1010,18 @@ export default function AdminDashboardPage() {
                           type="text"
                           value={newProgram.titleAr}
                           onChange={(e) => setNewProgram({ ...newProgram, titleAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          placeholder="مثال: دبلوم تطوير واجهات المستخدم..."
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="مثال: دبلوم تطوير الواجهات الأمامية..."
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">اسم الدورة (إنجليزي)</label>
-                        <input
-                          type="text"
-                          value={newProgram.titleEn}
-                          onChange={(e) => setNewProgram({ ...newProgram, titleEn: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          dir="ltr"
-                          placeholder="Frontend Engineering..."
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية</label>
+                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية (عربي)</label>
                         <input
                           type="text"
                           value={newProgram.organizationAr}
                           onChange={(e) => setNewProgram({ ...newProgram, organizationAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          placeholder="أكاديمية بيديا / فرصة بلس..."
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="أكاديمية بيديا / مركز سديم / فرصة بلس..."
                         />
                       </div>
                       <div className="space-y-1">
@@ -992,7 +1034,7 @@ export default function AdminDashboardPage() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">ساعات الدورة</label>
+                        <label className="text-[11px] font-semibold text-slate-300">إجمالي ساعات الدورة</label>
                         <input
                           type="number"
                           value={newProgram.totalHours}
@@ -1010,44 +1052,51 @@ export default function AdminDashboardPage() {
                         />
                       </div>
                       <div className="space-y-1 sm:col-span-2 md:col-span-3">
-                        <label className="text-[11px] font-semibold text-slate-300">نبذة عن التدريب والمحاور</label>
+                        <label className="text-[11px] font-semibold text-slate-300">نبذة عن التدريب والمحاور (عربي)</label>
                         <textarea
                           rows={2}
                           value={newProgram.descriptionAr}
                           onChange={(e) => setNewProgram({ ...newProgram, descriptionAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          placeholder="وصف مختصر للبرنامج التدريبي ومخرجاته..."
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="وصف مختصر للبرنامج التدريبي ومخرجاته وسوق العمل..."
                         />
                       </div>
                     </div>
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         if (!newProgram.titleAr || !newProgram.organizationAr) {
-                          alert("يرجى ملء اسم الدورة والمؤسسة على الأقل");
+                          alert("يرجى ملء اسم الدورة والمؤسسة");
                           return;
                         }
-                        const created = {
+                        const autoTitleEn = translateArabicToEnglish(newProgram.titleAr);
+                        const autoOrgEn = translateArabicToEnglish(newProgram.organizationAr);
+                        const autoDescEn = translateArabicToEnglish(newProgram.descriptionAr);
+                        
+                        const created: TrainingProgram = {
                           id: `prog-${Date.now()}`,
                           titleAr: newProgram.titleAr,
-                          titleEn: newProgram.titleEn || newProgram.titleAr,
+                          titleEn: autoTitleEn,
                           organizationAr: newProgram.organizationAr,
-                          organizationEn: newProgram.organizationAr,
+                          organizationEn: autoOrgEn,
                           category: "tech",
                           batchesCount: newProgram.batchesCount,
                           totalHours: newProgram.totalHours,
                           traineesCount: newProgram.traineesCount,
                           descriptionAr: newProgram.descriptionAr,
-                          descriptionEn: newProgram.descriptionAr,
+                          descriptionEn: autoDescEn,
+                          topicsAr: [],
+                          topicsEn: [],
                           order: trainingPrograms.length + 1
                         };
-                        setTrainingPrograms([created, ...trainingPrograms]);
+                        const updated = [created, ...trainingPrograms];
+                        setTrainingPrograms(updated);
                         setNewProgram({ titleAr: "", titleEn: "", organizationAr: "", batchesCount: 1, totalHours: 40, traineesCount: 25, descriptionAr: "" });
                         setShowAddProgram(false);
-                        triggerToast("تمت إضافة الدورة التدريبية بنجاح!");
+                        await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
                       }}
-                      className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
                     >
-                      تأكيد وحفظ الدورة
+                      تأكيد وحفظ الدورة ونشرها
                     </button>
                   </div>
                 )}
@@ -1070,6 +1119,7 @@ export default function AdminDashboardPage() {
                         </div>
                         <h4 className="font-bold text-sm text-white">{prog.titleAr}</h4>
                         <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{prog.descriptionAr}</p>
+                        <p className="text-[10px] font-mono text-slate-500 truncate" dir="ltr">{prog.titleEn}</p>
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">
@@ -1079,10 +1129,11 @@ export default function AdminDashboardPage() {
                           <span>+{prog.traineesCount} متدرب</span>
                         </div>
                         <button
-                          onClick={() => {
+                          onClick={async () => {
                             if (confirm("حذف هذه الدورة من القائمة؟")) {
-                              setTrainingPrograms(trainingPrograms.filter((p) => p.id !== prog.id));
-                              triggerToast("تم حذف الدورة بنجاح");
+                              const updated = trainingPrograms.filter((p) => p.id !== prog.id);
+                              setTrainingPrograms(updated);
+                              await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
                             }
                           }}
                           className="p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
@@ -1117,7 +1168,10 @@ export default function AdminDashboardPage() {
                 {/* Add Workshop Form */}
                 {showAddWorkshop && (
                   <div className="p-5 rounded-2xl bg-slate-850 border border-indigo-500/40 space-y-4 animate-in fade-in">
-                    <h4 className="text-xs font-bold text-indigo-300">بيانات ورشة العمل الجديدة</h4>
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <h4 className="text-xs font-bold text-indigo-300">بيانات ورشة العمل الجديدة (عربي مع ترجمة فورية)</h4>
+                      <span className="text-[10px] text-indigo-400 font-mono">Auto Translated to English</span>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">اسم الورشة (عربي)</label>
@@ -1125,17 +1179,17 @@ export default function AdminDashboardPage() {
                           type="text"
                           value={newWorkshop.titleAr}
                           onChange={(e) => setNewWorkshop({ ...newWorkshop, titleAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          placeholder="مثال: ورشة صناعة السيرة الذاتية ATS..."
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          placeholder="مثال: ورشة صناعة السيرة الذاتية الاحترافية ATS..."
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / المركز</label>
+                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / المركز (عربي)</label>
                         <input
                           type="text"
                           value={newWorkshop.organizationAr}
                           onChange={(e) => setNewWorkshop({ ...newWorkshop, organizationAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                           placeholder="مركز سديم / أكاديمية بيديا / فرصة بلس..."
                         />
                       </div>
@@ -1168,43 +1222,48 @@ export default function AdminDashboardPage() {
                         />
                       </div>
                       <div className="space-y-1 sm:col-span-2 md:col-span-3">
-                        <label className="text-[11px] font-semibold text-slate-300">نبذة بسيطة عن الورشة</label>
+                        <label className="text-[11px] font-semibold text-slate-300">نبذة بسيطة عن الورشة (عربي)</label>
                         <textarea
                           rows={2}
                           value={newWorkshop.descriptionAr}
                           onChange={(e) => setNewWorkshop({ ...newWorkshop, descriptionAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          placeholder="نبذة عن الورشة والمحاور..."
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          placeholder="نبذة عن الورشة والمحاور العملية ومخرجات المتدربين..."
                         />
                       </div>
                     </div>
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         if (!newWorkshop.titleAr || !newWorkshop.organizationAr) {
                           alert("يرجى إدخال اسم الورشة والمؤسسة");
                           return;
                         }
-                        const created = {
+                        const autoTitleEn = translateArabicToEnglish(newWorkshop.titleAr);
+                        const autoOrgEn = translateArabicToEnglish(newWorkshop.organizationAr);
+                        const autoDescEn = translateArabicToEnglish(newWorkshop.descriptionAr);
+
+                        const created: Workshop = {
                           id: `ws-${Date.now()}`,
                           titleAr: newWorkshop.titleAr,
-                          titleEn: newWorkshop.titleEn || newWorkshop.titleAr,
+                          titleEn: autoTitleEn,
                           organizationAr: newWorkshop.organizationAr,
-                          organizationEn: newWorkshop.organizationAr,
+                          organizationEn: autoOrgEn,
                           date: newWorkshop.date,
                           hours: newWorkshop.hours,
                           beneficiariesCount: newWorkshop.beneficiariesCount,
                           descriptionAr: newWorkshop.descriptionAr,
-                          descriptionEn: newWorkshop.descriptionAr,
+                          descriptionEn: autoDescEn,
                           order: workshops.length + 1
                         };
-                        setWorkshops([created, ...workshops]);
+                        const updated = [created, ...workshops];
+                        setWorkshops(updated);
                         setNewWorkshop({ titleAr: "", titleEn: "", organizationAr: "", date: "2026", hours: 10, beneficiariesCount: 30, descriptionAr: "" });
                         setShowAddWorkshop(false);
-                        triggerToast("تمت إضافة ورشة العمل بنجاح!");
+                        await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
                       }}
-                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-indigo-500/20"
                     >
-                      تأكيد وحفظ الورشة
+                      تأكيد وحفظ الورشة ونشرها
                     </button>
                   </div>
                 )}
@@ -1225,6 +1284,7 @@ export default function AdminDashboardPage() {
                         </div>
                         <h4 className="font-bold text-sm text-white">{ws.titleAr}</h4>
                         <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{ws.descriptionAr || ws.summaryAr}</p>
+                        <p className="text-[10px] font-mono text-slate-500 truncate" dir="ltr">{ws.titleEn}</p>
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">
@@ -1234,10 +1294,11 @@ export default function AdminDashboardPage() {
                           <span>المستفيدين: {ws.beneficiariesCount || ws.beneficiaries || 0}+</span>
                         </div>
                         <button
-                          onClick={() => {
+                          onClick={async () => {
                             if (confirm("حذف هذه الورشة من القائمة؟")) {
-                              setWorkshops(workshops.filter((w) => w.id !== ws.id));
-                              triggerToast("تم حذف الورشة بنجاح");
+                              const updated = workshops.filter((w) => w.id !== ws.id);
+                              setWorkshops(updated);
+                              await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
                             }
                           }}
                           className="p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
@@ -1272,30 +1333,23 @@ export default function AdminDashboardPage() {
                 {/* Add Partner Form */}
                 {showAddPartner && (
                   <div className="p-4 rounded-2xl bg-slate-850 border border-blue-500/40 space-y-3 animate-in fade-in">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <h4 className="text-xs font-bold text-blue-300">إضافة شريك جديد (عربي مع ترجمة فورية)</h4>
+                      <span className="text-[10px] text-blue-400 font-mono">Auto Translated to English</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">اسم المؤسسة (عربي)</label>
                         <input
                           type="text"
                           value={newPartner.nameAr}
                           onChange={(e) => setNewPartner({ ...newPartner, nameAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
                           placeholder="مركز سديم / أكاديمية بيديا..."
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">اسم المؤسسة (إنجليزي)</label>
-                        <input
-                          type="text"
-                          value={newPartner.nameEn}
-                          onChange={(e) => setNewPartner({ ...newPartner, nameEn: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          dir="ltr"
-                          placeholder="Pidea Academy / Sadeem Center..."
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">رابط مسار الشعار</label>
+                        <label className="text-[11px] font-semibold text-slate-300">رابط مسار الشعار (Logo)</label>
                         <input
                           type="text"
                           value={newPartner.logoUrl}
@@ -1306,19 +1360,30 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         if (!newPartner.nameAr) {
                           alert("يرجى إدخال اسم المؤسسة");
                           return;
                         }
-                        setTrainingPartners([...trainingPartners, { ...newPartner }]);
+                        const autoNameEn = translateArabicToEnglish(newPartner.nameAr);
+                        const createdPartner = {
+                          nameAr: newPartner.nameAr,
+                          nameEn: autoNameEn,
+                          roleAr: "شريك تدريبي معتمد",
+                          roleEn: "Certified Training Partner",
+                          descriptionAr: "",
+                          descriptionEn: "",
+                          logoUrl: newPartner.logoUrl
+                        };
+                        const updated = [...trainingPartners, createdPartner];
+                        setTrainingPartners(updated);
                         setNewPartner({ nameAr: "", nameEn: "", roleAr: "شريك تدريبي", descriptionAr: "", logoUrl: "/assets/images/partners/pidea-logo.webp" });
                         setShowAddPartner(false);
-                        triggerToast("تمت إضافة المؤسسة الشريكة وتحديث الإحصائيات تلقائياً!");
+                        await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
                       }}
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-blue-500/20"
                     >
-                      تأكيد وحفظ الشريك
+                      تأكيد وحفظ الشريك ونشره
                     </button>
                   </div>
                 )}
@@ -1331,10 +1396,11 @@ export default function AdminDashboardPage() {
                         <div className="text-[11px] text-slate-400 font-mono truncate">{partner.nameEn}</div>
                       </div>
                       <button
-                        onClick={() => {
+                        onClick={async () => {
                           if (confirm("حذف هذه المؤسسة الشريكة؟")) {
-                            setTrainingPartners(trainingPartners.filter((_, i) => i !== pIdx));
-                            triggerToast("تم حذف المؤسسة الشريكة");
+                            const updated = trainingPartners.filter((_, i) => i !== pIdx);
+                            setTrainingPartners(updated);
+                            await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
                           }
                         }}
                         className="p-1.5 text-slate-500 hover:text-red-400 transition-colors shrink-0 cursor-pointer"
@@ -1368,26 +1434,19 @@ export default function AdminDashboardPage() {
                 {/* Add Photo Form */}
                 {showAddPhoto && (
                   <div className="p-4 rounded-2xl bg-slate-850 border border-emerald-500/40 space-y-3 animate-in fade-in">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <h4 className="text-xs font-bold text-emerald-300">إضافة صورة جديدة للمعرض (عربي مع ترجمة فورية)</h4>
+                      <span className="text-[10px] text-emerald-400 font-mono">Auto Translated to English</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">عنوان الصورة (عربي)</label>
                         <input
                           type="text"
                           value={newPhoto.captionAr}
                           onChange={(e) => setNewPhoto({ ...newPhoto, captionAr: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          placeholder="المهندس محمد الجزار — مدرب معتمد..."
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">عنوان الصورة (إنجليزي)</label>
-                        <input
-                          type="text"
-                          value={newPhoto.captionEn}
-                          onChange={(e) => setNewPhoto({ ...newPhoto, captionEn: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-                          dir="ltr"
-                          placeholder="Delivering technical training..."
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none"
+                          placeholder="المهندس محمد الجزار — مدرب معتمد أثناء الشرح العملي..."
                         />
                       </div>
                       <div className="space-y-1">
@@ -1402,25 +1461,27 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
                     <button
-                      onClick={() => {
+                      onClick={async () => {
                         if (!newPhoto.captionAr || !newPhoto.src) {
                           alert("يرجى إدخال عنوان ومسار الصورة");
                           return;
                         }
+                        const autoCaptionEn = translateArabicToEnglish(newPhoto.captionAr);
                         const created = {
                           id: `photo-${Date.now()}`,
                           src: newPhoto.src,
                           captionAr: newPhoto.captionAr,
-                          captionEn: newPhoto.captionEn || newPhoto.captionAr
+                          captionEn: autoCaptionEn
                         };
-                        setTrainerPhotos([...trainerPhotos, created]);
+                        const updated = [...trainerPhotos, created];
+                        setTrainerPhotos(updated);
                         setNewPhoto({ captionAr: "", captionEn: "", src: "/assets/images/training/trainer-1.png" });
                         setShowAddPhoto(false);
-                        triggerToast("تمت إضافة الصورة لشريط المعرض بنجاح!");
+                        await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
                       }}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
                     >
-                      تأكيد وحفظ الصورة
+                      تأكيد وحفظ الصورة ونشرها
                     </button>
                   </div>
                 )}
@@ -1435,10 +1496,11 @@ export default function AdminDashboardPage() {
                           className="w-full h-full object-cover object-top"
                         />
                         <button
-                          onClick={() => {
+                          onClick={async () => {
                             if (confirm("حذف هذه الصورة من شريط المعرض؟")) {
-                              setTrainerPhotos(trainerPhotos.filter((_, i) => i !== pIdx));
-                              triggerToast("تم حذف الصورة من المعرض");
+                              const updated = trainerPhotos.filter((_, i) => i !== pIdx);
+                              setTrainerPhotos(updated);
+                              await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
                             }
                           }}
                           className="absolute top-2 left-2 p-1.5 rounded-lg bg-red-600/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
@@ -1448,7 +1510,7 @@ export default function AdminDashboardPage() {
                         </button>
                       </div>
                       <div className="text-xs font-bold text-white truncate">{photo.captionAr}</div>
-                      <div className="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{photo.src}</div>
+                      <div className="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{photo.captionEn}</div>
                     </div>
                   ))}
                 </div>

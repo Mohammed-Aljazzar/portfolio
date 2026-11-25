@@ -1,0 +1,263 @@
+{
+  "trainingOverview": {
+    "roleAr": "مدرب ومحاضر تقني معتمد (خبير أنظمة)",
+    "roleEn": "Certified Technical Trainer & Instructor (Systems Expert)",
+    "periodAr": "ديسمبر 2025 – الآن",
+    "periodEn": "December 2025 – Present",
+    "methodologyAr": "منهجية تدريب قائمة على المشاريع",
+    "methodologyEn": "Project-Based Pedagogy",
+    "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. ",
+    "philosophyEn": "I firmly believe that genuine technical education is built on direct hands-on experience and real-world projects (Project-Based Learning). Rather than only lecturing theoretical concepts, I mentor learners from the first line of code to deploying production-ready applications, empowering them with practical tools and readiness for the job market and global freelancing.",
+    "stats": {
+      "programsCount": 6,
+      "workshopsCount": 6,
+      "organizationsCount": 5,
+      "traineesCount": 650,
+      "trainingHours": 480
+    },
+    "trainerPhotos": [
+      {
+        "id": "photo-1",
+        "src": "/assets/images/training/trainer-1.png",
+        "captionAr": "المهندس محمد الجزار — مدرب ومحاضر تقني معتمد",
+        "captionEn": "Eng. Mohammed Aljazzar — Certified Technical Instructor"
+      },
+      {
+        "id": "photo-2",
+        "src": "/assets/images/training/trainer-2.png",
+        "captionAr": "تقديم الورش التقنية والتدريب العملي المباشر",
+        "captionEn": "Delivering hands-on technical workshops & training"
+      },
+      {
+        "id": "photo-3",
+        "src": "/assets/images/training/trainer-3.jpg",
+        "captionAr": "تمكين الكفاءات وتوجيه المتدربين نحو سوق العمل",
+        "captionEn": "Empowering tech talent & career mentorship"
+      },
+      {
+        "id": "photo-1795607971569",
+        "src": "/assets/images/training/trainer-1.png",
+        "captionAr": "مبادرة فراسة الرقمية ",
+        "captionEn": "مبادرة فراسة الرقمية"
+      }
+    ]
+  },
+  "trainingPartners": [
+    {
+      "nameAr": "مركز السراج التعليمي",
+      "nameEn": "Al-Siraj Educational Center",
+      "roleAr": "شريك تدريبي في البرامج التقنية والمهنية",
+      "roleEn": "Technical & Vocational Training Partner",
+      "descriptionAr": "تنفيذ برامج تدريبية تخصصية لتأهيل الكوادر والشباب في المهارات البرمجية والتقنية الحديثة.",
+      "descriptionEn": "Delivering specialized vocational programs to equip learners with modern software & tech skills.",
+      "logoUrl": "/assets/images/partners/alsiraj-logo.png",
+      "websiteUrl": null
+    },
+    {
+      "nameAr": "شركة SkillUp",
+      "nameEn": "SkillUp Company",
+      "roleAr": "شريك تدريب وتأهيل الكفاءات لسوق العمل",
+      "roleEn": "Training & Career Upskilling Partner",
+      "descriptionAr": "تنفيذ برامج تدريبية متقدمة في البرمجة وتأهيل الشباب لسوق العمل الحر والتوظيف عن بُعد.",
+      "descriptionEn": "Delivering advanced bootcamps in programming and preparing emerging talent for global remote work.",
+      "logoUrl": "/assets/images/partners/skillup-logo.png",
+      "websiteUrl": "https://skillup.org"
+    },
+    {
+      "nameAr": "مؤسسة فرصة بلس",
+      "nameEn": "Forsa Plus Foundation",
+      "roleAr": "شريك تمكين وتطوير الكفاءات التقنية",
+      "roleEn": "Tech Empowerment & Upskilling Partner",
+      "descriptionAr": "شراكة استراتيجية لتقديم ورش ودورات مكثفة تسهم في فتح فرص عمل وتطوير المهارات الرقمية.",
+      "descriptionEn": "Strategic partnership delivering intensive workshops and tech diplomas creating career opportunities.",
+      "logoUrl": "/assets/images/partners/forsaplus-logo.jpg",
+      "websiteUrl": null
+    },
+    {
+      "nameAr": "أكاديمية بيديا (Pidea Academy)",
+      "nameEn": "Pidea Academy",
+      "roleAr": "شريك تدريبي رئيسي في برامج تطوير الويب وUI/UX وأنظمة الأعمال",
+      "roleEn": "Principal Training Partner in Web Dev, UI/UX & Enterprise Systems",
+      "descriptionAr": "شراكة ممتدة في تقديم دبلومات تطوير البرمجيات وتصميم المنتجات وتوجيه المتدربين نحو سوق العمل والعمل الحر.",
+      "descriptionEn": "Long-standing collaboration delivering professional software diplomas, UI/UX sprints, and career mentorship.",
+      "logoUrl": "/assets/images/partners/pidea-logo.webp",
+      "websiteUrl": "https://pidea.co"
+    },
+    {
+      "nameAr": "مركز سديم للتدريب والتطوير",
+      "nameEn": "Sadeem Training & Development Center",
+      "roleAr": "شريك تأهيل الكوادر والتطوير المهني",
+      "roleEn": "Career Readiness & Professional Development Partner",
+      "descriptionAr": "تقديم ورش عمل تدريبية متخصصة في إعداد السير الذاتية الاحترافية والجاهزية لسوق العمل.",
+      "descriptionEn": "Delivering specialized workshops in professional resume crafting and career readiness.",
+      "logoUrl": "/assets/images/partners/sadeem-logo.png",
+      "websiteUrl": null
+    }
+  ],
+  "trainingPrograms": [
+    {
+      "id": "prog-icdl-pidea",
+      "titleAr": "دبلوم قيادة الحاسوب الدولي المتقدم (ICDL)",
+      "titleEn": "Advanced ICDL Digital Productivity Program",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "category": "productivity",
+      "batchesCount": 6,
+      "totalHours": 50,
+      "traineesCount": 160,
+      "descriptionAr": "برنامج تدريبي مكثف تم تخريج ما يقارب 6 أفواج منه، يركز على التطبيقات المكتبية المتقدمة، معالجة النصوص، الجداول الإلكترونية، وإدارة الملفات والإنتاجية الرقمية.",
+      "descriptionEn": "Comprehensive digital productivity diploma executed across ~6 batches, covering advanced office productivity suites, data sheets, and document management.",
+      "order": 1
+    },
+    {
+      "id": "prog-ai-pidea",
+      "titleAr": "دورة الذكاء الاصطناعي وتطبيقاته العملية للمحترفين",
+      "titleEn": "Applied Artificial Intelligence for Professionals",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "category": "ai",
+      "batchesCount": 4,
+      "totalHours": 45,
+      "traineesCount": 120,
+      "descriptionAr": "تم تقديمها 4 مرات، تغطي أدوات ونماذج الذكاء الاصطناعي التوليدي، هندسة الأوامر المتقدمة (Prompt Engineering)، وأتمتة المهام اليومية وصناعة المحتوى الرقمي.",
+      "descriptionEn": "Delivered across 4 distinct cohorts, exploring generative AI models, prompt engineering, task automation, and intelligent creative workflows.",
+      "order": 2
+    },
+    {
+      "id": "prog-freelance-pidea",
+      "titleAr": "دورة مهارات واحتراف العمل الحر (Freelancing Mastery)",
+      "titleEn": "Freelancing Skills & Career Mastery",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "category": "career",
+      "batchesCount": 4,
+      "totalHours": 40,
+      "traineesCount": 115,
+      "descriptionAr": "تأهيل وتدريب عملي على منصات العمل الحر، بناء الملف التعريفي الجاذب، صياغة عروض المشاريع المقنعة (Proposals)، التفاوض المالي، وإدارة العقود مع العملاء الدوليين.",
+      "descriptionEn": "Practical mentorship for freelancing platforms, crafting winning proposals, project pricing, client communication, and contract execution.",
+      "order": 3
+    },
+    {
+      "id": "prog-uiux-pidea",
+      "titleAr": "دورة تصميم تجربة وواجهة المستخدم الاحترافية (UI / UX)",
+      "titleEn": "Professional UI/UX Design & Product Experience",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "category": "design",
+      "batchesCount": 3,
+      "totalHours": 55,
+      "traineesCount": 85,
+      "descriptionAr": "تدريب عملي متكامل على مبادئ التفكير التصميمي، بحوث المستخدم، بناء النماذج التفاعلية بـ Figma، إنشاء أنظمة التصميم (Design Systems) وتسليم التصاميم للمطورين.",
+      "descriptionEn": "Hands-on UI/UX curriculum from design thinking and user journeys to interactive prototyping with Figma, design systems, and developer handoffs.",
+      "order": 4
+    },
+    {
+      "id": "prog-meta-ads-pidea",
+      "titleAr": "دورة الحملات والإعلانات الممولة باستخدام Meta Ads",
+      "titleEn": "Paid Performance Advertising via Meta Ads",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "category": "marketing",
+      "batchesCount": 2,
+      "totalHours": 35,
+      "traineesCount": 65,
+      "descriptionAr": "تدريب تطبيقي على إعداد وإدارة الحملات الإعلانية الممولة عبر Meta Ads Manager (Facebook & Instagram)، استراتيجيات الاستهداف الدقيق، تحسين الـ ROAS، وتتبع التحويلات.",
+      "descriptionEn": "Practical mastery of Meta Ads Manager, precision audience targeting, pixel configuration, campaign budget optimization, and conversion tracking.",
+      "order": 5
+    },
+    {
+      "id": "prog-icdl-forsa",
+      "titleAr": "كورس قيادة الحاسوب والمهارات المكتبية (ICDL)",
+      "titleEn": "ICDL Computer & Workplace Literacy Course",
+      "organizationAr": "مؤسسة فرصة بلس (Forsa Plus)",
+      "organizationEn": "Forsa Plus Foundation",
+      "category": "productivity",
+      "batchesCount": 2,
+      "totalHours": 40,
+      "traineesCount": 60,
+      "descriptionAr": "دورة تدريبية موجهة لتطوير المهارات الحاسوبية الأساسية والمكتبية، وإتقان برامج الأوفيس والتعامل مع الإنترنت والأنظمة الرقمية في بيئة العمل.",
+      "descriptionEn": "Foundational and intermediate digital competency training focusing on office applications, data management, and digital communication in the workplace.",
+      "order": 6
+    }
+  ],
+  "workshops": [
+    {
+      "id": "ws-resume-sadeem-pidea",
+      "titleAr": "ورشة صناعة السيرة الذاتية الاحترافية والجاهزية الوظيفية (ATS Resume)",
+      "titleEn": "Professional ATS Resume Building & Career Readiness",
+      "organizationAr": "مركز سديم & أكاديمية بيديا",
+      "organizationEn": "Sadeem Center & Pidea Academy",
+      "date": "2026",
+      "hours": 5,
+      "beneficiariesCount": 85,
+      "descriptionAr": "ورشة تدريبية تطبيقية متقدمة في كتابة وصياغة السيرة الذاتية المتوافقة مع أنظمة تتبع المتقدمين (ATS)، إبراز المشاريع التقنية والمهارات البرمجية، استفاد منها أكثر من 85 خريجاً وباحثاً عن عمل.",
+      "descriptionEn": "Hands-on ATS resume masterclass focusing on technical experience framing, keyword optimization, and portfolio presentation, benefiting over 85 attendees.",
+      "order": 1
+    },
+    {
+      "id": "ws-ai-cinema-siraj",
+      "titleAr": "إنتاج الأفلام السينمائية والمحتوى البصري بالذكاء الاصطناعي",
+      "titleEn": "Cinematic Filmmaking & Visual Storytelling with AI",
+      "organizationAr": "مركز السراج التعليمي",
+      "organizationEn": "Al-Siraj Educational Center",
+      "date": "2026",
+      "hours": 6,
+      "beneficiariesCount": 55,
+      "descriptionAr": "ورشة عمل تخصصية وإبداعية تناولت تقنيات توليد المشاهد السينمائية، كتابة السيناريو الإبداعي وتطوير الشخصيات البصرية والمؤثرات الصوتية باستخدام أحدث نماذج الذكاء الاصطناعي التوليدي.",
+      "descriptionEn": "Creative specialized workshop on generating cinematic visual scenes, AI scriptwriting, character consistency, and sound design using generative AI models.",
+      "order": 2
+    },
+    {
+      "id": "ws-computer-skills-forsa",
+      "titleAr": "ورشة المهارات الحاسوبية المتقدمة والكفاءة الرقمية",
+      "titleEn": "Advanced Computer Literacy & Digital Fluency Workshop",
+      "organizationAr": "مؤسسة فرصة بلس (Forsa Plus)",
+      "organizationEn": "Forsa Plus Foundation",
+      "date": "2026",
+      "hours": 4,
+      "beneficiariesCount": 45,
+      "descriptionAr": "جلسة تطبيقية تفاعلية ركزت على اختصارات الإنتاجية، حل المشكلات التقنية الشائعة، إدارة الملفات السحابية، ورفع الكفاءة التشغيلية لمستخدمي الحاسوب.",
+      "descriptionEn": "Interactive practical session on computer shortcuts, common technical troubleshooting, cloud storage management, and day-to-day digital proficiency.",
+      "order": 3
+    },
+    {
+      "id": "ws-ai-usages-forsa",
+      "titleAr": "ورشة الذكاء الاصطناعي واستخداماته العملية في الحياة والعمل",
+      "titleEn": "Artificial Intelligence: Practical Usages in Work & Daily Life",
+      "organizationAr": "مؤسسة فرصة بلس (Forsa Plus)",
+      "organizationEn": "Forsa Plus Foundation",
+      "date": "2026",
+      "hours": 5,
+      "beneficiariesCount": 60,
+      "descriptionAr": "ورشة شاملة استعرضت أحدث أدوات الـ AI التوليدي، وتطبيقاته المباشرة في تسريع إنجاز الأعمال، تلخيص البيانات، وصياغة الرسائل، وبناء العروض التقديمية الاحترافية.",
+      "descriptionEn": "Comprehensive masterclass showcasing cutting-edge AI tools for workflow automation, research synthesis, business communication, and dynamic presentations.",
+      "order": 4
+    },
+    {
+      "id": "ws-digital-marketing-pidea",
+      "titleAr": "ورشة استراتيجيات التسوق الرقمي وبناء الهوية",
+      "titleEn": "Digital Marketing Strategies & Online Brand Positioning",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "date": "2026",
+      "hours": 4,
+      "beneficiariesCount": 50,
+      "descriptionAr": "ورشة تفاعلية حول مبادئ التسويق الرقمي الحديث، رسم القمع التسويقي (Funnel)، فهم سلوك الجمهور عبر الإنترنت، وكتابة المحتوى التسويقي الجاذب.",
+      "descriptionEn": "Interactive workshop on digital marketing funnels, online audience personas, compelling copywriting, and brand awareness tactics.",
+      "order": 5
+    },
+    {
+      "id": "ws-tech-career-pidea",
+      "titleAr": "ورشة تحديد المسار التقني والانطلاق في تطوير الويب (Front-End)",
+      "titleEn": "Tech Roadmap: Navigating Careers & Front-End Web Development",
+      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationEn": "Pidea Academy",
+      "date": "2026",
+      "hours": 5,
+      "beneficiariesCount": 70,
+      "descriptionAr": "إرشاد عملي للمبتدئين والخريجين لتحديد المسار المهني الأنسب في عالم البرمجيات، مع خارطة طريق واضحة لاحتراف تطوير واجهات الويب الأمامية (Front-End) وبناء المشاريع.",
+      "descriptionEn": "Career guidance workshop helping emerging developers chart their specialization path with a clear roadmap for mastering front-end web development.",
+      "order": 6
+    }
+  ]
+}

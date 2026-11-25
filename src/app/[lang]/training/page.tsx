@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
@@ -32,10 +32,25 @@ export default function TrainingPage() {
   const [activeTab, setActiveTab] = useState<"all" | "programs" | "workshops">("all");
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const overview = initialData.trainingOverview;
-  const partners = initialData.trainingPartners;
-  const programs = initialData.trainingPrograms;
-  const workshops = initialData.workshops;
+  const [overview, setOverview] = useState<any>(initialData.trainingOverview);
+  const [partners, setPartners] = useState<any[]>(initialData.trainingPartners);
+  const [programs, setPrograms] = useState<any[]>(initialData.trainingPrograms);
+  const [workshops, setWorkshops] = useState<any[]>(initialData.workshops);
+
+  // Fetch updated data from persistent API
+  useEffect(() => {
+    fetch("/api/training")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && res?.data) {
+          if (res.data.trainingOverview) setOverview(res.data.trainingOverview);
+          if (res.data.trainingPartners) setPartners(res.data.trainingPartners);
+          if (res.data.trainingPrograms) setPrograms(res.data.trainingPrograms);
+          if (res.data.workshops) setWorkshops(res.data.workshops);
+        }
+      })
+      .catch((err) => console.log("Using initial training data fallback"));
+  }, []);
 
   // Custom visual icons / logos for partner organizations
   const getPartnerIcon = (nameAr: string) => {

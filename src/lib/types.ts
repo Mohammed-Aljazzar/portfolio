@@ -135,9 +135,16 @@ export interface Workshop {
   organizationAr: string;
   organizationEn: string;
   date: string;
+  hours?: number;
+  totalHours?: number;
   beneficiariesCount: number;
-  topicsAr: string[];
-  topicsEn: string[];
+  beneficiaries?: number;
+  descriptionAr?: string;
+  descriptionEn?: string;
+  summaryAr?: string;
+  summaryEn?: string;
+  topicsAr?: string[];
+  topicsEn?: string[];
   order: number;
 }
 
