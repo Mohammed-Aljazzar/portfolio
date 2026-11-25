@@ -188,6 +188,53 @@ export default function AdminDashboardPage() {
 
   // UI / Modals / Toast state
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [toastType, setToastType] = useState<"success" | "error" | "warning">("success");
+
+  // Custom In-App Confirmation Modal State (replaces native window.confirm)
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    confirmText?: string;
+    cancelText?: string;
+    danger?: boolean;
+    onConfirm: () => void | Promise<void>;
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: () => {}
+  });
+
+  const requestConfirm = (opts: {
+    title?: string;
+    message: string;
+    confirmText?: string;
+    cancelText?: string;
+    danger?: boolean;
+    onConfirm: () => void | Promise<void>;
+  }) => {
+    setConfirmModal({
+      isOpen: true,
+      title: opts.title || "تأكيد العملية",
+      message: opts.message,
+      confirmText: opts.confirmText || "نعم، تأكيد",
+      cancelText: opts.cancelText || "إلغاء",
+      danger: opts.danger !== false,
+      onConfirm: opts.onConfirm
+    });
+  };
+
+  const closeConfirmModal = () => {
+    setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+  };
+
+  // Custom In-App Alert / Notification helper (replaces native window.alert)
+  const showAlert = (message: string, type: "warning" | "error" | "success" = "warning") => {
+    setToastType(type);
+    setSaveToast(message);
+    setTimeout(() => setSaveToast(null), 4000);
+  };
   const [showAddProject, setShowAddProject] = useState(false);
   const [isUploadingProjectImage, setIsUploadingProjectImage] = useState(false);
   const [isUploadingProjectGallery, setIsUploadingProjectGallery] = useState(false);
@@ -347,9 +394,10 @@ export default function AdminDashboardPage() {
       .catch((err) => console.log("Using initial projects data"));
   }, []);
 
-  const triggerToast = (msg: string) => {
+  const triggerToast = (msg: string, type: "success" | "error" | "warning" = "success") => {
+    setToastType(type);
     setSaveToast(msg);
-    setTimeout(() => setSaveToast(null), 3200);
+    setTimeout(() => setSaveToast(null), 3500);
   };
 
   // Save all training updates to persistent backend
@@ -559,7 +607,7 @@ export default function AdminDashboardPage() {
     if (!currentProject.isFeatured) {
       const currentFeaturedCount = projects.filter((p) => p.isFeatured).length;
       if (currentFeaturedCount >= 3) {
-        alert("تنبيه: الحد الأقصى للمشاريع المعروضة بالرئيسية هو 3 مشاريع فقط. يرجى إلغاء تثبيت أحد المشاريع المميزة أولاً.");
+        showAlert("الحد الأقصى للمشاريع المعروضة بالرئيسية هو 3 مشاريع فقط. يرجى إلغاء تثبيت أحد المشاريع المميزة أولاً.", "warning");
         return;
       }
     }
@@ -584,14 +632,22 @@ export default function AdminDashboardPage() {
     triggerToast(item?.isHidden ? "تم حجب المشروع من العرض في الموقع" : "تم إلغاء الحجب وإظهار المشروع بالموقع ✓");
   };
 
-  // Delete Project
-  const handleDeleteProject = async (projectId: string) => {
-    if (confirm("هل أنت متأكد من حذف هذا المشروع نهائياً؟")) {
-      const updated = projects.filter((p) => p.id !== projectId);
-      setProjects(updated);
-      await persistProjectsData(updated);
-      triggerToast("تم حذف المشروع بنجاح");
-    }
+  // Delete Project with in-app confirmation
+  const handleDeleteProject = (projectId: string) => {
+    const target = projects.find((p) => p.id === projectId);
+    const title = target?.titleAr ? `مشروع "${target.titleAr}"` : "هذا المشروع";
+    requestConfirm({
+      title: "تأكيد حذف المشروع",
+      message: `هل أنت متأكد من حذف ${title} نهائياً؟ لن تتمكن من التراجع عن هذا الإجراء بعد الحفظ.`,
+      confirmText: "حذف نهائي",
+      danger: true,
+      onConfirm: async () => {
+        const updated = projects.filter((p) => p.id !== projectId);
+        setProjects(updated);
+        await persistProjectsData(updated);
+        triggerToast("تم حذف المشروع بنجاح", "success");
+      }
+    });
   };
 
   // Filtered projects
@@ -698,11 +754,81 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row" dir="rtl">
-      {/* Toast Notification */}
+      {/* Custom In-App Toast Notification */}
       {saveToast && (
-        <div className="fixed top-5 left-5 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-teal-500/90 text-white font-bold text-xs shadow-2xl backdrop-blur-md border border-teal-300/40 animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-4 h-4" />
+        <div
+          className={`fixed top-5 left-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl text-white font-bold text-xs shadow-2xl backdrop-blur-md border animate-in fade-in slide-in-from-top-4 ${
+            toastType === "error"
+              ? "bg-red-600/90 border-red-400/40 shadow-red-900/30"
+              : toastType === "warning"
+              ? "bg-amber-600/90 border-amber-400/40 shadow-amber-900/30"
+              : "bg-teal-600/90 border-teal-300/40 shadow-teal-900/30"
+          }`}
+        >
+          {toastType === "error" ? (
+            <AlertTriangle className="w-4 h-4 shrink-0 text-white" />
+          ) : toastType === "warning" ? (
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-100" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-teal-100" />
+          )}
           <span>{saveToast}</span>
+          <button
+            onClick={() => setSaveToast(null)}
+            className="ms-2 p-1 text-white/70 hover:text-white transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Custom In-App Confirmation Modal (Replaces browser confirm) */}
+      {confirmModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200" dir="rtl">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center gap-3">
+              <div
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                  confirmModal.danger
+                    ? "bg-red-500/10 text-red-400 border border-red-500/20"
+                    : "bg-teal-500/10 text-teal-400 border border-teal-500/20"
+                }`}
+              >
+                {confirmModal.danger ? <AlertTriangle className="w-5 h-5" /> : <HelpCircle className="w-5 h-5" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-sm font-bold text-white">{confirmModal.title}</h3>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">{confirmModal.message}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={closeConfirmModal}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-750 transition-colors cursor-pointer"
+              >
+                {confirmModal.cancelText || "إلغاء"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const callback = confirmModal.onConfirm;
+                  closeConfirmModal();
+                  if (callback) {
+                    await callback();
+                  }
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold text-white transition-all cursor-pointer shadow-lg ${
+                  confirmModal.danger
+                    ? "bg-red-600 hover:bg-red-500 shadow-red-600/20"
+                    : "bg-teal-600 hover:bg-teal-500 shadow-teal-600/20"
+                }`}
+              >
+                {confirmModal.confirmText || "نعم، تأكيد"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -1550,7 +1676,7 @@ export default function AdminDashboardPage() {
                                   }
                                 } catch (err) {
                                   console.error("Gallery upload error:", err);
-                                  alert("حدث خطأ أثناء رفع بعض الصور");
+                                  showAlert("حدث خطأ أثناء رفع بعض الصور", "error");
                                 } finally {
                                   setIsUploadingProjectGallery(false);
                                 }
@@ -1600,7 +1726,7 @@ export default function AdminDashboardPage() {
                     <button
                       onClick={async () => {
                         if (!newProject.titleAr) {
-                          alert("يرجى إدخال اسم المشروع على الأقل");
+                          showAlert("يرجى إدخال اسم المشروع على الأقل", "warning");
                           return;
                         }
                         const autoTitleEn = newProject.titleEn || await translateWithAPI(newProject.titleAr);
@@ -2169,7 +2295,7 @@ export default function AdminDashboardPage() {
                                   }
                                 } catch (err) {
                                   console.error("Gallery upload error:", err);
-                                  alert("حدث خطأ أثناء رفع بعض الصور");
+                                  showAlert("حدث خطأ أثناء رفع بعض الصور", "error");
                                 } finally {
                                   setIsUploadingProjectGallery(false);
                                 }
@@ -2761,7 +2887,7 @@ export default function AdminDashboardPage() {
                     <button
                       onClick={async () => {
                         if (!newProgram.titleAr || !newProgram.organizationAr) {
-                          alert("يرجى ملء اسم الدورة والمؤسسة");
+                          showAlert("يرجى ملء اسم الدورة والمؤسسة", "warning");
                           return;
                         }
                         const autoTitleEn = newProgram.titleEn || await translateWithAPI(newProgram.titleAr);
@@ -3091,15 +3217,22 @@ export default function AdminDashboardPage() {
                             {/* Delete Button */}
                             <button
                               title="حذف الدورة نهائياً"
-                              onClick={async () => {
-                                if (confirm(`هل أنت متأكد من حذف دورة "${prog.titleAr}" نهائياً؟`)) {
-                                  const updated = trainingPrograms.filter((p) => p.id !== prog.id);
-                                  setTrainingPrograms(updated);
-                                  if (editingProgramId === prog.id) {
-                                    setEditingProgramId(null);
+                              onClick={() => {
+                                requestConfirm({
+                                  title: "حذف الدورة التدريبية",
+                                  message: `هل أنت متأكد من حذف دورة "${prog.titleAr}" نهائياً من النظام؟`,
+                                  confirmText: "حذف الدورة",
+                                  danger: true,
+                                  onConfirm: async () => {
+                                    const updated = trainingPrograms.filter((p) => p.id !== prog.id);
+                                    setTrainingPrograms(updated);
+                                    if (editingProgramId === prog.id) {
+                                      setEditingProgramId(null);
+                                    }
+                                    await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
+                                    triggerToast("تم حذف الدورة التدريبية بنجاح", "success");
                                   }
-                                  await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
-                                }
+                                });
                               }}
                               className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                             >
@@ -3298,7 +3431,7 @@ export default function AdminDashboardPage() {
                     <button
                       onClick={async () => {
                         if (!newWorkshop.titleAr || !newWorkshop.organizationAr) {
-                          alert("يرجى إدخال اسم الورشة والمؤسسة");
+                          showAlert("يرجى إدخال اسم الورشة والمؤسسة", "warning");
                           return;
                         }
                         const autoTitleEn = newWorkshop.titleEn || await translateWithAPI(newWorkshop.titleAr);
@@ -3624,15 +3757,22 @@ export default function AdminDashboardPage() {
                             {/* Delete Button */}
                             <button
                               title="حذف ورشة العمل نهائياً"
-                              onClick={async () => {
-                                if (confirm(`هل أنت متأكد من حذف ورشة "${ws.titleAr}" نهائياً؟`)) {
-                                  const updated = workshops.filter((w) => w.id !== ws.id);
-                                  setWorkshops(updated);
-                                  if (editingWorkshopId === ws.id) {
-                                    setEditingWorkshopId(null);
+                              onClick={() => {
+                                requestConfirm({
+                                  title: "حذف ورشة العمل",
+                                  message: `هل أنت متأكد من حذف ورشة "${ws.titleAr}" نهائياً؟`,
+                                  confirmText: "حذف الورشة",
+                                  danger: true,
+                                  onConfirm: async () => {
+                                    const updated = workshops.filter((w) => w.id !== ws.id);
+                                    setWorkshops(updated);
+                                    if (editingWorkshopId === ws.id) {
+                                      setEditingWorkshopId(null);
+                                    }
+                                    await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
+                                    triggerToast("تم حذف ورشة العمل بنجاح", "success");
                                   }
-                                  await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
-                                }
+                                });
                               }}
                               className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                             >
@@ -3740,11 +3880,11 @@ export default function AdminDashboardPage() {
                                     setNewPartner((prev) => ({ ...prev, logoUrl: data.url }));
                                     triggerToast("تم رفع شعار المؤسسة بنجاح!");
                                   } else {
-                                    alert("فشل رفع الشعار: " + (data.error || "خطأ غير معروف"));
+                                    showAlert("فشل رفع الشعار: " + (data.error || "خطأ غير معروف"), "error");
                                   }
                                 } catch (err) {
                                   console.error("Partner logo upload failed:", err);
-                                  alert("حدث خطأ أثناء رفع الشعار");
+                                  showAlert("حدث خطأ أثناء رفع الشعار", "error");
                                 } finally {
                                   setIsUploadingPartnerLogo(false);
                                 }
@@ -3787,7 +3927,7 @@ export default function AdminDashboardPage() {
                       disabled={isUploadingPartnerLogo}
                       onClick={async () => {
                         if (!newPartner.nameAr) {
-                          alert("يرجى إدخال اسم المؤسسة");
+                          showAlert("يرجى إدخال اسم المؤسسة", "warning");
                           return;
                         }
                         const autoNameEn = translateArabicToEnglish(newPartner.nameAr);
@@ -4011,13 +4151,19 @@ export default function AdminDashboardPage() {
 
                         {/* Delete partner */}
                         <button
-                          onClick={async () => {
-                            if (confirm(`هل أنت متأكد من حذف مؤسسة (${partner.nameAr}) نهائياً؟`)) {
-                              const updated = trainingPartners.filter((_, i) => i !== pIdx);
-                              setTrainingPartners(updated);
-                              await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
-                              triggerToast("تم حذف المؤسسة الشريكة بنجاح");
-                            }
+                          onClick={() => {
+                            requestConfirm({
+                              title: "حذف المؤسسة الشريكة",
+                              message: `هل أنت متأكد من حذف مؤسسة (${partner.nameAr}) نهائياً؟`,
+                              confirmText: "حذف المؤسسة",
+                              danger: true,
+                              onConfirm: async () => {
+                                const updated = trainingPartners.filter((_, i) => i !== pIdx);
+                                setTrainingPartners(updated);
+                                await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
+                                triggerToast("تم حذف المؤسسة الشريكة بنجاح", "success");
+                              }
+                            });
                           }}
                           className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                           title="حذف نهائي"
@@ -4122,11 +4268,11 @@ export default function AdminDashboardPage() {
                                     setNewPhoto((prev) => ({ ...prev, src: data.url }));
                                     triggerToast("تم رفع الصورة بنجاح من جهازك!");
                                   } else {
-                                    alert("فشل رفع الصورة: " + (data.error || "خطأ غير معروف"));
+                                    showAlert("فشل رفع الصورة: " + (data.error || "خطأ غير معروف"), "error");
                                   }
                                 } catch (err) {
                                   console.error("Upload failed:", err);
-                                  alert("حدث خطأ أثناء رفع الصورة");
+                                  showAlert("حدث خطأ أثناء رفع الصورة", "error");
                                 } finally {
                                   setIsUploadingPhoto(false);
                                 }
@@ -4169,7 +4315,7 @@ export default function AdminDashboardPage() {
                       disabled={isUploadingPhoto}
                       onClick={async () => {
                         if (!newPhoto.captionAr || !newPhoto.src) {
-                          alert("يرجى إدخال عنوان الصورة وتحديد صورة من الجهاز أو رابطها");
+                          showAlert("يرجى إدخال عنوان الصورة وتحديد صورة من الجهاز أو رابطها", "warning");
                           return;
                         }
                         const autoCaptionEn = translateArabicToEnglish(newPhoto.captionAr);
@@ -4225,12 +4371,19 @@ export default function AdminDashboardPage() {
 
                           {/* Delete button on top left */}
                           <button
-                            onClick={async () => {
-                              if (confirm("حذف هذه الصورة من شريط المعرض؟")) {
-                                const updated = trainerPhotos.filter((_, i) => i !== pIdx);
-                                setTrainerPhotos(updated);
-                                await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
-                              }
+                            onClick={() => {
+                              requestConfirm({
+                                title: "حذف الصورة من المعرض",
+                                message: `هل أنت متأكد من حذف هذه الصورة (${photo.captionAr}) من شريط المعرض؟`,
+                                confirmText: "حذف الصورة",
+                                danger: true,
+                                onConfirm: async () => {
+                                  const updated = trainerPhotos.filter((_, i) => i !== pIdx);
+                                  setTrainerPhotos(updated);
+                                  await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
+                                  triggerToast("تم حذف الصورة من المعرض بنجاح", "success");
+                                }
+                              });
                             }}
                             className="absolute top-2 left-2 p-1.5 rounded-lg bg-red-600/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
                             title="حذف"
