@@ -312,6 +312,7 @@ export default function AdminDashboardPage() {
   const translateWithAPI = async (text: string): Promise<string> => {
     if (!text || !text.trim()) return "";
     try {
+      const activeKey = groqKey || (typeof window !== "undefined" ? localStorage.getItem("groq_api_key_v1") : "") || "";
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -319,7 +320,7 @@ export default function AdminDashboardPage() {
           text,
           from: "ar",
           to: "en",
-          groqApiKey: groqKey || undefined
+          groqApiKey: activeKey || undefined
         })
       });
       const data = await res.json();
@@ -759,11 +760,21 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-xs font-bold text-slate-300">النبذة التعريفية المركزة (بالعربية)</label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-300">النبذة التعريفية المركزة (بالعربية)</label>
+                    <span className="text-[10px] text-teal-400 font-mono">ترجمة Groq AI فورية للإنجليزية ✓</span>
+                  </div>
                   <textarea
                     rows={4}
                     value={config.bioAr}
-                    onChange={(e) => setConfig({ ...config, bioAr: e.target.value })}
+                    onChange={async (e) => {
+                      const val = e.target.value;
+                      setConfig((prev) => ({ ...prev, bioAr: val }));
+                      const apiTrans = await translateWithAPI(val);
+                      if (apiTrans) {
+                        setConfig((prev) => ({ ...prev, bioEn: apiTrans }));
+                      }
+                    }}
                     className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs leading-relaxed"
                   />
                 </div>
@@ -986,24 +997,30 @@ export default function AdminDashboardPage() {
                   <div className="space-y-1.5 md:col-span-2">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-slate-300">الوصف وفلسفة التدريب (عربي فقط)</label>
-                      <span className="text-[10px] text-teal-400 font-mono">ترجمة إنجليزية احترافية فورية تلقائية ✓</span>
+                      <span className="text-[10px] text-teal-400 font-mono">ترجمة Groq AI فورية تلقائية ✓</span>
                     </div>
                     <textarea
                       rows={3}
                       value={trainingOverview.philosophyAr}
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const val = e.target.value;
-                        const translated = translateArabicToEnglish(val);
-                        setTrainingOverview({
-                          ...trainingOverview,
+                        setTrainingOverview((prev: any) => ({
+                          ...prev,
                           philosophyAr: val,
-                          philosophyEn: translated
-                        });
+                          philosophyEn: translateArabicToEnglish(val)
+                        }));
+                        const apiTrans = await translateWithAPI(val);
+                        if (apiTrans) {
+                          setTrainingOverview((prev: any) => ({
+                            ...prev,
+                            philosophyEn: apiTrans
+                          }));
+                        }
                       }}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs leading-relaxed focus:ring-1 focus:ring-teal-500 focus:outline-none"
                     />
                     <div className="text-[11px] font-mono text-teal-300 p-2.5 rounded-lg bg-slate-850 border border-slate-800 leading-relaxed" dir="ltr">
-                      <span className="text-[10px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-mono font-bold mr-2">EN PREVIEW:</span>
+                      <span className="text-[10px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-mono font-bold mr-2">GROQ AI PREVIEW:</span>
                       {trainingOverview.philosophyEn || translateArabicToEnglish(trainingOverview.philosophyAr)}
                     </div>
                   </div>
