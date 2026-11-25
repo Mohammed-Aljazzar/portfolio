@@ -1,13 +1,13 @@
 {
   "trainingOverview": {
     "roleAr": "مدرب ومحاضر تقني معتمد ",
-    "roleEn": "Certified Technical Trainer and Lecturer",
+    "roleEn": "Certified Technical Instructor & Engineering Trainer",
     "periodAr": "نوفمبر 2025 – الآن",
     "periodEn": "November 2025 – Present",
     "methodologyAr": "منهجية تدريب قائمة على المشاريع",
-    "methodologyEn": "Project-Based Training Methodology",
+    "methodologyEn": "Project-Based Learning (PBL) Pedagogy",
     "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. ",
-    "philosophyEn": "I believe that true technical education is based on hands-on experience and the development of real-world projects (Project-Based Learning). I do not merely explain theoretical concepts; rather, I guide trainees through a journey that begins with writing the first line of code and culminates in deploying production-ready applications, equipping them with practical skills and preparing them to enter the job market and pursue freelancing.",
+    "philosophyEn": "I believe that true technical mastery is built through direct hands-on practice and shipping real-world products (Project-Based Learning). Rather than delivering abstract theory, I guide learners end-to-end—from authoring their first line of code to deploying production-ready systems—equipping them with practical competencies and market readiness for high-impact tech careers and global freelancing.",
     "stats": {
       "programsCount": 6,
       "workshopsCount": 6,
@@ -26,19 +26,19 @@
         "id": "photo-2",
         "src": "/assets/images/training/trainer-2.png",
         "captionAr": "تقديم الورش التقنية والتدريب العملي المباشر",
-        "captionEn": "Delivering hands-on technical workshops & training"
+        "captionEn": "Hands-on Technical Workshops & Code Lab Demonstrations"
       },
       {
         "id": "photo-3",
         "src": "/assets/images/training/trainer-3.jpg",
         "captionAr": "تمكين الكفاءات وتوجيه المتدربين نحو سوق العمل",
-        "captionEn": "Empowering tech talent & career mentorship"
+        "captionEn": "Empowering Emerging Talent & Software Career Mentorship"
       },
       {
         "id": "photo-1795609574252",
         "src": "/uploads/training/image_12_1795609562185.png",
         "captionAr": "جديدة صورة ",
-        "captionEn": "New Photo"
+        "captionEn": "Interactive Technical Training & Practical Demonstration"
       }
     ]
   },
@@ -49,7 +49,7 @@
       "roleAr": "شريك تدريبي في البرامج التقنية والمهنية",
       "roleEn": "Technical & Vocational Training Partner",
       "descriptionAr": "تنفيذ برامج تدريبية تخصصية لتأهيل الكوادر والشباب في المهارات البرمجية والتقنية الحديثة.",
-      "descriptionEn": "Delivering specialized vocational programs to equip learners with modern software & tech skills.",
+      "descriptionEn": "Delivering specialized vocational bootcamps to equip emerging talent with modern programming, AI, and creative technology.",
       "logoUrl": "/assets/images/partners/alsiraj-logo.png",
       "websiteUrl": null
     },
@@ -57,9 +57,9 @@
       "nameAr": "شركة SkillUp",
       "nameEn": "SkillUp Company",
       "roleAr": "شريك تدريب وتأهيل الكفاءات لسوق العمل",
-      "roleEn": "Training & Career Upskilling Partner",
+      "roleEn": "Workforce Upskilling & Remote Career Partner",
       "descriptionAr": "تنفيذ برامج تدريبية متقدمة في البرمجة وتأهيل الشباب لسوق العمل الحر والتوظيف عن بُعد.",
-      "descriptionEn": "Delivering advanced bootcamps in programming and preparing emerging talent for global remote work.",
+      "descriptionEn": "Delivering advanced software development tracks and preparing youth for high-demand remote employment and global freelancing.",
       "logoUrl": "/assets/images/partners/skillup-logo.png",
       "websiteUrl": "https://skillup.org"
     },
@@ -67,9 +67,9 @@
       "nameAr": "مؤسسة فرصة بلس",
       "nameEn": "Forsa Plus Foundation",
       "roleAr": "شريك تمكين وتطوير الكفاءات التقنية",
-      "roleEn": "Tech Empowerment & Upskilling Partner",
+      "roleEn": "Tech Empowerment & Digital Upskilling Partner",
       "descriptionAr": "شراكة استراتيجية لتقديم ورش ودورات مكثفة تسهم في فتح فرص عمل وتطوير المهارات الرقمية.",
-      "descriptionEn": "Strategic partnership delivering intensive workshops and tech diplomas creating career opportunities.",
+      "descriptionEn": "Strategic alliance providing intensive workshops and digital bootcamps that unlock sustainable career pathways.",
       "logoUrl": "/assets/images/partners/forsaplus-logo.jpg",
       "websiteUrl": null
     },
@@ -77,20 +77,20 @@
       "nameAr": "أكاديمية بيديا (Pidea Academy)",
       "nameEn": "Pidea Academy",
       "roleAr": "شريك تدريبي رئيسي في برامج تطوير الويب وUI/UX وأنظمة الأعمال",
-      "roleEn": "Principal Training Partner in Web Dev, UI/UX & Enterprise Systems",
+      "roleEn": "Principal Partner in Full-Stack Web Development, UI/UX & Enterprise Systems",
       "descriptionAr": "شراكة ممتدة في تقديم دبلومات تطوير البرمجيات وتصميم المنتجات وتوجيه المتدربين نحو سوق العمل والعمل الحر.",
-      "descriptionEn": "Long-standing collaboration delivering professional software diplomas, UI/UX sprints, and career mentorship.",
+      "descriptionEn": "Long-standing collaboration delivering professional software diplomas, UI/UX design sprints, and direct career placement.",
       "logoUrl": "/assets/images/partners/pidea-logo.webp",
       "websiteUrl": "https://pidea.co",
       "isHidden": false
     },
     {
-      "nameAr": "مركز سديم للتدريب و التطوير",
-      "nameEn": "Sadeem Training Center W Development",
+      "nameAr": "مركز سديم للتدريب و التطوير ",
+      "nameEn": "Sadeem Training & Development Center",
       "roleAr": "شريك تدريبي معتمد",
-      "roleEn": "Certified Training Partner",
+      "roleEn": "Accredited Technical Training Partner",
       "descriptionAr": "",
-      "descriptionEn": "",
+      "descriptionEn": "Strategic partnership delivering practical software engineering programs, ATS resume masterclasses, and career upskilling.",
       "logoUrl": "/uploads/training/706054711_18055884575555598_5076252217929825486_n_1795609779743.jpg",
       "isHidden": false
     }
