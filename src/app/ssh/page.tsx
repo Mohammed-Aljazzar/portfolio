@@ -59,7 +59,9 @@ import {
   Send,
   BookOpen,
   Presentation,
-  Building2
+  Building2,
+  Upload,
+  Loader2
 } from "lucide-react";
 
 type NavSection =
@@ -139,9 +141,10 @@ export default function AdminDashboardPage() {
   const [newPhoto, setNewPhoto] = useState({
     captionAr: "",
     captionEn: "",
-    src: "/assets/images/training/trainer-1.png"
+    src: ""
   });
   const [showAddPhoto, setShowAddPhoto] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   // UI / Modals / Toast state
   const [saveToast, setSaveToast] = useState<string | null>(null);
@@ -1433,14 +1436,19 @@ export default function AdminDashboardPage() {
 
                 {/* Add Photo Form */}
                 {showAddPhoto && (
-                  <div className="p-4 rounded-2xl bg-slate-850 border border-emerald-500/40 space-y-3 animate-in fade-in">
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-emerald-500/40 space-y-4 animate-in fade-in">
                     <div className="flex items-center justify-between border-b border-slate-750 pb-2">
-                      <h4 className="text-xs font-bold text-emerald-300">إضافة صورة جديدة للمعرض (عربي مع ترجمة فورية)</h4>
-                      <span className="text-[10px] text-emerald-400 font-mono">Auto Translated to English</span>
+                      <h4 className="text-xs font-bold text-emerald-300">إضافة صورة جديدة للمعرض (رفع مباشر من الجهاز + ترجمة فورية)</h4>
+                      <span className="text-[10px] text-emerald-400 font-mono">Auto Translated & Uploaded</span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <div className="space-y-3">
+                      {/* Caption with live auto-translation */}
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">عنوان الصورة (عربي)</label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">عنوان الصورة (عربي)</label>
+                          <span className="text-[10px] text-emerald-400 font-mono">ترجمة فورية للعنوان ✓</span>
+                        </div>
                         <input
                           type="text"
                           value={newPhoto.captionAr}
@@ -1448,22 +1456,93 @@ export default function AdminDashboardPage() {
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                           placeholder="المهندس محمد الجزار — مدرب معتمد أثناء الشرح العملي..."
                         />
+                        {newPhoto.captionAr && (
+                          <div className="text-[11px] font-mono text-emerald-300 px-1 truncate" dir="ltr">
+                            EN: {translateArabicToEnglish(newPhoto.captionAr)}
+                          </div>
+                        )}
                       </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">رابط مسار الصورة</label>
-                        <input
-                          type="text"
-                          value={newPhoto.src}
-                          onChange={(e) => setNewPhoto({ ...newPhoto, src: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
-                          dir="ltr"
-                        />
+
+                      {/* File upload from local device */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-slate-300">تحديد الصورة من جهازك المحلي</label>
+                          <label className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl border border-dashed border-emerald-500/50 bg-slate-800/80 hover:bg-slate-800 text-emerald-300 text-xs font-bold transition-all cursor-pointer">
+                            {isUploadingPhoto ? (
+                              <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                            ) : (
+                              <Upload className="w-4 h-4 text-emerald-400" />
+                            )}
+                            <span>{isUploadingPhoto ? "جاري رفع الصورة..." : "اختر صورة من الجهاز"}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+
+                                setIsUploadingPhoto(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload", {
+                                    method: "POST",
+                                    body: fd
+                                  });
+                                  const data = await res.json();
+                                  if (data.success && data.url) {
+                                    setNewPhoto((prev) => ({ ...prev, src: data.url }));
+                                    triggerToast("تم رفع الصورة بنجاح من جهازك!");
+                                  } else {
+                                    alert("فشل رفع الصورة: " + (data.error || "خطأ غير معروف"));
+                                  }
+                                } catch (err) {
+                                  console.error("Upload failed:", err);
+                                  alert("حدث خطأ أثناء رفع الصورة");
+                                } finally {
+                                  setIsUploadingPhoto(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        {/* Direct path or URL input */}
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-slate-300">أو رابط مسار الصورة المباشر</label>
+                          <input
+                            type="text"
+                            value={newPhoto.src}
+                            onChange={(e) => setNewPhoto({ ...newPhoto, src: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                            placeholder="/uploads/training/photo.png أو رابط صورة"
+                            dir="ltr"
+                          />
+                        </div>
                       </div>
+
+                      {/* Image preview */}
+                      {newPhoto.src && (
+                        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                          <img
+                            src={newPhoto.src}
+                            alt="معاينة"
+                            className="w-14 h-14 rounded-lg object-cover bg-slate-950 border border-slate-700"
+                          />
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="text-xs font-bold text-white">معاينة الصورة المحددة ✓</div>
+                            <div className="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{newPhoto.src}</div>
+                          </div>
+                        </div>
+                      )}
                     </div>
+
                     <button
+                      disabled={isUploadingPhoto}
                       onClick={async () => {
                         if (!newPhoto.captionAr || !newPhoto.src) {
-                          alert("يرجى إدخال عنوان ومسار الصورة");
+                          alert("يرجى إدخال عنوان الصورة وتحديد صورة من الجهاز أو رابطها");
                           return;
                         }
                         const autoCaptionEn = translateArabicToEnglish(newPhoto.captionAr);
@@ -1475,13 +1554,13 @@ export default function AdminDashboardPage() {
                         };
                         const updated = [...trainerPhotos, created];
                         setTrainerPhotos(updated);
-                        setNewPhoto({ captionAr: "", captionEn: "", src: "/assets/images/training/trainer-1.png" });
+                        setNewPhoto({ captionAr: "", captionEn: "", src: "" });
                         setShowAddPhoto(false);
                         await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
                       }}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
+                      className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
                     >
-                      تأكيد وحفظ الصورة ونشرها
+                      تأكيد وحفظ الصورة ونشرها بالمعرض
                     </button>
                   </div>
                 )}
