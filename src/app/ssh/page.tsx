@@ -517,12 +517,29 @@ export default function AdminDashboardPage() {
     triggerToast(direction === "up" ? "تم تقديم ترتيب المشروع للأعلى! ⬆" : "تم تنزيل ترتيب المشروع للأسفل! ⬇");
   };
 
-  // Toggle Featured status
+  // Toggle Featured status (Maximum 3 projects for the home page)
   const handleToggleProjectFeatured = async (projectId: string) => {
+    const currentProject = projects.find((p) => p.id === projectId);
+    if (!currentProject) return;
+
+    // If currently not featured, check if we already reached 3 featured projects
+    if (!currentProject.isFeatured) {
+      const currentFeaturedCount = projects.filter((p) => p.isFeatured).length;
+      if (currentFeaturedCount >= 3) {
+        alert("تنبيه: الحد الأقصى للمشاريع المعروضة بالرئيسية هو 3 مشاريع فقط. يرجى إلغاء تثبيت أحد المشاريع المميزة أولاً.");
+        return;
+      }
+    }
+
     const updated = projects.map((p) => (p.id === projectId ? { ...p, isFeatured: !p.isFeatured } : p));
     setProjects(updated);
     await persistProjectsData(updated);
-    triggerToast("تم تحديث حالة الظهور في الصفحة الرئيسية!");
+    const isNowFeatured = !currentProject.isFeatured;
+    triggerToast(
+      isNowFeatured
+        ? "تم تثبيت المشروع بالرئيسية بنجاح! ★"
+        : "تم إلغاء تثبيت المشروع من الرئيسية"
+    );
   };
 
   // Toggle Project Hide / Show
@@ -993,11 +1010,16 @@ export default function AdminDashboardPage() {
               <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                   <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <FolderGit2 className="w-5 h-5 text-teal-400" />
-                      <span>إدارة المشاريع ودراسات الحالة ({projects.length})</span>
-                    </h2>
-                    <p className="text-xs text-slate-400">تحكم متكامل: إضافة، تعديل، حذف، حجب من العرض، ترتيب الأولويات ⬆⬇، وترجمة فورية بالذكاء الاصطناعي</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-base font-bold text-white flex items-center gap-2">
+                        <FolderGit2 className="w-5 h-5 text-teal-400" />
+                        <span>إدارة المشاريع ودراسات الحالة ({projects.length})</span>
+                      </h2>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        المميزة بالرئيسية: {projects.filter((p) => p.isFeatured).length} / 3 (حد أقصى)
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">تحكم متكامل: إضافة، تعديل، حذف، حجب من العرض، ترتيب الأولويات ⬆⬇، وترجمة فورية بالذكاء الاصطناعي (أقصى حد 3 مشاريع للرئيسية)</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
@@ -1591,13 +1613,15 @@ export default function AdminDashboardPage() {
                           </Link>
 
                           {/* Featured toggle */}
+                          {/* Featured toggle (Max 3) */}
                           <button
                             onClick={() => handleToggleProjectFeatured(proj.id)}
                             className={`px-3 py-1.5 text-xs font-mono rounded-xl transition-all cursor-pointer ${
                               proj.isFeatured
-                                ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold"
+                                ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold hover:bg-amber-500/30"
                                 : "bg-slate-800 text-slate-400 border border-slate-700 hover:text-white"
                             }`}
+                            title={proj.isFeatured ? "إلغاء التثبيت من الرئيسية" : "تثبيت بالرئيسية (أقصى حد 3)"}
                           >
                             {proj.isFeatured ? "★ بالرئيسية" : "تثبيت بالرئيسية"}
                           </button>
