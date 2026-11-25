@@ -349,7 +349,7 @@ export default function TrainingPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-              {programs.map((program, idx) => (
+              {programs.filter((p) => !p.isHidden).map((program, idx) => (
                 <ScrollReveal key={program.id} delay={idx * 0.05}>
                   <div className="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-teal-500/40 transition-all flex flex-col justify-between gap-4 h-full group">
                     <div className="space-y-3">

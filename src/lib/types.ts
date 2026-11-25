@@ -128,6 +128,7 @@ export interface TrainingProgram {
   topicsAr: string[];
   topicsEn: string[];
   order: number;
+  isHidden?: boolean;
 }
 
 export interface Workshop {

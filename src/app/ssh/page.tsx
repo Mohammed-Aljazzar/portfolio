@@ -115,9 +115,23 @@ export default function AdminDashboardPage() {
     batchesCount: 1,
     totalHours: 40,
     traineesCount: 25,
-    descriptionAr: ""
+    descriptionAr: "",
+    descriptionEn: ""
   });
   const [showAddProgram, setShowAddProgram] = useState(false);
+  const [editingProgramId, setEditingProgramId] = useState<string | null>(null);
+  const [editingProgramData, setEditingProgramData] = useState<any>({
+    titleAr: "",
+    titleEn: "",
+    organizationAr: "",
+    organizationEn: "",
+    batchesCount: 1,
+    totalHours: 40,
+    traineesCount: 25,
+    descriptionAr: "",
+    descriptionEn: "",
+    isHidden: false
+  });
 
   const [newWorkshop, setNewWorkshop] = useState({
     titleAr: "",
@@ -1041,7 +1055,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* 2. Training Programs (الدورات التدريبية وإضافة دورة) */}
+              {/* 2. Training Programs (الدورات التدريبية وإضافة وتعديل وحذف وحجب دورة) */}
               <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                   <div>
@@ -1049,10 +1063,13 @@ export default function AdminDashboardPage() {
                       <BookOpen className="w-4 h-4 text-teal-400" />
                       <span>الدورات والبرامج التدريبية ({trainingPrograms.length})</span>
                     </h3>
-                    <p className="text-xs text-slate-400">إدارة الدورات: اسم الدورة، المؤسسة، عدد الأفواج، الساعات، النبذة، والمتدربين</p>
+                    <p className="text-xs text-slate-400">إدارة الدورات بالكامل: إضافة، تعديل، حذف، وحجب من العرض مع ترجمة فورية معتمدة على الذكاء الاصطناعي</p>
                   </div>
                   <button
-                    onClick={() => setShowAddProgram(!showAddProgram)}
+                    onClick={() => {
+                      setShowAddProgram(!showAddProgram);
+                      setEditingProgramId(null);
+                    }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer w-fit"
                   >
                     <Plus className="w-4 h-4" />
@@ -1064,8 +1081,8 @@ export default function AdminDashboardPage() {
                 {showAddProgram && (
                   <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/40 space-y-4 animate-in fade-in">
                     <div className="flex items-center justify-between border-b border-slate-750 pb-2">
-                      <h4 className="text-xs font-bold text-teal-300">إضافة دورة تدريبية جديدة (الإدخال بالعربي مع ترجمة فورية)</h4>
-                      <span className="text-[10px] text-teal-400 font-mono">Auto Translated to English</span>
+                      <h4 className="text-xs font-bold text-teal-300">إضافة دورة تدريبية جديدة (ترجمة فورية بالذكاء الاصطناعي)</h4>
+                      <span className="text-[10px] text-teal-400 font-mono">Powered by Groq AI</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                       <div className="space-y-1">
@@ -1086,7 +1103,7 @@ export default function AdminDashboardPage() {
                             }
                           }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
-                          placeholder="مثال: دبلوم تطوير الواجهات الأمامية..."
+                          placeholder="مثال: دبلوم تطوير واجهات الويب الشامل (Front-End)..."
                         />
                         {newProgram.titleAr && (
                           <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
@@ -1114,6 +1131,11 @@ export default function AdminDashboardPage() {
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                           placeholder="أكاديمية بيديا / مركز سديم / فرصة بلس..."
                         />
+                        {newProgram.organizationAr && (
+                          <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                            EN: {newProgram.organizationEn || translateArabicToEnglish(newProgram.organizationAr)}
+                          </div>
+                        )}
                       </div>
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">عدد الأفواج</label>
@@ -1143,14 +1165,33 @@ export default function AdminDashboardPage() {
                         />
                       </div>
                       <div className="space-y-1 sm:col-span-2 md:col-span-3">
-                        <label className="text-[11px] font-semibold text-slate-300">نبذة عن التدريب والمحاور (عربي)</label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">نبذة عن التدريب والمحاور (عربي)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية بالذكاء الاصطناعي ✓</span>
+                        </div>
                         <textarea
                           rows={2}
                           value={newProgram.descriptionAr}
-                          onChange={(e) => setNewProgram({ ...newProgram, descriptionAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProgram((prev) => ({
+                              ...prev,
+                              descriptionAr: val,
+                              descriptionEn: prev.descriptionEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProgram((prev) => ({ ...prev, descriptionEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                           placeholder="وصف مختصر للبرنامج التدريبي ومخرجاته وسوق العمل..."
                         />
+                        {newProgram.descriptionEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {newProgram.descriptionEn}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <button
@@ -1161,7 +1202,7 @@ export default function AdminDashboardPage() {
                         }
                         const autoTitleEn = newProgram.titleEn || await translateWithAPI(newProgram.titleAr);
                         const autoOrgEn = newProgram.organizationEn || await translateWithAPI(newProgram.organizationAr);
-                        const autoDescEn = await translateWithAPI(newProgram.descriptionAr);
+                        const autoDescEn = newProgram.descriptionEn || await translateWithAPI(newProgram.descriptionAr);
                         
                         const created: TrainingProgram = {
                           id: `prog-${Date.now()}`,
@@ -1177,11 +1218,12 @@ export default function AdminDashboardPage() {
                           descriptionEn: autoDescEn,
                           topicsAr: [],
                           topicsEn: [],
-                          order: trainingPrograms.length + 1
+                          order: trainingPrograms.length + 1,
+                          isHidden: false
                         };
                         const updated = [created, ...trainingPrograms];
                         setTrainingPrograms(updated);
-                        setNewProgram({ titleAr: "", titleEn: "", organizationAr: "", organizationEn: "", batchesCount: 1, totalHours: 40, traineesCount: 25, descriptionAr: "" });
+                        setNewProgram({ titleAr: "", titleEn: "", organizationAr: "", organizationEn: "", batchesCount: 1, totalHours: 40, traineesCount: 25, descriptionAr: "", descriptionEn: "" });
                         setShowAddProgram(false);
                         await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
                       }}
@@ -1192,48 +1234,257 @@ export default function AdminDashboardPage() {
                   </div>
                 )}
 
-                {/* Programs Cards Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {trainingPrograms.map((prog) => (
-                    <div
-                      key={prog.id}
-                      className="p-4 rounded-2xl bg-slate-850 border border-slate-800 space-y-2.5 hover:border-slate-700 transition-all flex flex-col justify-between"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold">
-                            {prog.organizationAr}
-                          </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                            {prog.batchesCount} أفواج
-                          </span>
-                        </div>
-                        <h4 className="font-bold text-sm text-white">{prog.titleAr}</h4>
-                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{prog.descriptionAr}</p>
-                        <p className="text-[10px] font-mono text-slate-500 truncate" dir="ltr">{prog.titleEn}</p>
+                {/* Edit Program Form */}
+                {editingProgramId && (
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/60 space-y-4 animate-in fade-in">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <div className="flex items-center gap-2">
+                        <Edit3 className="w-4 h-4 text-teal-400" />
+                        <h4 className="text-xs font-bold text-teal-300">تعديل بيانات الدورة التدريبية (مع ترجمة الذكاء الاصطناعي)</h4>
                       </div>
+                      <button
+                        onClick={() => setEditingProgramId(null)}
+                        className="text-xs text-slate-400 hover:text-white"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">
-                        <div className="flex items-center gap-3">
-                          <span>{prog.totalHours} ساعة تدريبية</span>
-                          <span>•</span>
-                          <span>+{prog.traineesCount} متدرب</span>
-                        </div>
-                        <button
-                          onClick={async () => {
-                            if (confirm("حذف هذه الدورة من القائمة؟")) {
-                              const updated = trainingPrograms.filter((p) => p.id !== prog.id);
-                              setTrainingPrograms(updated);
-                              await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">اسم الدورة (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingProgramData.titleAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProgramData((prev: any) => ({
+                              ...prev,
+                              titleAr: val,
+                              titleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProgramData((prev: any) => ({ ...prev, titleEn: apiTrans }));
                             }
                           }}
-                          className="p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        />
+                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                          EN: {editingProgramData.titleEn}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingProgramData.organizationAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProgramData((prev: any) => ({
+                              ...prev,
+                              organizationAr: val,
+                              organizationEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProgramData((prev: any) => ({ ...prev, organizationEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        />
+                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                          EN: {editingProgramData.organizationEn}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">عدد الأفواج</label>
+                        <input
+                          type="number"
+                          value={editingProgramData.batchesCount}
+                          onChange={(e) => setEditingProgramData({ ...editingProgramData, batchesCount: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">إجمالي الساعات</label>
+                        <input
+                          type="number"
+                          value={editingProgramData.totalHours}
+                          onChange={(e) => setEditingProgramData({ ...editingProgramData, totalHours: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">عدد المتدربين</label>
+                        <input
+                          type="number"
+                          value={editingProgramData.traineesCount}
+                          onChange={(e) => setEditingProgramData({ ...editingProgramData, traineesCount: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">نبذة عن البرنامج التدريبي (عربي)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editingProgramData.descriptionAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProgramData((prev: any) => ({
+                              ...prev,
+                              descriptionAr: val,
+                              descriptionEn: prev.descriptionEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProgramData((prev: any) => ({ ...prev, descriptionEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        />
+                        {editingProgramData.descriptionEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {editingProgramData.descriptionEn}
+                          </div>
+                        )}
                       </div>
                     </div>
-                  ))}
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={async () => {
+                          const updated = trainingPrograms.map((p) =>
+                            p.id === editingProgramId ? { ...p, ...editingProgramData } : p
+                          );
+                          setTrainingPrograms(updated);
+                          setEditingProgramId(null);
+                          await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
+                      >
+                        حفظ التعديلات ونشرها
+                      </button>
+                      <button
+                        onClick={() => setEditingProgramId(null)}
+                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Programs Cards Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {trainingPrograms.map((prog) => {
+                    const isHidden = !!prog.isHidden;
+                    return (
+                      <div
+                        key={prog.id}
+                        className={`p-4 rounded-2xl bg-slate-850 border space-y-2.5 transition-all flex flex-col justify-between ${
+                          isHidden ? "border-amber-500/40 opacity-70 bg-amber-950/10" : "border-slate-800 hover:border-slate-700"
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold">
+                              {prog.organizationAr}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {isHidden && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                  محجوبة من العرض
+                                </span>
+                              )}
+                              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                                {prog.batchesCount} أفواج
+                              </span>
+                            </div>
+                          </div>
+                          <h4 className="font-bold text-sm text-white">{prog.titleAr}</h4>
+                          <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{prog.descriptionAr}</p>
+                          <p className="text-[10px] font-mono text-slate-500 truncate" dir="ltr">{prog.titleEn}</p>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400 font-mono">
+                          <div className="flex items-center gap-3">
+                            <span>{prog.totalHours} ساعة تدريبية</span>
+                            <span>•</span>
+                            <span>+{prog.traineesCount} متدرب</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            {/* Toggle Hide / Show */}
+                            <button
+                              title={isHidden ? "إلغاء الحجب وإظهار في الموقع" : "حجب الدورة من العرض في الموقع"}
+                              onClick={async () => {
+                                const updated = trainingPrograms.map((p) =>
+                                  p.id === prog.id ? { ...p, isHidden: !p.isHidden } : p
+                                );
+                                setTrainingPrograms(updated);
+                                await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
+                              }}
+                              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                isHidden ? "text-amber-400 bg-amber-500/10 hover:bg-amber-500/20" : "text-slate-500 hover:text-slate-300"
+                              }`}
+                            >
+                              {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+
+                            {/* Edit Button */}
+                            <button
+                              title="تعديل بيانات الدورة"
+                              onClick={() => {
+                                setEditingProgramId(prog.id);
+                                setEditingProgramData({
+                                  titleAr: prog.titleAr,
+                                  titleEn: prog.titleEn,
+                                  organizationAr: prog.organizationAr,
+                                  organizationEn: prog.organizationEn,
+                                  batchesCount: prog.batchesCount,
+                                  totalHours: prog.totalHours,
+                                  traineesCount: prog.traineesCount,
+                                  descriptionAr: prog.descriptionAr,
+                                  descriptionEn: prog.descriptionEn,
+                                  isHidden: prog.isHidden
+                                });
+                                setShowAddProgram(false);
+                              }}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-teal-400 hover:bg-teal-500/10 transition-colors cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+
+                            {/* Delete Button */}
+                            <button
+                              title="حذف الدورة نهائياً"
+                              onClick={async () => {
+                                if (confirm(`هل أنت متأكد من حذف دورة "${prog.titleAr}" نهائياً؟`)) {
+                                  const updated = trainingPrograms.filter((p) => p.id !== prog.id);
+                                  setTrainingPrograms(updated);
+                                  if (editingProgramId === prog.id) {
+                                    setEditingProgramId(null);
+                                  }
+                                  await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
+                                }
+                              }}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
