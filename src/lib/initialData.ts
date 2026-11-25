@@ -708,13 +708,13 @@ export const initialData = {
 
   trainingOverview: {
     roleAr: "مدرب ومحاضر تقني معتمد (Technical Trainer & Instructor)",
-    roleEn: "Certified Technical Trainer & Instructor",
+    roleEn: "Certified Technical Trainer & Engineering Instructor",
     periodAr: "يناير 2026 – الآن",
     periodEn: "Jan 2026 – Present",
     methodologyAr: "منهجية تدريب قائمة على المشاريع",
-    methodologyEn: "Project-Based Pedagogy",
+    methodologyEn: "Project-Based Learning (PBL) Pedagogy",
     philosophyAr: "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر.",
-    philosophyEn: "I firmly believe that genuine technical mastery is forged through hands-on project-based learning. Rather than lecturing theoretical syntax, I mentor trainees through complete development cycles—from the first line of code to production deployment—equipping them with practical tools and freelancing readiness.",
+    philosophyEn: "I firmly believe that genuine technical mastery is forged through direct hands-on practice and shipping production-ready systems (Project-Based Learning). Rather than lecturing abstract syntax, I mentor learners end-to-end—from authoring their first line of code to deploying scalable cloud applications—empowering them with career-ready engineering skills and global freelancing capabilities.",
     stats: {
       programsCount: 14,
       workshopsCount: 70,
