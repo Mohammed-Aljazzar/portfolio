@@ -1711,13 +1711,21 @@ export default function AdminDashboardPage() {
                         <input
                           type="text"
                           value={newPhoto.captionAr}
-                          onChange={(e) => setNewPhoto({ ...newPhoto, captionAr: e.target.value })}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setNewPhoto({
+                              ...newPhoto,
+                              captionAr: val,
+                              captionEn: translateArabicToEnglish(val)
+                            });
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                           placeholder="المهندس محمد الجزار — مدرب معتمد أثناء الشرح العملي..."
                         />
                         {newPhoto.captionAr && (
-                          <div className="text-[11px] font-mono text-emerald-300 px-1 truncate" dir="ltr">
-                            EN: {translateArabicToEnglish(newPhoto.captionAr)}
+                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-300 px-1 truncate" dir="ltr">
+                            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">EN:</span>
+                            <span>{newPhoto.captionEn || translateArabicToEnglish(newPhoto.captionAr)}</span>
                           </div>
                         )}
                       </div>
