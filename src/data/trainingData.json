@@ -7,11 +7,11 @@
     "methodologyAr": "منهجية تدريب قائمة على المشاريع",
     "methodologyEn": "Project-Based Pedagogy",
     "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. ",
-    "philosophyEn": "Aomn BAn Technical Education Alhqyqy Yqwm on Altjrba Alamlya Almbashra Wbna' Projects Alwaqaya (Project-Based Learning). La Aktfy Bshrh Almfahym Alnzrya Bl Aqwd Trainees via Rhla TbdA from Ktaba Alstr AlAwl Whta Nshr Alttbyqat Aljahza LlEntaj with Tzwydhm Balmharat Alamlya Waljahzya Ldkhwl Job Market W.",
+    "philosophyEn": "I firmly believe that genuine technical education is built on direct hands-on experience and real-world projects (Project-Based Learning). Rather than only lecturing theoretical concepts, I mentor learners from the first line of code to deploying production-ready applications, empowering them with practical tools and readiness for the job market and global freelancing.",
     "stats": {
       "programsCount": 6,
       "workshopsCount": 6,
-      "organizationsCount": 5,
+      "organizationsCount": 4,
       "traineesCount": 650,
       "trainingHours": 480
     },
@@ -35,16 +35,10 @@
         "captionEn": "Empowering tech talent & career mentorship"
       },
       {
-        "id": "photo-1795607971569",
-        "src": "/assets/images/training/trainer-1.png",
-        "captionAr": "مبادرة فراسة الرقمية ",
-        "captionEn": "مبادرة فراسة الرقمية"
-      },
-      {
-        "id": "photo-1795608855769",
-        "src": "/uploads/training/image_13_1795608841373.png",
-        "captionAr": "جديدة",
-        "captionEn": "جديدة"
+        "id": "photo-1795609574252",
+        "src": "/uploads/training/image_12_1795609562185.png",
+        "captionAr": "جديدة صورة ",
+        "captionEn": "New Photo"
       }
     ]
   },
@@ -89,16 +83,6 @@
       "logoUrl": "/assets/images/partners/pidea-logo.webp",
       "websiteUrl": "https://pidea.co",
       "isHidden": false
-    },
-    {
-      "nameAr": "مركز سديم للتدريب والتطوير",
-      "nameEn": "Sadeem Training & Development Center",
-      "roleAr": "شريك تأهيل الكوادر والتطوير المهني",
-      "roleEn": "Career Readiness & Professional Development Partner",
-      "descriptionAr": "تقديم ورش عمل تدريبية متخصصة في إعداد السير الذاتية الاحترافية والجاهزية لسوق العمل.",
-      "descriptionEn": "Delivering specialized workshops in professional resume crafting and career readiness.",
-      "logoUrl": "/assets/images/partners/sadeem-logo.png",
-      "websiteUrl": null
     }
   ],
   "trainingPrograms": [

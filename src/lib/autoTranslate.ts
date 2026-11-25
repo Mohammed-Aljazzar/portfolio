@@ -5,7 +5,21 @@
 
 // 1. Phrasal & Compound Dictionary
 const PHRASES: Record<string, string> = {
-  // Roles & Titles
+  // Philosophy paragraphs & Core statements
+  "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر.":
+    "I firmly believe that genuine technical education is built on direct hands-on experience and real-world projects (Project-Based Learning). Rather than only lecturing theoretical concepts, I mentor learners from the first line of code to deploying production-ready applications, empowering them with practical tools and readiness for the job market and global freelancing.",
+
+  "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية":
+    "I firmly believe that genuine technical education is built on direct hands-on experience and real-world projects",
+
+  "لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج":
+    "Rather than only lecturing theoretical concepts, I mentor learners from the first line of code to deploying production-ready applications",
+
+  "مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر":
+    "empowering them with practical tools and readiness for the job market and global freelancing",
+
+  "التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية":
+    "genuine technical education is built on direct hands-on experience and real-world projects",
   "مدرب ومحاضر تقني معتمد": "Certified Technical Trainer & Instructor",
   "مدرب تقني معتمد": "Certified Technical Trainer",
   "محاضر تقني معتمد": "Certified Technical Instructor",
@@ -289,14 +303,16 @@ export function translateArabicToEnglish(arabicText: string): string {
   const trimmed = arabicText.trim();
   if (!trimmed) return "";
 
-  // If already pure English or symbols, return directly
-  if (!/[\u0600-\u06FF]/.test(trimmed)) {
-    return trimmed;
-  }
+  // Normalize spaces and remove trailing dots/spaces for matching
+  const normalized = trimmed.replace(/\s+/g, " ");
 
-  // 1. Direct match in phrases dictionary
-  if (PHRASES[trimmed]) {
-    return PHRASES[trimmed];
+  // Direct match in phrases dictionary
+  if (PHRASES[normalized]) {
+    return PHRASES[normalized];
+  }
+  const strippedDot = normalized.replace(/\.+$/, "").trim();
+  if (PHRASES[strippedDot]) {
+    return PHRASES[strippedDot];
   }
 
   // 2. Direct match in words dictionary

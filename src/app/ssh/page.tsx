@@ -964,11 +964,20 @@ export default function AdminDashboardPage() {
                     <textarea
                       rows={3}
                       value={trainingOverview.philosophyAr}
-                      onChange={(e) => setTrainingOverview({ ...trainingOverview, philosophyAr: e.target.value })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const translated = translateArabicToEnglish(val);
+                        setTrainingOverview({
+                          ...trainingOverview,
+                          philosophyAr: val,
+                          philosophyEn: translated
+                        });
+                      }}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs leading-relaxed focus:ring-1 focus:ring-teal-500 focus:outline-none"
                     />
-                    <div className="text-[11px] font-mono text-slate-400 p-2.5 rounded-lg bg-slate-850 border border-slate-800 line-clamp-2" dir="ltr">
-                      {translateArabicToEnglish(trainingOverview.philosophyAr)}
+                    <div className="text-[11px] font-mono text-teal-300 p-2.5 rounded-lg bg-slate-850 border border-slate-800 leading-relaxed" dir="ltr">
+                      <span className="text-[10px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-mono font-bold mr-2">EN PREVIEW:</span>
+                      {trainingOverview.philosophyEn || translateArabicToEnglish(trainingOverview.philosophyAr)}
                     </div>
                   </div>
                 </div>
