@@ -211,7 +211,7 @@ export default function TrainingPage() {
               </p>
             </div>
 
-            {/* Stat 4: Organizations (محسوبة تلقائياً بناءً على عدد الشركاء المضافين) */}
+            {/* Stat 4: Organizations (محسوبة تلقائياً بناءً على عدد الشركاء المعروضين غير المحجوبين) */}
             <div className="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5 hover:border-teal-500/30 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -222,7 +222,7 @@ export default function TrainingPage() {
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">
-                +{partners.length}
+                +{partners.filter((p) => !p.isHidden).length}
               </div>
               <p className="text-[10.5px] text-slate-400 leading-tight">
                 {language === "ar" ? "أكاديميات ومراكز تكنولوجية" : "Academies & tech centers"}
@@ -249,13 +249,13 @@ export default function TrainingPage() {
               </p>
             </div>
             <span className="text-xs font-mono text-teal-600 dark:text-teal-400 font-semibold hidden sm:inline-block">
-              {partners.length} {language === "ar" ? "شراكات معتمدة" : "Partners"}
+              {partners.filter((p) => !p.isHidden).length} {language === "ar" ? "شراكات معتمدة" : "Partners"}
             </span>
           </div>
         </ScrollReveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {partners.map((partner, idx) => (
+          {partners.filter((p) => !p.isHidden).map((partner, idx) => (
             <ScrollReveal key={idx} delay={idx * 0.06}>
               <div className="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-teal-500/40 hover:shadow-md transition-all flex items-center gap-4 group">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/80 p-2.5 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform overflow-hidden">

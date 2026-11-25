@@ -101,6 +101,7 @@ export interface Experience {
 }
 
 export interface TrainingPartner {
+  id?: string;
   nameAr: string;
   nameEn: string;
   roleAr?: string;
@@ -109,6 +110,7 @@ export interface TrainingPartner {
   descriptionEn?: string;
   logoUrl?: string;
   websiteUrl?: string | null;
+  isHidden?: boolean;
 }
 
 export interface TrainingProgram {

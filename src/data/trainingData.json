@@ -1,12 +1,12 @@
 {
   "trainingOverview": {
     "roleAr": "مدرب ومحاضر تقني معتمد (خبير أنظمة)",
-    "roleEn": "Certified Technical Trainer & Instructor (Systems Expert)",
+    "roleEn": "Certified Technical Trainer & Instructor (خبير أنظمة)",
     "periodAr": "ديسمبر 2025 – الآن",
     "periodEn": "December 2025 – Present",
     "methodologyAr": "منهجية تدريب قائمة على المشاريع",
     "methodologyEn": "Project-Based Pedagogy",
-    "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. ",
+    "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. بسم الله الرحمن الرحيم ",
     "philosophyEn": "I firmly believe that genuine technical education is built on direct hands-on experience and real-world projects (Project-Based Learning). Rather than only lecturing theoretical concepts, I mentor learners from the first line of code to deploying production-ready applications, empowering them with practical tools and readiness for the job market and global freelancing.",
     "stats": {
       "programsCount": 6,
@@ -39,6 +39,12 @@
         "src": "/assets/images/training/trainer-1.png",
         "captionAr": "مبادرة فراسة الرقمية ",
         "captionEn": "مبادرة فراسة الرقمية"
+      },
+      {
+        "id": "photo-1795608855769",
+        "src": "/uploads/training/image_13_1795608841373.png",
+        "captionAr": "جديدة",
+        "captionEn": "جديدة"
       }
     ]
   },

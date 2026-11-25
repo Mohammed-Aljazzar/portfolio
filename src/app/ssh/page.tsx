@@ -134,9 +134,17 @@ export default function AdminDashboardPage() {
     nameEn: "",
     roleAr: "شريك تدريبي",
     descriptionAr: "",
-    logoUrl: "/assets/images/partners/pidea-logo.webp"
+    logoUrl: ""
   });
   const [showAddPartner, setShowAddPartner] = useState(false);
+  const [isUploadingPartnerLogo, setIsUploadingPartnerLogo] = useState(false);
+  const [editingPartnerIdx, setEditingPartnerIdx] = useState<number | null>(null);
+  const [editingPartnerData, setEditingPartnerData] = useState<{
+    nameAr: string;
+    nameEn: string;
+    logoUrl: string;
+    isHidden?: boolean;
+  }>({ nameAr: "", nameEn: "", logoUrl: "", isHidden: false });
 
   const [newPhoto, setNewPhoto] = useState({
     captionAr: "",
@@ -1314,7 +1322,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* 4. Partner Institutions (المؤسسات والشركاء وإضافة شريك) */}
+              {/* 4. Partner Institutions (المؤسسات والشركاء وإضافة شريك وتعديله وحجبه) */}
               <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                   <div>
@@ -1322,47 +1330,126 @@ export default function AdminDashboardPage() {
                       <Building2 className="w-4 h-4 text-blue-400" />
                       <span>المؤسسات والشركاء المعتمدين ({trainingPartners.length})</span>
                     </h3>
-                    <p className="text-xs text-slate-400">إضافة وتعديل المؤسسات والجهات التي تنعكس تلقائياً في الإحصائيات</p>
+                    <p className="text-xs text-slate-400">إضافة وتعديل المؤسسات، رفع الشعار من جهازك، ترجمة فورية، إمكانية التعديل، والحذف أو الحجب من العرض</p>
                   </div>
                   <button
-                    onClick={() => setShowAddPartner(!showAddPartner)}
+                    onClick={() => {
+                      setShowAddPartner(!showAddPartner);
+                      setEditingPartnerIdx(null);
+                    }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all cursor-pointer w-fit"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>{showAddPartner ? "إلغاء" : "إضافة مؤسسة شريكة"}</span>
+                    <span>{showAddPartner ? "إلغاء الإضافة" : "إضافة مؤسسة شريكة"}</span>
                   </button>
                 </div>
 
                 {/* Add Partner Form */}
                 {showAddPartner && (
-                  <div className="p-4 rounded-2xl bg-slate-850 border border-blue-500/40 space-y-3 animate-in fade-in">
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-blue-500/40 space-y-4 animate-in fade-in">
                     <div className="flex items-center justify-between border-b border-slate-750 pb-2">
-                      <h4 className="text-xs font-bold text-blue-300">إضافة شريك جديد (عربي مع ترجمة فورية)</h4>
-                      <span className="text-[10px] text-blue-400 font-mono">Auto Translated to English</span>
+                      <h4 className="text-xs font-bold text-blue-300">إضافة شريك جديد (رفع الشعار محلياً + ترجمة فورية للاسم)</h4>
+                      <span className="text-[10px] text-blue-400 font-mono">Auto Translated & Uploaded</span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <div className="space-y-3">
+                      {/* Name with Live Auto-Translation */}
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">اسم المؤسسة (عربي)</label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">اسم المؤسسة (عربي)</label>
+                          <span className="text-[10px] text-blue-400 font-mono">ترجمة فورية للاسم ✓</span>
+                        </div>
                         <input
                           type="text"
                           value={newPartner.nameAr}
                           onChange={(e) => setNewPartner({ ...newPartner, nameAr: e.target.value })}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
-                          placeholder="مركز سديم / أكاديمية بيديا..."
+                          placeholder="مثال: أكاديمية بيديا / مركز سديم للتدريب..."
                         />
+                        {newPartner.nameAr && (
+                          <div className="text-[11px] font-mono text-blue-300 px-1 truncate" dir="ltr">
+                            EN: {translateArabicToEnglish(newPartner.nameAr)}
+                          </div>
+                        )}
                       </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">رابط مسار الشعار (Logo)</label>
-                        <input
-                          type="text"
-                          value={newPartner.logoUrl}
-                          onChange={(e) => setNewPartner({ ...newPartner, logoUrl: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
-                          dir="ltr"
-                        />
+
+                      {/* File upload from local device for Partner Logo */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-slate-300">تحديد شعار المؤسسة من جهازك المحلي</label>
+                          <label className="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl border border-dashed border-blue-500/50 bg-slate-800/80 hover:bg-slate-800 text-blue-300 text-xs font-bold transition-all cursor-pointer">
+                            {isUploadingPartnerLogo ? (
+                              <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                            ) : (
+                              <Upload className="w-4 h-4 text-blue-400" />
+                            )}
+                            <span>{isUploadingPartnerLogo ? "جاري رفع الشعار..." : "اختر شعار من الجهاز"}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+
+                                setIsUploadingPartnerLogo(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload", {
+                                    method: "POST",
+                                    body: fd
+                                  });
+                                  const data = await res.json();
+                                  if (data.success && data.url) {
+                                    setNewPartner((prev) => ({ ...prev, logoUrl: data.url }));
+                                    triggerToast("تم رفع شعار المؤسسة بنجاح!");
+                                  } else {
+                                    alert("فشل رفع الشعار: " + (data.error || "خطأ غير معروف"));
+                                  }
+                                } catch (err) {
+                                  console.error("Partner logo upload failed:", err);
+                                  alert("حدث خطأ أثناء رفع الشعار");
+                                } finally {
+                                  setIsUploadingPartnerLogo(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        {/* Direct path or URL input */}
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-slate-300">أو رابط مسار الشعار المباشر</label>
+                          <input
+                            type="text"
+                            value={newPartner.logoUrl}
+                            onChange={(e) => setNewPartner({ ...newPartner, logoUrl: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                            placeholder="/uploads/training/logo.png أو رابط صورة"
+                            dir="ltr"
+                          />
+                        </div>
                       </div>
+
+                      {/* Logo Preview */}
+                      {newPartner.logoUrl && (
+                        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                          <img
+                            src={newPartner.logoUrl}
+                            alt="معاينة الشعار"
+                            className="w-12 h-12 rounded-lg object-contain bg-white/5 border border-slate-700 p-1"
+                          />
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="text-xs font-bold text-white">معاينة شعار المؤسسة المحدد ✓</div>
+                            <div className="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{newPartner.logoUrl}</div>
+                          </div>
+                        </div>
+                      )}
                     </div>
+
                     <button
+                      disabled={isUploadingPartnerLogo}
                       onClick={async () => {
                         if (!newPartner.nameAr) {
                           alert("يرجى إدخال اسم المؤسسة");
@@ -1376,40 +1463,212 @@ export default function AdminDashboardPage() {
                           roleEn: "Certified Training Partner",
                           descriptionAr: "",
                           descriptionEn: "",
-                          logoUrl: newPartner.logoUrl
+                          logoUrl: newPartner.logoUrl || "/assets/images/partners/pidea-logo.webp",
+                          isHidden: false
                         };
                         const updated = [...trainingPartners, createdPartner];
                         setTrainingPartners(updated);
-                        setNewPartner({ nameAr: "", nameEn: "", roleAr: "شريك تدريبي", descriptionAr: "", logoUrl: "/assets/images/partners/pidea-logo.webp" });
+                        setNewPartner({ nameAr: "", nameEn: "", roleAr: "شريك تدريبي", descriptionAr: "", logoUrl: "" });
                         setShowAddPartner(false);
                         await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
                       }}
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-blue-500/20"
+                      className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-blue-500/20"
                     >
                       تأكيد وحفظ الشريك ونشره
                     </button>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {trainingPartners.map((partner, pIdx) => (
-                    <div key={pIdx} className="p-4 rounded-2xl bg-slate-850 border border-slate-800 flex items-center justify-between gap-3">
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="font-bold text-xs text-white truncate">{partner.nameAr}</div>
-                        <div className="text-[11px] text-slate-400 font-mono truncate">{partner.nameEn}</div>
+                {/* Edit Partner Modal / Form */}
+                {editingPartnerIdx !== null && (
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-amber-500/50 space-y-4 animate-in fade-in">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <h4 className="text-xs font-bold text-amber-300">تعديل بيانات المؤسسة الشريكة</h4>
+                      <button
+                        onClick={() => setEditingPartnerIdx(null)}
+                        className="text-xs text-slate-400 hover:text-white"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">اسم المؤسسة (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingPartnerData.nameAr}
+                          onChange={(e) => setEditingPartnerData({
+                            ...editingPartnerData,
+                            nameAr: e.target.value,
+                            nameEn: translateArabicToEnglish(e.target.value)
+                          })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-amber-500 focus:outline-none"
+                        />
+                        <div className="text-[11px] font-mono text-amber-300 px-1 truncate" dir="ltr">
+                          EN: {editingPartnerData.nameEn}
+                        </div>
                       </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-slate-300">تحديث الشعار من الجهاز</label>
+                          <label className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl border border-dashed border-amber-500/50 bg-slate-800 text-amber-300 text-xs font-bold cursor-pointer">
+                            <Upload className="w-4 h-4 text-amber-400" />
+                            <span>اختر صورة جديدة للشعار</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload", { method: "POST", body: fd });
+                                  const data = await res.json();
+                                  if (data.success && data.url) {
+                                    setEditingPartnerData((prev) => ({ ...prev, logoUrl: data.url }));
+                                    triggerToast("تم تحديث مسار الشعار!");
+                                  }
+                                } catch (err) {
+                                  console.error("Upload error:", err);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[11px] font-semibold text-slate-300">أو تعديل الرابط مباشرة</label>
+                          <input
+                            type="text"
+                            value={editingPartnerData.logoUrl}
+                            onChange={(e) => setEditingPartnerData({ ...editingPartnerData, logoUrl: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                            dir="ltr"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={async () => {
-                          if (confirm("حذف هذه المؤسسة الشريكة؟")) {
-                            const updated = trainingPartners.filter((_, i) => i !== pIdx);
+                          if (!editingPartnerData.nameAr) return;
+                          const updated = [...trainingPartners];
+                          updated[editingPartnerIdx] = {
+                            ...updated[editingPartnerIdx],
+                            nameAr: editingPartnerData.nameAr,
+                            nameEn: editingPartnerData.nameEn || translateArabicToEnglish(editingPartnerData.nameAr),
+                            logoUrl: editingPartnerData.logoUrl,
+                            isHidden: editingPartnerData.isHidden
+                          };
+                          setTrainingPartners(updated);
+                          setEditingPartnerIdx(null);
+                          await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
+                          triggerToast("تم تحديث بيانات الشريك بنجاح!");
+                        }}
+                        className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-amber-500/20"
+                      >
+                        حفظ التعديلات ونشرها
+                      </button>
+                      <button
+                        onClick={() => setEditingPartnerIdx(null)}
+                        className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Partners List */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {trainingPartners.map((partner, pIdx) => (
+                    <div
+                      key={pIdx}
+                      className={`p-4 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
+                        partner.isHidden
+                          ? "bg-slate-900/40 border-slate-800/60 opacity-60"
+                          : "bg-slate-850 border-slate-800 hover:border-slate-750"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                          {partner.logoUrl ? (
+                            <img src={partner.logoUrl} alt={partner.nameAr} className="w-full h-full object-contain" />
+                          ) : (
+                            <Building2 className="w-5 h-5 text-blue-400" />
+                          )}
+                        </div>
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-xs text-white truncate">{partner.nameAr}</span>
+                            {partner.isHidden && (
+                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                محجوب
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-mono truncate" dir="ltr">{partner.nameEn}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        {/* Toggle visibility (حجب / إظهار) */}
+                        <button
+                          onClick={async () => {
+                            const updated = [...trainingPartners];
+                            updated[pIdx] = { ...updated[pIdx], isHidden: !updated[pIdx].isHidden };
                             setTrainingPartners(updated);
                             await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
-                          }
-                        }}
-                        className="p-1.5 text-slate-500 hover:text-red-400 transition-colors shrink-0 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                            triggerToast(updated[pIdx].isHidden ? "تم حجب المؤسسة من العرض بالموقع" : "تم إلغاء الحجب وإظهار المؤسسة بالموقع");
+                          }}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                            partner.isHidden
+                              ? "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                              : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+                          }`}
+                          title={partner.isHidden ? "إلغاء الحجب وإظهار بالموقع" : "حجب من العرض بالموقع"}
+                        >
+                          {partner.isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+
+                        {/* Edit partner */}
+                        <button
+                          onClick={() => {
+                            setEditingPartnerIdx(pIdx);
+                            setEditingPartnerData({
+                              nameAr: partner.nameAr,
+                              nameEn: partner.nameEn,
+                              logoUrl: partner.logoUrl || "",
+                              isHidden: partner.isHidden
+                            });
+                            setShowAddPartner(false);
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-teal-300 hover:bg-slate-800 transition-colors cursor-pointer"
+                          title="تعديل بيانات المؤسسة"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+
+                        {/* Delete partner */}
+                        <button
+                          onClick={async () => {
+                            if (confirm(`هل أنت متأكد من حذف مؤسسة (${partner.nameAr}) نهائياً؟`)) {
+                              const updated = trainingPartners.filter((_, i) => i !== pIdx);
+                              setTrainingPartners(updated);
+                              await persistTrainingData(trainingOverview, trainingPrograms, workshops, updated, trainerPhotos);
+                              triggerToast("تم حذف المؤسسة الشريكة بنجاح");
+                            }
+                          }}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          title="حذف نهائي"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
