@@ -279,6 +279,10 @@ export default function AdminDashboardPage() {
     customPhotos = trainerPhotos
   ) => {
     try {
+      const calculatedTraineesCount =
+        customPrograms.reduce((sum, p) => sum + (Number(p.traineesCount) || 0), 0) +
+        customWorkshops.reduce((sum, w) => sum + (Number(w.beneficiariesCount || w.beneficiaries) || 0), 0);
+
       const overviewToSave = {
         ...customOverview,
         trainerPhotos: customPhotos,
@@ -286,7 +290,8 @@ export default function AdminDashboardPage() {
           ...customOverview.stats,
           organizationsCount: customPartners.length,
           programsCount: customPrograms.length,
-          workshopsCount: customWorkshops.length
+          workshopsCount: customWorkshops.length,
+          traineesCount: calculatedTraineesCount
         }
       };
 
@@ -1111,6 +1116,10 @@ export default function AdminDashboardPage() {
                     <span>الشركاء والمؤسسات: <strong className="text-white">+{trainingPartners.length}</strong></span>
                     <span>الدورات التدريبية: <strong className="text-white">+{trainingPrograms.length}</strong></span>
                     <span>ورش العمل: <strong className="text-white">+{workshops.length}</strong></span>
+                    <span>إجمالي المتدربين: <strong className="text-emerald-400">+{
+                      trainingPrograms.reduce((sum, p) => sum + (Number(p.traineesCount) || 0), 0) +
+                      workshops.reduce((sum, w) => sum + (Number(w.beneficiariesCount || w.beneficiaries) || 0), 0)
+                    }</strong></span>
                     <span>معرض الصور: <strong className="text-white">+{trainerPhotos.length}</strong></span>
                   </div>
                 </div>

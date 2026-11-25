@@ -52,7 +52,21 @@ export default function TrainingPage() {
       .catch((err) => console.log("Using initial training data fallback"));
   }, []);
 
-  // Custom visual icons / logos for partner organizations
+  // Dynamically calculate total trainees/beneficiaries from all active programs and workshops
+  const dynamicProgramsCount = programs.filter((p) => !p.isHidden).length;
+  const dynamicWorkshopsCount = workshops.filter((w) => !w.isHidden).length;
+  const dynamicPartnersCount = partners.filter((p) => !p.isHidden).length;
+
+  const totalTraineesCount =
+    programs
+      .filter((p) => !p.isHidden)
+      .reduce((sum, p) => sum + (Number(p.traineesCount) || 0), 0) +
+    workshops
+      .filter((w) => !w.isHidden)
+      .reduce((sum, w) => sum + (Number(w.beneficiariesCount || w.beneficiaries) || 0), 0);
+
+  // Fallback to overview.stats.traineesCount if both arrays happen to be empty
+  const displayTrainees = totalTraineesCount > 0 ? totalTraineesCount : (overview?.stats?.traineesCount || 650);
   const getPartnerIcon = (nameAr: string) => {
     if (nameAr.includes("بيديا") || nameAr.includes("Pidea")) {
       return (
@@ -168,7 +182,7 @@ export default function TrainingPage() {
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">
-                +{overview.stats.programsCount}
+                +{dynamicProgramsCount}
               </div>
               <p className="text-[10.5px] text-slate-400 leading-tight">
                 {language === "ar" ? "برامج دبلوم وتأسيس شاملة" : "Full diplomas & bootcamps"}
@@ -186,14 +200,14 @@ export default function TrainingPage() {
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">
-                +{overview.stats.workshopsCount}
+                +{dynamicWorkshopsCount}
               </div>
               <p className="text-[10.5px] text-slate-400 leading-tight">
                 {language === "ar" ? "جلسات تخصصية وتطبيقية" : "Specialized tech masterclasses"}
               </p>
             </div>
 
-            {/* Stat 3: Trainees */}
+            {/* Stat 3: Trainees (محسوبة ديناميكياً بدقة من مجموع المتدربين في الدورات والورش) */}
             <div className="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5 hover:border-teal-500/30 transition-colors">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -204,7 +218,7 @@ export default function TrainingPage() {
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                +{overview.stats.traineesCount}
+                +{displayTrainees}
               </div>
               <p className="text-[10.5px] text-slate-400 leading-tight">
                 {language === "ar" ? "خريج ومستفيد مباشر" : "Direct learners & graduates"}
@@ -222,7 +236,7 @@ export default function TrainingPage() {
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">
-                +{partners.filter((p) => !p.isHidden).length}
+                +{dynamicPartnersCount}
               </div>
               <p className="text-[10.5px] text-slate-400 leading-tight">
                 {language === "ar" ? "أكاديميات ومراكز تكنولوجية" : "Academies & tech centers"}
