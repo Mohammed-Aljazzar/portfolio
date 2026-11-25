@@ -7,11 +7,11 @@
     "methodologyAr": "منهجية تدريب قائمة على المشاريع",
     "methodologyEn": "Project-Based Pedagogy",
     "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. ",
-    "philosophyEn": "I firmly believe that genuine technical education is built on direct hands-on experience and real-world projects (Project-Based Learning). Rather than only lecturing theoretical concepts, I mentor learners from the first line of code to deploying production-ready applications, empowering them with practical tools and readiness for the job market and global freelancing.",
+    "philosophyEn": "Aomn BAn Technical Education Alhqyqy Yqwm on Altjrba Alamlya Almbashra Wbna' Projects Alwaqaya (Project-Based Learning). La Aktfy Bshrh Almfahym Alnzrya Bl Aqwd Trainees via Rhla TbdA from Ktaba Alstr AlAwl Whta Nshr Alttbyqat Aljahza LlEntaj with Tzwydhm Balmharat Alamlya Waljahzya Ldkhwl Job Market W.",
     "stats": {
       "programsCount": 6,
       "workshopsCount": 6,
-      "organizationsCount": 4,
+      "organizationsCount": 5,
       "traineesCount": 650,
       "trainingHours": 480
     },
@@ -82,6 +82,16 @@
       "descriptionEn": "Long-standing collaboration delivering professional software diplomas, UI/UX sprints, and career mentorship.",
       "logoUrl": "/assets/images/partners/pidea-logo.webp",
       "websiteUrl": "https://pidea.co",
+      "isHidden": false
+    },
+    {
+      "nameAr": "مركز سديم للتدريب و التطوير",
+      "nameEn": "Sadeem Training Center W Development",
+      "roleAr": "شريك تدريبي معتمد",
+      "roleEn": "Certified Training Partner",
+      "descriptionAr": "",
+      "descriptionEn": "",
+      "logoUrl": "/uploads/training/706054711_18055884575555598_5076252217929825486_n_1795609779743.jpg",
       "isHidden": false
     }
   ],

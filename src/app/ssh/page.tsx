@@ -111,6 +111,7 @@ export default function AdminDashboardPage() {
     titleAr: "",
     titleEn: "",
     organizationAr: "",
+    organizationEn: "",
     batchesCount: 1,
     totalHours: 40,
     traineesCount: 25,
@@ -122,6 +123,7 @@ export default function AdminDashboardPage() {
     titleAr: "",
     titleEn: "",
     organizationAr: "",
+    organizationEn: "",
     date: "2026",
     hours: 10,
     beneficiariesCount: 30,
@@ -296,38 +298,48 @@ export default function AdminDashboardPage() {
     sessionStorage.removeItem("admin_auth_v2");
   };
 
-  // AI & Automated Translation Engine Simulator
-  const handleAutoTranslateField = (fieldKey: string, sourceText: string, targetLang: "en" | "ar") => {
-    setTranslatingKey(fieldKey);
-    setTimeout(() => {
-      if (fieldKey === "bio") {
-        if (targetLang === "en") {
-          setConfig((prev) => ({
-            ...prev,
-            bioEn: "Software engineer with 5 years of hands-on experience building and customizing ERP systems with Odoo (Certified by Odoo S.A.) and ERPNext / Frappe, robust Python & Django backend, modern React/Next.js frontend, and UI/UX design."
-          }));
-        } else {
-          setConfig((prev) => ({
-            ...prev,
-            bioAr: "مهندس برمجيات يمتلك خبرة تمتد لـ 5 سنوات في بناء وتخصيص أنظمة الأعمال والأتمتة باستخدام Odoo وERPNext / Frappe، وتطوير الباك إند بـ Python & Django، والفرونت إند بـ React.js & Next.js."
-          }));
-        }
-      } else if (fieldKey === "title") {
-        if (targetLang === "en") {
-          setConfig((prev) => ({
-            ...prev,
-            titleEn: "Full-Stack Software Engineer, ERP Developer, UI/UX Designer & Tech Trainer"
-          }));
-        } else {
-          setConfig((prev) => ({
-            ...prev,
-            titleAr: "مهندس برمجيات Full-Stack ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني"
-          }));
-        }
+  // Universal Neural & Smart Auto-Translation Helper via server /api/translate
+  const translateWithAPI = async (text: string): Promise<string> => {
+    if (!text || !text.trim()) return "";
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, from: "ar", to: "en" })
+      });
+      const data = await res.json();
+      if (data.success && data.translatedText) {
+        return data.translatedText;
       }
-      setTranslatingKey(null);
-      triggerToast(`تمت الترجمة التلقائية لحقل (${fieldKey}) بنجاح!`);
-    }, 600);
+    } catch (e) {
+      console.warn("Translation API error, falling back:", e);
+    }
+    return translateArabicToEnglish(text);
+  };
+
+  // AI & Automated Translation Engine Simulator
+  const handleAutoTranslateField = async (fieldKey: string, sourceText: string, targetLang: "en" | "ar") => {
+    setTranslatingKey(fieldKey);
+    const translated = await translateWithAPI(sourceText);
+
+    if (fieldKey === "bio") {
+      setConfig((prev) => ({
+        ...prev,
+        bioEn: translated
+      }));
+    } else if (fieldKey === "title") {
+      setConfig((prev) => ({
+        ...prev,
+        titleEn: translated
+      }));
+    } else if (fieldKey === "name") {
+      setConfig((prev) => ({
+        ...prev,
+        nameEn: translated
+      }));
+    }
+    setTranslatingKey(null);
+    triggerToast(`تمت الترجمة التلقائية لحقل (${fieldKey}) بنجاح!`);
   };
 
   // Toggle Featured status
@@ -883,10 +895,10 @@ export default function AdminDashboardPage() {
                   </div>
                   <button
                     onClick={async () => {
-                      const autoRoleEn = translateArabicToEnglish(trainingOverview.roleAr);
-                      const autoPeriodEn = translateArabicToEnglish(trainingOverview.periodAr);
-                      const autoMethodologyEn = translateArabicToEnglish(trainingOverview.methodologyAr || "منهجية تدريب قائمة على المشاريع");
-                      const autoPhilosophyEn = translateArabicToEnglish(trainingOverview.philosophyAr);
+                      const autoRoleEn = await translateWithAPI(trainingOverview.roleAr);
+                      const autoPeriodEn = await translateWithAPI(trainingOverview.periodAr);
+                      const autoMethodologyEn = await translateWithAPI(trainingOverview.methodologyAr || "منهجية تدريب قائمة على المشاريع");
+                      const autoPhilosophyEn = await translateWithAPI(trainingOverview.philosophyAr);
                       
                       const updated = {
                         ...trainingOverview,
@@ -1029,17 +1041,44 @@ export default function AdminDashboardPage() {
                         <input
                           type="text"
                           value={newProgram.titleAr}
-                          onChange={(e) => setNewProgram({ ...newProgram, titleAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProgram((prev) => ({
+                              ...prev,
+                              titleAr: val,
+                              titleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProgram((prev) => ({ ...prev, titleEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                           placeholder="مثال: دبلوم تطوير الواجهات الأمامية..."
                         />
+                        {newProgram.titleAr && (
+                          <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                            EN: {newProgram.titleEn || translateArabicToEnglish(newProgram.titleAr)}
+                          </div>
+                        )}
                       </div>
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية (عربي)</label>
                         <input
                           type="text"
                           value={newProgram.organizationAr}
-                          onChange={(e) => setNewProgram({ ...newProgram, organizationAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProgram((prev) => ({
+                              ...prev,
+                              organizationAr: val,
+                              organizationEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProgram((prev) => ({ ...prev, organizationEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                           placeholder="أكاديمية بيديا / مركز سديم / فرصة بلس..."
                         />
@@ -1088,9 +1127,9 @@ export default function AdminDashboardPage() {
                           alert("يرجى ملء اسم الدورة والمؤسسة");
                           return;
                         }
-                        const autoTitleEn = translateArabicToEnglish(newProgram.titleAr);
-                        const autoOrgEn = translateArabicToEnglish(newProgram.organizationAr);
-                        const autoDescEn = translateArabicToEnglish(newProgram.descriptionAr);
+                        const autoTitleEn = newProgram.titleEn || await translateWithAPI(newProgram.titleAr);
+                        const autoOrgEn = newProgram.organizationEn || await translateWithAPI(newProgram.organizationAr);
+                        const autoDescEn = await translateWithAPI(newProgram.descriptionAr);
                         
                         const created: TrainingProgram = {
                           id: `prog-${Date.now()}`,
@@ -1110,7 +1149,7 @@ export default function AdminDashboardPage() {
                         };
                         const updated = [created, ...trainingPrograms];
                         setTrainingPrograms(updated);
-                        setNewProgram({ titleAr: "", titleEn: "", organizationAr: "", batchesCount: 1, totalHours: 40, traineesCount: 25, descriptionAr: "" });
+                        setNewProgram({ titleAr: "", titleEn: "", organizationAr: "", organizationEn: "", batchesCount: 1, totalHours: 40, traineesCount: 25, descriptionAr: "" });
                         setShowAddProgram(false);
                         await persistTrainingData(trainingOverview, updated, workshops, trainingPartners, trainerPhotos);
                       }}
@@ -1198,17 +1237,44 @@ export default function AdminDashboardPage() {
                         <input
                           type="text"
                           value={newWorkshop.titleAr}
-                          onChange={(e) => setNewWorkshop({ ...newWorkshop, titleAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewWorkshop((prev) => ({
+                              ...prev,
+                              titleAr: val,
+                              titleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewWorkshop((prev) => ({ ...prev, titleEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                           placeholder="مثال: ورشة صناعة السيرة الذاتية الاحترافية ATS..."
                         />
+                        {newWorkshop.titleAr && (
+                          <div className="text-[10px] font-mono text-indigo-400 px-1 truncate" dir="ltr">
+                            EN: {newWorkshop.titleEn || translateArabicToEnglish(newWorkshop.titleAr)}
+                          </div>
+                        )}
                       </div>
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">المؤسسة / المركز (عربي)</label>
                         <input
                           type="text"
                           value={newWorkshop.organizationAr}
-                          onChange={(e) => setNewWorkshop({ ...newWorkshop, organizationAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewWorkshop((prev) => ({
+                              ...prev,
+                              organizationAr: val,
+                              organizationEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewWorkshop((prev) => ({ ...prev, organizationEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                           placeholder="مركز سديم / أكاديمية بيديا / فرصة بلس..."
                         />
@@ -1258,9 +1324,9 @@ export default function AdminDashboardPage() {
                           alert("يرجى إدخال اسم الورشة والمؤسسة");
                           return;
                         }
-                        const autoTitleEn = translateArabicToEnglish(newWorkshop.titleAr);
-                        const autoOrgEn = translateArabicToEnglish(newWorkshop.organizationAr);
-                        const autoDescEn = translateArabicToEnglish(newWorkshop.descriptionAr);
+                        const autoTitleEn = newWorkshop.titleEn || await translateWithAPI(newWorkshop.titleAr);
+                        const autoOrgEn = newWorkshop.organizationEn || await translateWithAPI(newWorkshop.organizationAr);
+                        const autoDescEn = await translateWithAPI(newWorkshop.descriptionAr);
 
                         const created: Workshop = {
                           id: `ws-${Date.now()}`,
@@ -1277,7 +1343,7 @@ export default function AdminDashboardPage() {
                         };
                         const updated = [created, ...workshops];
                         setWorkshops(updated);
-                        setNewWorkshop({ titleAr: "", titleEn: "", organizationAr: "", date: "2026", hours: 10, beneficiariesCount: 30, descriptionAr: "" });
+                        setNewWorkshop({ titleAr: "", titleEn: "", organizationAr: "", organizationEn: "", date: "2026", hours: 10, beneficiariesCount: 30, descriptionAr: "" });
                         setShowAddWorkshop(false);
                         await persistTrainingData(trainingOverview, trainingPrograms, updated, trainingPartners, trainerPhotos);
                       }}
@@ -1371,13 +1437,24 @@ export default function AdminDashboardPage() {
                         <input
                           type="text"
                           value={newPartner.nameAr}
-                          onChange={(e) => setNewPartner({ ...newPartner, nameAr: e.target.value })}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewPartner((prev) => ({
+                              ...prev,
+                              nameAr: val,
+                              nameEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewPartner((prev) => ({ ...prev, nameEn: apiTrans }));
+                            }
+                          }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
                           placeholder="مثال: أكاديمية بيديا / مركز سديم للتدريب..."
                         />
                         {newPartner.nameAr && (
                           <div className="text-[11px] font-mono text-blue-300 px-1 truncate" dir="ltr">
-                            EN: {translateArabicToEnglish(newPartner.nameAr)}
+                            EN: {newPartner.nameEn || translateArabicToEnglish(newPartner.nameAr)}
                           </div>
                         )}
                       </div>
@@ -1720,13 +1797,17 @@ export default function AdminDashboardPage() {
                         <input
                           type="text"
                           value={newPhoto.captionAr}
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const val = e.target.value;
-                            setNewPhoto({
-                              ...newPhoto,
+                            setNewPhoto((prev) => ({
+                              ...prev,
                               captionAr: val,
                               captionEn: translateArabicToEnglish(val)
-                            });
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewPhoto((prev) => ({ ...prev, captionEn: apiTrans }));
+                            }
                           }}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none"
                           placeholder="المهندس محمد الجزار — مدرب معتمد أثناء الشرح العملي..."
