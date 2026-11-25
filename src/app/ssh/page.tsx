@@ -61,7 +61,9 @@ import {
   Presentation,
   Building2,
   Upload,
-  Loader2
+  Loader2,
+  ArrowUp,
+  ArrowDown
 } from "lucide-react";
 
 type NavSection =
@@ -307,6 +309,51 @@ export default function AdminDashboardPage() {
       console.error("Save error:", err);
       triggerToast("حدث خطأ أثناء حفظ البيانات على الخادم");
     }
+  };
+
+  // Helper reorder functions for Training items
+  const moveProgram = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= trainingPrograms.length) return;
+    const newItems = [...trainingPrograms];
+    const [moved] = newItems.splice(index, 1);
+    newItems.splice(targetIndex, 0, moved);
+    setTrainingPrograms(newItems);
+    await persistTrainingData(trainingOverview, newItems, workshops, trainingPartners, trainerPhotos);
+    triggerToast(direction === "up" ? "تم تقديم ترتيب الدورة للأعلى! ⬆" : "تم تنزيل ترتيب الدورة للأسفل! ⬇");
+  };
+
+  const moveWorkshop = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= workshops.length) return;
+    const newItems = [...workshops];
+    const [moved] = newItems.splice(index, 1);
+    newItems.splice(targetIndex, 0, moved);
+    setWorkshops(newItems);
+    await persistTrainingData(trainingOverview, trainingPrograms, newItems, trainingPartners, trainerPhotos);
+    triggerToast(direction === "up" ? "تم تقديم ترتيب ورشة العمل للأعلى! ⬆" : "تم تنزيل ترتيب ورشة العمل للأسفل! ⬇");
+  };
+
+  const movePartner = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= trainingPartners.length) return;
+    const newItems = [...trainingPartners];
+    const [moved] = newItems.splice(index, 1);
+    newItems.splice(targetIndex, 0, moved);
+    setTrainingPartners(newItems);
+    await persistTrainingData(trainingOverview, trainingPrograms, workshops, newItems, trainerPhotos);
+    triggerToast(direction === "up" ? "تم تقديم ترتيب الشريك للأعلى! ⬆" : "تم تنزيل ترتيب الشريك للأسفل! ⬇");
+  };
+
+  const moveTrainerPhoto = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= trainerPhotos.length) return;
+    const newItems = [...trainerPhotos];
+    const [moved] = newItems.splice(index, 1);
+    newItems.splice(targetIndex, 0, moved);
+    setTrainerPhotos(newItems);
+    await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, newItems);
+    triggerToast(direction === "up" ? "تم تقديم ترتيب الصورة بالمعرض! ⬆" : "تم تنزيل ترتيب الصورة بالمعرض! ⬇");
   };
 
   const handleLogin = (e: React.FormEvent) => {
@@ -1478,7 +1525,7 @@ export default function AdminDashboardPage() {
 
                 {/* Programs Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {trainingPrograms.map((prog) => {
+                  {trainingPrograms.map((prog, progIdx) => {
                     const isHidden = !!prog.isHidden;
                     return (
                       <div
@@ -1493,9 +1540,30 @@ export default function AdminDashboardPage() {
                               {prog.organizationAr}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              {/* Order controls */}
+                              <div className="flex items-center bg-slate-800/80 rounded-lg p-0.5 border border-slate-750">
+                                <button
+                                  disabled={progIdx === 0}
+                                  onClick={() => moveProgram(progIdx, "up")}
+                                  className="p-1 text-slate-400 hover:text-teal-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                  title="تقديم للأعلى"
+                                >
+                                  <ArrowUp className="w-3 h-3" />
+                                </button>
+                                <span className="text-[10px] font-mono text-slate-400 px-1 font-bold">#{progIdx + 1}</span>
+                                <button
+                                  disabled={progIdx === trainingPrograms.length - 1}
+                                  onClick={() => moveProgram(progIdx, "down")}
+                                  className="p-1 text-slate-400 hover:text-teal-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                  title="تنزيل للأسفل"
+                                >
+                                  <ArrowDown className="w-3 h-3" />
+                                </button>
+                              </div>
+
                               {isHidden && (
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                  محجوبة من العرض
+                                  محجوبة
                                 </span>
                               )}
                               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
@@ -1992,7 +2060,7 @@ export default function AdminDashboardPage() {
 
                 {/* Workshops Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {workshops.map((ws) => {
+                  {workshops.map((ws, wsIdx) => {
                     const isHidden = !!ws.isHidden;
                     return (
                       <div
@@ -2007,9 +2075,30 @@ export default function AdminDashboardPage() {
                               {ws.organizationAr}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              {/* Order controls */}
+                              <div className="flex items-center bg-slate-800/80 rounded-lg p-0.5 border border-slate-750">
+                                <button
+                                  disabled={wsIdx === 0}
+                                  onClick={() => moveWorkshop(wsIdx, "up")}
+                                  className="p-1 text-slate-400 hover:text-indigo-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                  title="تقديم للأعلى"
+                                >
+                                  <ArrowUp className="w-3 h-3" />
+                                </button>
+                                <span className="text-[10px] font-mono text-slate-400 px-1 font-bold">#{wsIdx + 1}</span>
+                                <button
+                                  disabled={wsIdx === workshops.length - 1}
+                                  onClick={() => moveWorkshop(wsIdx, "down")}
+                                  className="p-1 text-slate-400 hover:text-indigo-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                  title="تنزيل للأسفل"
+                                >
+                                  <ArrowDown className="w-3 h-3" />
+                                </button>
+                              </div>
+
                               {isHidden && (
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                  محجوبة من العرض
+                                  محجوبة
                                 </span>
                               )}
                               <span className="text-xs font-mono text-slate-400">{ws.date}</span>
@@ -2398,6 +2487,27 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
+                        {/* Order controls */}
+                        <div className="flex items-center bg-slate-800/80 rounded-lg p-0.5 border border-slate-750">
+                          <button
+                            disabled={pIdx === 0}
+                            onClick={() => movePartner(pIdx, "up")}
+                            className="p-1 text-slate-400 hover:text-blue-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                            title="تقديم للأعلى"
+                          >
+                            <ArrowUp className="w-3 h-3" />
+                          </button>
+                          <span className="text-[10px] font-mono text-slate-400 px-0.5 font-bold">#{pIdx + 1}</span>
+                          <button
+                            disabled={pIdx === trainingPartners.length - 1}
+                            onClick={() => movePartner(pIdx, "down")}
+                            className="p-1 text-slate-400 hover:text-blue-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                            title="تنزيل للأسفل"
+                          >
+                            <ArrowDown className="w-3 h-3" />
+                          </button>
+                        </div>
+
                         {/* Toggle visibility (حجب / إظهار) */}
                         <button
                           onClick={async () => {
@@ -2620,29 +2730,53 @@ export default function AdminDashboardPage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                   {trainerPhotos.map((photo, pIdx) => (
-                    <div key={photo.id || pIdx} className="rounded-2xl bg-slate-850 border border-slate-800 p-3 space-y-2 group">
-                      <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-slate-950">
-                        <img
-                          src={photo.src}
-                          alt={photo.captionAr}
-                          className="w-full h-full object-cover object-top"
-                        />
-                        <button
-                          onClick={async () => {
-                            if (confirm("حذف هذه الصورة من شريط المعرض؟")) {
-                              const updated = trainerPhotos.filter((_, i) => i !== pIdx);
-                              setTrainerPhotos(updated);
-                              await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
-                            }
-                          }}
-                          className="absolute top-2 left-2 p-1.5 rounded-lg bg-red-600/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
-                          title="حذف"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                    <div key={photo.id || pIdx} className="rounded-2xl bg-slate-850 border border-slate-800 p-3 space-y-2 group flex flex-col justify-between">
+                      <div>
+                        <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-slate-950">
+                          <img
+                            src={photo.src}
+                            alt={photo.captionAr}
+                            className="w-full h-full object-cover object-top"
+                          />
+                          {/* Order buttons on top right */}
+                          <div className="absolute top-2 right-2 flex items-center bg-slate-900/90 backdrop-blur-md rounded-lg p-0.5 border border-slate-700">
+                            <button
+                              disabled={pIdx === 0}
+                              onClick={() => moveTrainerPhoto(pIdx, "up")}
+                              className="p-1 text-slate-300 hover:text-emerald-400 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                              title="تقديم للأعلى / البداية"
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </button>
+                            <span className="text-[10px] font-mono text-emerald-400 px-1 font-bold">#{pIdx + 1}</span>
+                            <button
+                              disabled={pIdx === trainerPhotos.length - 1}
+                              onClick={() => moveTrainerPhoto(pIdx, "down")}
+                              className="p-1 text-slate-300 hover:text-emerald-400 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                              title="تأخير للأسفل / النهاية"
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </button>
+                          </div>
+
+                          {/* Delete button on top left */}
+                          <button
+                            onClick={async () => {
+                              if (confirm("حذف هذه الصورة من شريط المعرض؟")) {
+                                const updated = trainerPhotos.filter((_, i) => i !== pIdx);
+                                setTrainerPhotos(updated);
+                                await persistTrainingData(trainingOverview, trainingPrograms, workshops, trainingPartners, updated);
+                              }
+                            }}
+                            className="absolute top-2 left-2 p-1.5 rounded-lg bg-red-600/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
+                            title="حذف"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <div className="text-xs font-bold text-white truncate mt-2">{photo.captionAr}</div>
+                        <div className="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{photo.captionEn}</div>
                       </div>
-                      <div className="text-xs font-bold text-white truncate">{photo.captionAr}</div>
-                      <div className="text-[10px] font-mono text-slate-400 truncate" dir="ltr">{photo.captionEn}</div>
                     </div>
                   ))}
                 </div>
