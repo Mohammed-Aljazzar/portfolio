@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { initialData } from "@/lib/initialData";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/common/ScrollReveal";
+import { Project } from "@/lib/types";
 import {
   FolderGit2,
   Github,
@@ -22,6 +23,19 @@ export default function ProjectsPage() {
   const { language, t, isRTL } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
+
+  const [projectsList, setProjectsList] = useState<any[]>(initialData.projects);
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data)) {
+          setProjectsList(res.data);
+        }
+      })
+      .catch((err) => console.log("Using initial projects fallback"));
+  }, []);
 
   // Drag-to-scroll for categories on mobile & tablet
   const filterTabsRef = useRef<HTMLDivElement>(null);
@@ -56,8 +70,8 @@ export default function ProjectsPage() {
     filterTabsRef.current.scrollLeft = tabsScrollLeftRef.current - walk;
   };
 
-  const projects = initialData.projects;
-  const filteredProjects = projects.filter(
+  const visibleProjects = projectsList.filter((p) => !p.isHidden);
+  const filteredProjects = visibleProjects.filter(
     (p) => activeFilter === "all" || p.category === activeFilter
   );
 
@@ -203,7 +217,7 @@ export default function ProjectsPage() {
 
                     {/* Tech Stack Pills */}
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {project.techStack.slice(0, 3).map((tech) => (
+                      {(project.techStack || []).slice(0, 3).map((tech: string) => (
                         <span
                           key={tech}
                           className="px-2.5 py-0.5 text-[10.5px] font-mono rounded-md bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70"
@@ -211,9 +225,9 @@ export default function ProjectsPage() {
                           {tech}
                         </span>
                       ))}
-                      {project.techStack.length > 3 && (
+                      {(project.techStack || []).length > 3 && (
                         <span className="px-1.5 py-0.5 text-[10.5px] font-mono rounded-md bg-slate-100/70 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">
-                          +{project.techStack.length - 3}
+                          +{(project.techStack || []).length - 3}
                         </span>
                       )}
                     </div>

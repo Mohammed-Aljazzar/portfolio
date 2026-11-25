@@ -188,6 +188,45 @@ export default function AdminDashboardPage() {
 
   // UI / Modals / Toast state
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [showAddProject, setShowAddProject] = useState(false);
+  const [isUploadingProjectImage, setIsUploadingProjectImage] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [newProject, setNewProject] = useState({
+    titleAr: "",
+    titleEn: "",
+    category: "erp" as "erp" | "backend" | "frontend" | "uiux",
+    summaryAr: "",
+    summaryEn: "",
+    roleAr: "مهندس برمجيات رئيسي ومطور النظام",
+    roleEn: "Lead Software Engineer & System Architect",
+    clientAr: "",
+    clientEn: "",
+    techStack: "Next.js, TypeScript, Tailwind CSS, PostgreSQL",
+    coverImage: "/assets/images/projects/erp-smart-service.jpg",
+    githubUrl: "",
+    liveDemoUrl: "",
+    behanceUrl: "",
+    isFeatured: false,
+    isHidden: false
+  });
+  const [editingProjectData, setEditingProjectData] = useState<any>({
+    titleAr: "",
+    titleEn: "",
+    category: "erp",
+    summaryAr: "",
+    summaryEn: "",
+    roleAr: "",
+    roleEn: "",
+    clientAr: "",
+    clientEn: "",
+    techStack: "",
+    coverImage: "",
+    githubUrl: "",
+    liveDemoUrl: "",
+    behanceUrl: "",
+    isFeatured: false,
+    isHidden: false
+  });
   const [activeProjectEdit, setActiveProjectEdit] = useState<Project | null>(null);
   const [activeWorkshopEdit, setActiveWorkshopEdit] = useState<Workshop | null>(null);
   const [translatingKey, setTranslatingKey] = useState<string | null>(null);
@@ -263,6 +302,16 @@ export default function AdminDashboardPage() {
         }
       })
       .catch((err) => console.log("Using initial training data"));
+
+    // Load persisted projects data from API
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data)) {
+          setProjects(res.data);
+        }
+      })
+      .catch((err) => console.log("Using initial projects data"));
   }, []);
 
   const triggerToast = (msg: string) => {
@@ -438,18 +487,59 @@ export default function AdminDashboardPage() {
     triggerToast(`تمت الترجمة التلقائية لحقل (${fieldKey}) بنجاح!`);
   };
 
+  // Save projects updates to persistent backend
+  const persistProjectsData = async (customProjects = projects) => {
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projects: customProjects })
+      });
+      const data = await res.json();
+      if (data.success) {
+        triggerToast("تم حفظ ونشر تعديلات المشاريع فورياً على الموقع! ✓");
+      }
+    } catch (err) {
+      console.error("Save projects error:", err);
+      triggerToast("حدث خطأ أثناء حفظ بيانات المشاريع");
+    }
+  };
+
+  // Helper reorder function for Projects
+  const moveProject = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= projects.length) return;
+    const newItems = [...projects];
+    const [moved] = newItems.splice(index, 1);
+    newItems.splice(targetIndex, 0, moved);
+    setProjects(newItems);
+    await persistProjectsData(newItems);
+    triggerToast(direction === "up" ? "تم تقديم ترتيب المشروع للأعلى! ⬆" : "تم تنزيل ترتيب المشروع للأسفل! ⬇");
+  };
+
   // Toggle Featured status
-  const handleToggleProjectFeatured = (projectId: string) => {
-    setProjects((prev) =>
-      prev.map((p) => (p.id === projectId ? { ...p, isFeatured: !p.isFeatured } : p))
-    );
+  const handleToggleProjectFeatured = async (projectId: string) => {
+    const updated = projects.map((p) => (p.id === projectId ? { ...p, isFeatured: !p.isFeatured } : p));
+    setProjects(updated);
+    await persistProjectsData(updated);
     triggerToast("تم تحديث حالة الظهور في الصفحة الرئيسية!");
   };
 
+  // Toggle Project Hide / Show
+  const handleToggleProjectHide = async (projectId: string) => {
+    const updated = projects.map((p) => (p.id === projectId ? { ...p, isHidden: !p.isHidden } : p));
+    setProjects(updated);
+    await persistProjectsData(updated);
+    const item = updated.find(p => p.id === projectId);
+    triggerToast(item?.isHidden ? "تم حجب المشروع من العرض في الموقع" : "تم إلغاء الحجب وإظهار المشروع بالموقع ✓");
+  };
+
   // Delete Project
-  const handleDeleteProject = (projectId: string) => {
-    if (confirm("هل أنت متأكد من حذف هذا المشروع من لوحة التحكم؟")) {
-      setProjects((prev) => prev.filter((p) => p.id !== projectId));
+  const handleDeleteProject = async (projectId: string) => {
+    if (confirm("هل أنت متأكد من حذف هذا المشروع نهائياً؟")) {
+      const updated = projects.filter((p) => p.id !== projectId);
+      setProjects(updated);
+      await persistProjectsData(updated);
       triggerToast("تم حذف المشروع بنجاح");
     }
   };
@@ -896,18 +986,21 @@ export default function AdminDashboardPage() {
           )}
 
           {/* ══════════════════════════════════════════
-              SECTION 3: PROJECTS MANAGEMENT
+              SECTION 3: PROJECTS MANAGEMENT (Full CRUD, Reorder, Hiding, Local Image Upload & AI Translation)
              ══════════════════════════════════════════ */}
           {currentSection === "projects" && (
             <div className="space-y-6">
               <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                   <div>
-                    <h2 className="text-base font-bold text-white">إدارة وتعديل المشاريع ({projects.length})</h2>
-                    <p className="text-xs text-slate-400">تعديل تفاصيل المشاريع المعمارية، الروابط، وحالة الظهور بالرئيسية</p>
+                    <h2 className="text-base font-bold text-white flex items-center gap-2">
+                      <FolderGit2 className="w-5 h-5 text-teal-400" />
+                      <span>إدارة المشاريع ودراسات الحالة ({projects.length})</span>
+                    </h2>
+                    <p className="text-xs text-slate-400">تحكم متكامل: إضافة، تعديل، حذف، حجب من العرض، ترتيب الأولويات ⬆⬇، وترجمة فورية بالذكاء الاصطناعي</p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className="relative">
                       <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
@@ -918,65 +1011,652 @@ export default function AdminDashboardPage() {
                         className="pr-9 pl-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
                       />
                     </div>
+                    <button
+                      onClick={() => {
+                        setShowAddProject(!showAddProject);
+                        setEditingProjectId(null);
+                      }}
+                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>{showAddProject ? "إلغاء الإضافة" : "إضافة مشروع جديد"}</span>
+                    </button>
                   </div>
                 </div>
 
-                {/* Projects List */}
-                <div className="space-y-3 pt-2">
-                  {filteredProjects.map((proj) => (
-                    <div
-                      key={proj.id}
-                      className="rounded-2xl bg-slate-850/90 border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-slate-700 transition-all"
-                    >
-                      <div className="space-y-1.5 flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                            {proj.category}
-                          </span>
-                          <h3 className="font-bold text-sm text-white truncate">{proj.titleAr}</h3>
-                          <span className="text-xs text-slate-400 font-mono hidden sm:inline">({proj.titleEn})</span>
-                        </div>
-                        <p className="text-xs text-slate-400 line-clamp-1">{proj.summaryAr}</p>
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {(proj.techStack || []).map((tech: string, tIdx: number) => (
-                            <span key={tIdx} className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
-                              {tech}
-                            </span>
-                          ))}
+                {/* Add Project Form */}
+                {showAddProject && (
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/40 space-y-4 animate-in fade-in">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <h4 className="text-xs font-bold text-teal-300">إضافة مشروع برمجي جديد (ترجمة فورية بالذكاء الاصطناعي)</h4>
+                      <span className="text-[10px] text-teal-400 font-mono">Powered by Groq AI</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">اسم المشروع (عربي)</label>
+                        <input
+                          type="text"
+                          value={newProject.titleAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              titleAr: val,
+                              titleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, titleEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="مثال: نظام إدارة الخدمات السحابي الذكي..."
+                        />
+                        {newProject.titleAr && (
+                          <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                            EN: {newProject.titleEn || translateArabicToEnglish(newProject.titleAr)}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">تصنيف المشروع</label>
+                        <select
+                          value={newProject.category}
+                          onChange={(e: any) => setNewProject({ ...newProject, category: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        >
+                          <option value="erp">أنظمة إدارة ومؤسسات (ERP & CRM)</option>
+                          <option value="backend">أنظمة خلفية ومعمارية (Backend & Cloud)</option>
+                          <option value="frontend">واجهات تفاعلية (Frontend & Web Apps)</option>
+                          <option value="uiux">تصميم واجهات وتجربة مستخدم (UI/UX)</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">التقنيات المستخدمة (Tech Stack)</label>
+                        <input
+                          type="text"
+                          value={newProject.techStack}
+                          onChange={(e) => setNewProject({ ...newProject, techStack: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="Next.js, Tailwind, Django, PostgreSQL..."
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">الدور الهندسي في المشروع (عربي)</label>
+                        <input
+                          type="text"
+                          value={newProject.roleAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              roleAr: val,
+                              roleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, roleEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                          placeholder="مهندس برمجيات رئيسي ومطور النظام..."
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">العميل / الجهة المستفيدة (عربي)</label>
+                        <input
+                          type="text"
+                          value={newProject.clientAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              clientAr: val,
+                              clientEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, clientEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                          placeholder="مؤسسة تقنية / شركة تجارية..."
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">رابط المعاينة المباشرة (Live Demo)</label>
+                        <input
+                          type="text"
+                          value={newProject.liveDemoUrl}
+                          onChange={(e) => setNewProject({ ...newProject, liveDemoUrl: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="https://..."
+                          dir="ltr"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">رابط GitHub</label>
+                        <input
+                          type="text"
+                          value={newProject.githubUrl}
+                          onChange={(e) => setNewProject({ ...newProject, githubUrl: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="https://github.com/..."
+                          dir="ltr"
+                        />
+                      </div>
+
+                      {/* Cover image local upload or path */}
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="text-[11px] font-semibold text-slate-300">صورة غلاف المشروع (رفع محلي من جهازك أو رابط)</label>
+                        <div className="flex gap-2 items-center">
+                          <label className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-teal-500/50 bg-slate-800 hover:bg-slate-750 text-teal-300 text-xs font-bold transition-all cursor-pointer shrink-0">
+                            {isUploadingProjectImage ? <Loader2 className="w-4 h-4 animate-spin text-teal-400" /> : <Upload className="w-4 h-4 text-teal-400" />}
+                            <span>رفع من الجهاز</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                setIsUploadingProjectImage(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload", { method: "POST", body: fd });
+                                  const data = await res.json();
+                                  if (data.success && data.url) {
+                                    setNewProject((prev) => ({ ...prev, coverImage: data.url }));
+                                    triggerToast("تم رفع صورة المشروع بنجاح!");
+                                  }
+                                } catch (err) {
+                                  console.error("Upload error:", err);
+                                } finally {
+                                  setIsUploadingProjectImage(false);
+                                }
+                              }}
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={newProject.coverImage}
+                            onChange={(e) => setNewProject({ ...newProject, coverImage: e.target.value })}
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                            placeholder="/assets/images/projects/... أو /uploads/..."
+                            dir="ltr"
+                          />
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Link
-                          href={`/ar/projects/${proj.slug || proj.id}`}
-                          target="_blank"
-                          className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition-colors"
-                          title="معاينة الصفحة الحية"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                        </Link>
-
-                        <button
-                          onClick={() => handleToggleProjectFeatured(proj.id)}
-                          className={`px-3 py-1.5 text-xs font-mono rounded-xl transition-all cursor-pointer ${
-                            proj.isFeatured
-                              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold"
-                              : "bg-slate-800 text-slate-400 border border-slate-700 hover:text-white"
-                          }`}
-                        >
-                          {proj.isFeatured ? "★ بالرئيسية" : "تثبيت بالرئيسية"}
-                        </button>
-
-                        <button
-                          onClick={() => handleDeleteProject(proj.id)}
-                          className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
-                          title="حذف المشروع"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">الملخص والوصف التقني (عربي)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ذكية عبر Groq AI ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={newProject.summaryAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              summaryAr: val,
+                              summaryEn: prev.summaryEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, summaryEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="ملخص تنفيذي للمشروع وهندسة المعمارية وأهدافه التشغيلية..."
+                        />
+                        {newProject.summaryEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {newProject.summaryEn}
+                          </div>
+                        )}
                       </div>
                     </div>
-                  ))}
+
+                    <button
+                      onClick={async () => {
+                        if (!newProject.titleAr) {
+                          alert("يرجى إدخال اسم المشروع على الأقل");
+                          return;
+                        }
+                        const autoTitleEn = newProject.titleEn || await translateWithAPI(newProject.titleAr);
+                        const autoSummaryEn = newProject.summaryEn || await translateWithAPI(newProject.summaryAr);
+                        const autoRoleEn = newProject.roleEn || await translateWithAPI(newProject.roleAr);
+                        const autoClientEn = newProject.clientEn || (newProject.clientAr ? await translateWithAPI(newProject.clientAr) : "");
+                        const generatedSlug = autoTitleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `project-${Date.now()}`;
+
+                        const created: Project = {
+                          id: `proj-${Date.now()}`,
+                          slug: generatedSlug,
+                          titleAr: newProject.titleAr,
+                          titleEn: autoTitleEn,
+                          category: newProject.category,
+                          summaryAr: newProject.summaryAr,
+                          summaryEn: autoSummaryEn,
+                          roleAr: newProject.roleAr,
+                          roleEn: autoRoleEn,
+                          clientAr: newProject.clientAr,
+                          clientEn: autoClientEn,
+                          coverImage: newProject.coverImage || "/assets/images/projects/erp-smart-service.jpg",
+                          techStack: newProject.techStack.split(",").map((s) => s.trim()).filter(Boolean),
+                          liveDemoUrl: newProject.liveDemoUrl || null,
+                          githubUrl: newProject.githubUrl || null,
+                          behanceUrl: newProject.behanceUrl || null,
+                          isFeatured: newProject.isFeatured,
+                          isHidden: false,
+                          order: projects.length + 1
+                        };
+
+                        const updated = [created, ...projects];
+                        setProjects(updated);
+                        setNewProject({
+                          titleAr: "",
+                          titleEn: "",
+                          category: "erp",
+                          summaryAr: "",
+                          summaryEn: "",
+                          roleAr: "مهندس برمجيات رئيسي ومطور النظام",
+                          roleEn: "Lead Software Engineer & System Architect",
+                          clientAr: "",
+                          clientEn: "",
+                          techStack: "Next.js, TypeScript, Tailwind CSS, PostgreSQL",
+                          coverImage: "/assets/images/projects/erp-smart-service.jpg",
+                          githubUrl: "",
+                          liveDemoUrl: "",
+                          behanceUrl: "",
+                          isFeatured: false,
+                          isHidden: false
+                        });
+                        setShowAddProject(false);
+                        await persistProjectsData(updated);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
+                    >
+                      تأكيد وحفظ المشروع ونشره
+                    </button>
+                  </div>
+                )}
+
+                {/* Edit Project Form */}
+                {editingProjectId && (
+                  <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/60 space-y-4 animate-in fade-in">
+                    <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                      <div className="flex items-center gap-2">
+                        <Edit3 className="w-4 h-4 text-teal-400" />
+                        <h4 className="text-xs font-bold text-teal-300">تعديل بيانات دراسة الحالة والمشروع (مع ترجمة الذكاء الاصطناعي)</h4>
+                      </div>
+                      <button onClick={() => setEditingProjectId(null)} className="text-xs text-slate-400 hover:text-white">
+                        إلغاء
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">اسم المشروع (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.titleAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              titleAr: val,
+                              titleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, titleEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        />
+                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                          EN: {editingProjectData.titleEn}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">تصنيف المشروع</label>
+                        <select
+                          value={editingProjectData.category}
+                          onChange={(e: any) => setEditingProjectData({ ...editingProjectData, category: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        >
+                          <option value="erp">أنظمة إدارة ومؤسسات (ERP & CRM)</option>
+                          <option value="backend">أنظمة خلفية ومعمارية (Backend & Cloud)</option>
+                          <option value="frontend">واجهات تفاعلية (Frontend & Web Apps)</option>
+                          <option value="uiux">تصميم واجهات وتجربة مستخدم (UI/UX)</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">التقنيات المستخدمة (Tech Stack)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.techStack}
+                          onChange={(e) => setEditingProjectData({ ...editingProjectData, techStack: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">الدور الهندسي (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.roleAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              roleAr: val,
+                              roleEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, roleEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">العميل / الجهة المستفيدة (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.clientAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              clientAr: val,
+                              clientEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, clientEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">رابط المعاينة (Live Demo)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.liveDemoUrl || ""}
+                          onChange={(e) => setEditingProjectData({ ...editingProjectData, liveDemoUrl: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          dir="ltr"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">رابط GitHub</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.githubUrl || ""}
+                          onChange={(e) => setEditingProjectData({ ...editingProjectData, githubUrl: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          dir="ltr"
+                        />
+                      </div>
+
+                      {/* Edit Image Upload */}
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="text-[11px] font-semibold text-slate-300">تحديث صورة الغلاف من الجهاز</label>
+                        <div className="flex gap-2 items-center">
+                          <label className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-teal-500/50 bg-slate-800 hover:bg-slate-750 text-teal-300 text-xs font-bold transition-all cursor-pointer shrink-0">
+                            {isUploadingProjectImage ? <Loader2 className="w-4 h-4 animate-spin text-teal-400" /> : <Upload className="w-4 h-4 text-teal-400" />}
+                            <span>رفع صورة جديدة</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                setIsUploadingProjectImage(true);
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload", { method: "POST", body: fd });
+                                  const data = await res.json();
+                                  if (data.success && data.url) {
+                                    setEditingProjectData((prev: any) => ({ ...prev, coverImage: data.url }));
+                                    triggerToast("تم تحديث صورة المشروع بنجاح!");
+                                  }
+                                } catch (err) {
+                                  console.error("Upload error:", err);
+                                } finally {
+                                  setIsUploadingProjectImage(false);
+                                }
+                              }}
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={editingProjectData.coverImage}
+                            onChange={(e) => setEditingProjectData({ ...editingProjectData, coverImage: e.target.value })}
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                            dir="ltr"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">الملخص والوصف التقني (عربي)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editingProjectData.summaryAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              summaryAr: val,
+                              summaryEn: prev.summaryEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, summaryEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        />
+                        {editingProjectData.summaryEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {editingProjectData.summaryEn}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={async () => {
+                          const updated = projects.map((p) => {
+                            if (p.id === editingProjectId) {
+                              return {
+                                ...p,
+                                ...editingProjectData,
+                                techStack: typeof editingProjectData.techStack === "string"
+                                  ? editingProjectData.techStack.split(",").map((s: string) => s.trim()).filter(Boolean)
+                                  : editingProjectData.techStack
+                              };
+                            }
+                            return p;
+                          });
+                          setProjects(updated);
+                          setEditingProjectId(null);
+                          await persistProjectsData(updated);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
+                      >
+                        حفظ التعديلات ونشرها
+                      </button>
+                      <button
+                        onClick={() => setEditingProjectId(null)}
+                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Projects List */}
+                <div className="space-y-3 pt-2">
+                  {filteredProjects.map((proj, projIdx) => {
+                    const isHidden = !!proj.isHidden;
+                    return (
+                      <div
+                        key={proj.id}
+                        className={`rounded-2xl border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all ${
+                          isHidden
+                            ? "bg-slate-900/40 border-slate-800/60 opacity-60"
+                            : "bg-slate-850/90 border-slate-800 hover:border-slate-700"
+                        }`}
+                      >
+                        <div className="space-y-1.5 flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {/* Order controls */}
+                            <div className="flex items-center bg-slate-800/80 rounded-lg p-0.5 border border-slate-750">
+                              <button
+                                disabled={projIdx === 0}
+                                onClick={() => moveProject(projIdx, "up")}
+                                className="p-1 text-slate-400 hover:text-teal-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                title="تقديم للأعلى"
+                              >
+                                <ArrowUp className="w-3 h-3" />
+                              </button>
+                              <span className="text-[10px] font-mono text-slate-400 px-1 font-bold">#{projIdx + 1}</span>
+                              <button
+                                disabled={projIdx === projects.length - 1}
+                                onClick={() => moveProject(projIdx, "down")}
+                                className="p-1 text-slate-400 hover:text-teal-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                                title="تنزيل للأسفل"
+                              >
+                                <ArrowDown className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                              {proj.category}
+                            </span>
+                            <h3 className="font-bold text-sm text-white truncate">{proj.titleAr}</h3>
+                            <span className="text-xs text-slate-400 font-mono hidden sm:inline">({proj.titleEn})</span>
+
+                            {isHidden && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                محجوب من العرض
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-400 line-clamp-1">{proj.summaryAr}</p>
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {(proj.techStack || []).map((tech: string, tIdx: number) => (
+                              <span key={tIdx} className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Link
+                            href={`/ar/projects/${proj.slug || proj.id}`}
+                            target="_blank"
+                            className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white transition-colors"
+                            title="معاينة الصفحة الحية"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </Link>
+
+                          {/* Featured toggle */}
+                          <button
+                            onClick={() => handleToggleProjectFeatured(proj.id)}
+                            className={`px-3 py-1.5 text-xs font-mono rounded-xl transition-all cursor-pointer ${
+                              proj.isFeatured
+                                ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold"
+                                : "bg-slate-800 text-slate-400 border border-slate-700 hover:text-white"
+                            }`}
+                          >
+                            {proj.isFeatured ? "★ بالرئيسية" : "تثبيت بالرئيسية"}
+                          </button>
+
+                          {/* Toggle visibility (حجب / إظهار) */}
+                          <button
+                            onClick={() => handleToggleProjectHide(proj.id)}
+                            className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                              isHidden
+                                ? "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                                : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                            }`}
+                            title={isHidden ? "إلغاء الحجب وإظهار في الموقع" : "حجب المشروع من العرض في الموقع"}
+                          >
+                            {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+
+                          {/* Edit Project Button */}
+                          <button
+                            onClick={() => {
+                              setEditingProjectId(proj.id);
+                              setEditingProjectData({
+                                titleAr: proj.titleAr,
+                                titleEn: proj.titleEn,
+                                category: proj.category,
+                                summaryAr: proj.summaryAr,
+                                summaryEn: proj.summaryEn,
+                                roleAr: proj.roleAr || "",
+                                roleEn: proj.roleEn || "",
+                                clientAr: proj.clientAr || "",
+                                clientEn: proj.clientEn || "",
+                                techStack: Array.isArray(proj.techStack) ? proj.techStack.join(", ") : proj.techStack,
+                                coverImage: proj.coverImage,
+                                githubUrl: proj.githubUrl || "",
+                                liveDemoUrl: proj.liveDemoUrl || "",
+                                behanceUrl: proj.behanceUrl || "",
+                                isFeatured: proj.isFeatured,
+                                isHidden: proj.isHidden
+                              });
+                              setShowAddProject(false);
+                            }}
+                            className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-teal-300 hover:bg-slate-750 transition-colors cursor-pointer"
+                            title="تعديل بيانات المشروع"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+
+                          {/* Delete Project */}
+                          <button
+                            onClick={() => handleDeleteProject(proj.id)}
+                            className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+                            title="حذف المشروع"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

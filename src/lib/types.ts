@@ -75,6 +75,7 @@ export interface Project {
   behanceUrl?: string | null;
   coverImage: string;
   order: number;
+  isHidden?: boolean;
 }
 
 export interface Experience {
