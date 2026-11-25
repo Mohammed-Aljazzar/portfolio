@@ -1112,25 +1112,64 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية (عربي)</label>
-                        <input
-                          type="text"
-                          value={newProgram.organizationAr}
-                          onChange={async (e) => {
-                            const val = e.target.value;
-                            setNewProgram((prev) => ({
-                              ...prev,
-                              organizationAr: val,
-                              organizationEn: translateArabicToEnglish(val)
-                            }));
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setNewProgram((prev) => ({ ...prev, organizationEn: apiTrans }));
-                            }
-                          }}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
-                          placeholder="أكاديمية بيديا / مركز سديم / فرصة بلس..."
-                        />
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية</label>
+                          <span className="text-[10px] text-teal-400 font-mono">اختر من الشركاء أو اكتب</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {trainingPartners.length > 0 && (
+                            <select
+                              value={trainingPartners.some(p => p.nameAr === newProgram.organizationAr) ? newProgram.organizationAr : ""}
+                              onChange={async (e) => {
+                                const selNameAr = e.target.value;
+                                if (!selNameAr) return;
+                                const matched = trainingPartners.find(p => p.nameAr === selNameAr);
+                                if (matched) {
+                                  setNewProgram((prev) => ({
+                                    ...prev,
+                                    organizationAr: matched.nameAr,
+                                    organizationEn: matched.nameEn || translateArabicToEnglish(matched.nameAr)
+                                  }));
+                                }
+                              }}
+                              className="px-2 py-2 rounded-xl bg-slate-800 border border-slate-700 text-teal-300 text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none max-w-[140px]"
+                            >
+                              <option value="">-- اختر شريكاً --</option>
+                              {trainingPartners.map((partner, pIdx) => (
+                                <option key={pIdx} value={partner.nameAr}>
+                                  {partner.nameAr}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <input
+                            type="text"
+                            value={newProgram.organizationAr}
+                            onChange={async (e) => {
+                              const val = e.target.value;
+                              const matched = trainingPartners.find(p => p.nameAr === val);
+                              if (matched) {
+                                setNewProgram((prev) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: matched.nameEn || translateArabicToEnglish(val)
+                                }));
+                              } else {
+                                setNewProgram((prev) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: translateArabicToEnglish(val)
+                                }));
+                                const apiTrans = await translateWithAPI(val);
+                                if (apiTrans) {
+                                  setNewProgram((prev) => ({ ...prev, organizationEn: apiTrans }));
+                                }
+                              }
+                            }}
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                            placeholder="أكاديمية بيديا / مركز سديم..."
+                          />
+                        </div>
                         {newProgram.organizationAr && (
                           <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
                             EN: {newProgram.organizationEn || translateArabicToEnglish(newProgram.organizationAr)}
@@ -1276,24 +1315,64 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية (عربي)</label>
-                        <input
-                          type="text"
-                          value={editingProgramData.organizationAr}
-                          onChange={async (e) => {
-                            const val = e.target.value;
-                            setEditingProgramData((prev: any) => ({
-                              ...prev,
-                              organizationAr: val,
-                              organizationEn: translateArabicToEnglish(val)
-                            }));
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setEditingProgramData((prev: any) => ({ ...prev, organizationEn: apiTrans }));
-                            }
-                          }}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
-                        />
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">المؤسسة / الأكاديمية</label>
+                          <span className="text-[10px] text-teal-400 font-mono">اختر من الشركاء أو اكتب</span>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {trainingPartners.length > 0 && (
+                            <select
+                              value={trainingPartners.some(p => p.nameAr === editingProgramData.organizationAr) ? editingProgramData.organizationAr : ""}
+                              onChange={async (e) => {
+                                const selNameAr = e.target.value;
+                                if (!selNameAr) return;
+                                const matched = trainingPartners.find(p => p.nameAr === selNameAr);
+                                if (matched) {
+                                  setEditingProgramData((prev: any) => ({
+                                    ...prev,
+                                    organizationAr: matched.nameAr,
+                                    organizationEn: matched.nameEn || translateArabicToEnglish(matched.nameAr)
+                                  }));
+                                }
+                              }}
+                              className="px-2 py-2 rounded-xl bg-slate-800 border border-slate-700 text-teal-300 text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none max-w-[140px]"
+                            >
+                              <option value="">-- اختر شريكاً --</option>
+                              {trainingPartners.map((partner, pIdx) => (
+                                <option key={pIdx} value={partner.nameAr}>
+                                  {partner.nameAr}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <input
+                            type="text"
+                            value={editingProgramData.organizationAr}
+                            onChange={async (e) => {
+                              const val = e.target.value;
+                              const matched = trainingPartners.find(p => p.nameAr === val);
+                              if (matched) {
+                                setEditingProgramData((prev: any) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: matched.nameEn || translateArabicToEnglish(val)
+                                }));
+                              } else {
+                                setEditingProgramData((prev: any) => ({
+                                  ...prev,
+                                  organizationAr: val,
+                                  organizationEn: translateArabicToEnglish(val)
+                                }));
+                                const apiTrans = await translateWithAPI(val);
+                                if (apiTrans) {
+                                  setEditingProgramData((prev: any) => ({ ...prev, organizationEn: apiTrans }));
+                                }
+                              }
+                            }}
+                            className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                            placeholder="أكاديمية بيديا / مركز سديم..."
+                          />
+                        </div>
                         <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
                           EN: {editingProgramData.organizationEn}
                         </div>
