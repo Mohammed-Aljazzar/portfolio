@@ -190,6 +190,7 @@ export default function AdminDashboardPage() {
   const [saveToast, setSaveToast] = useState<string | null>(null);
   const [showAddProject, setShowAddProject] = useState(false);
   const [isUploadingProjectImage, setIsUploadingProjectImage] = useState(false);
+  const [isUploadingProjectGallery, setIsUploadingProjectGallery] = useState(false);
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [newProject, setNewProject] = useState({
     titleAr: "",
@@ -1506,15 +1507,91 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
 
-                      {/* Gallery Images */}
-                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
-                        <label className="text-[11px] font-semibold text-slate-300">صور إضافية لمعرض لقطات شاشات النظام (سطر لكل رابط صورة أو مسار)</label>
+                      {/* Gallery Images with Local Upload */}
+                      <div className="space-y-2 sm:col-span-2 md:col-span-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <label className="text-[11px] font-semibold text-slate-300">
+                            معرض لقطات شاشات النظام (رفع صور متعددة من جهازك أو كتابة الروابط)
+                          </label>
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-teal-500/50 bg-slate-800 hover:bg-slate-750 text-teal-300 text-xs font-bold transition-all cursor-pointer w-fit">
+                            {isUploadingProjectGallery ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-400" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5 text-teal-400" />
+                            )}
+                            <span>رفع صور من الجهاز (تحديد متعدد)</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              className="hidden"
+                              onChange={async (e) => {
+                                const files = e.target.files;
+                                if (!files || files.length === 0) return;
+                                setIsUploadingProjectGallery(true);
+                                try {
+                                  const uploadedUrls: string[] = [];
+                                  for (let i = 0; i < files.length; i++) {
+                                    const fd = new FormData();
+                                    fd.append("file", files[i]);
+                                    const res = await fetch("/api/upload", { method: "POST", body: fd });
+                                    const data = await res.json();
+                                    if (data.success && data.url) {
+                                      uploadedUrls.push(data.url);
+                                    }
+                                  }
+                                  if (uploadedUrls.length > 0) {
+                                    setNewProject((prev) => {
+                                      const existing = prev.galleryImages ? prev.galleryImages.split("\n").filter(Boolean) : [];
+                                      const merged = [...existing, ...uploadedUrls].join("\n");
+                                      return { ...prev, galleryImages: merged };
+                                    });
+                                    triggerToast(`تم رفع ${uploadedUrls.length} صور إلى المعرض بنجاح!`);
+                                  }
+                                } catch (err) {
+                                  console.error("Gallery upload error:", err);
+                                  alert("حدث خطأ أثناء رفع بعض الصور");
+                                } finally {
+                                  setIsUploadingProjectGallery(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        {/* Thumbnails preview if any */}
+                        {newProject.galleryImages && (
+                          <div className="flex flex-wrap gap-2 p-2 bg-slate-900/60 rounded-xl border border-slate-800">
+                            {newProject.galleryImages
+                              .split("\n")
+                              .map((s) => s.trim())
+                              .filter(Boolean)
+                              .map((imgSrc, imgIdx) => (
+                                <div key={imgIdx} className="relative group w-16 h-16 rounded-lg overflow-hidden border border-slate-700 bg-slate-800 shrink-0">
+                                  <img src={imgSrc} alt="preview" className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const list = newProject.galleryImages.split("\n").map((s) => s.trim()).filter(Boolean);
+                                      list.splice(imgIdx, 1);
+                                      setNewProject((prev) => ({ ...prev, galleryImages: list.join("\n") }));
+                                    }}
+                                    className="absolute inset-0 bg-red-950/80 text-red-200 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-[10px] font-bold"
+                                    title="حذف الصورة"
+                                  >
+                                    حذف ✕
+                                  </button>
+                                </div>
+                              ))}
+                          </div>
+                        )}
+
                         <textarea
                           rows={2}
                           value={newProject.galleryImages}
                           onChange={(e) => setNewProject({ ...newProject, galleryImages: e.target.value })}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
-                          placeholder="/assets/images/projects/screen-1.jpg&#10;/assets/images/projects/screen-2.jpg"
+                          placeholder="/uploads/... أو /assets/images/projects/... (سطر لكل صورة)"
                           dir="ltr"
                         />
                       </div>
@@ -2049,15 +2126,91 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
 
-                      {/* Gallery Images */}
-                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
-                        <label className="text-[11px] font-semibold text-slate-300">صور إضافية لمعرض لقطات شاشات النظام (سطر لكل رابط صورة أو مسار)</label>
+                      {/* Gallery Images with Local Upload (Edit) */}
+                      <div className="space-y-2 sm:col-span-2 md:col-span-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <label className="text-[11px] font-semibold text-slate-300">
+                            معرض لقطات شاشات النظام (رفع صور متعددة من جهازك أو كتابة الروابط)
+                          </label>
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-teal-500/50 bg-slate-800 hover:bg-slate-750 text-teal-300 text-xs font-bold transition-all cursor-pointer w-fit">
+                            {isUploadingProjectGallery ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-teal-400" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5 text-teal-400" />
+                            )}
+                            <span>رفع صور من الجهاز (تحديد متعدد)</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              className="hidden"
+                              onChange={async (e) => {
+                                const files = e.target.files;
+                                if (!files || files.length === 0) return;
+                                setIsUploadingProjectGallery(true);
+                                try {
+                                  const uploadedUrls: string[] = [];
+                                  for (let i = 0; i < files.length; i++) {
+                                    const fd = new FormData();
+                                    fd.append("file", files[i]);
+                                    const res = await fetch("/api/upload", { method: "POST", body: fd });
+                                    const data = await res.json();
+                                    if (data.success && data.url) {
+                                      uploadedUrls.push(data.url);
+                                    }
+                                  }
+                                  if (uploadedUrls.length > 0) {
+                                    setEditingProjectData((prev: any) => {
+                                      const existing = prev.galleryImages ? prev.galleryImages.split("\n").filter(Boolean) : [];
+                                      const merged = [...existing, ...uploadedUrls].join("\n");
+                                      return { ...prev, galleryImages: merged };
+                                    });
+                                    triggerToast(`تم رفع ${uploadedUrls.length} صور إلى المعرض بنجاح!`);
+                                  }
+                                } catch (err) {
+                                  console.error("Gallery upload error:", err);
+                                  alert("حدث خطأ أثناء رفع بعض الصور");
+                                } finally {
+                                  setIsUploadingProjectGallery(false);
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        {/* Thumbnails preview if any */}
+                        {editingProjectData.galleryImages && (
+                          <div className="flex flex-wrap gap-2 p-2 bg-slate-900/60 rounded-xl border border-slate-800">
+                            {editingProjectData.galleryImages
+                              .split("\n")
+                              .map((s: string) => s.trim())
+                              .filter(Boolean)
+                              .map((imgSrc: string, imgIdx: number) => (
+                                <div key={imgIdx} className="relative group w-16 h-16 rounded-lg overflow-hidden border border-slate-700 bg-slate-800 shrink-0">
+                                  <img src={imgSrc} alt="preview" className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const list = editingProjectData.galleryImages.split("\n").map((s: string) => s.trim()).filter(Boolean);
+                                      list.splice(imgIdx, 1);
+                                      setEditingProjectData((prev: any) => ({ ...prev, galleryImages: list.join("\n") }));
+                                    }}
+                                    className="absolute inset-0 bg-red-950/80 text-red-200 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-[10px] font-bold"
+                                    title="حذف الصورة"
+                                  >
+                                    حذف ✕
+                                  </button>
+                                </div>
+                              ))}
+                          </div>
+                        )}
+
                         <textarea
                           rows={2}
                           value={editingProjectData.galleryImages || ""}
                           onChange={(e) => setEditingProjectData({ ...editingProjectData, galleryImages: e.target.value })}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
-                          placeholder="/assets/images/projects/screen-1.jpg&#10;/assets/images/projects/screen-2.jpg"
+                          placeholder="/uploads/... أو /assets/images/projects/... (سطر لكل صورة)"
                           dir="ltr"
                         />
                       </div>
