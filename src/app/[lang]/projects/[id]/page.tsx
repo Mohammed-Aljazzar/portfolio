@@ -2,6 +2,8 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import fs from "fs";
+import path from "path";
 import { initialData } from "@/lib/initialData";
 import { translations } from "@/lib/translations";
 import {
@@ -24,9 +26,25 @@ interface Props {
   }>;
 }
 
+function getProjectsList() {
+  try {
+    const dataFilePath = path.join(process.cwd(), "src/data/projectsData.json");
+    if (fs.existsSync(dataFilePath)) {
+      const content = fs.readFileSync(dataFilePath, "utf-8");
+      const parsed = JSON.parse(content);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.warn("Using fallback initialData.projects");
+  }
+  return initialData.projects;
+}
+
 export async function generateStaticParams() {
   const languages = ["ar", "en"];
-  const projects = initialData.projects;
+  const projects = getProjectsList();
 
   const params: { lang: string; id: string }[] = [];
   for (const lang of languages) {
@@ -46,25 +64,27 @@ export default async function ProjectDetailPage({ params }: Props) {
   const isRTL = language === "ar";
   const t = translations[language];
 
+  const allProjects = getProjectsList();
+
   // Find project by slug or id
-  const projectIndex = initialData.projects.findIndex(
-    (p) => p.slug === id || p.id === id
+  const projectIndex = allProjects.findIndex(
+    (p: any) => p.slug === id || p.id === id
   );
 
   if (projectIndex === -1) {
     notFound();
   }
 
-  const project = initialData.projects[projectIndex];
-  const totalProjects = initialData.projects.length;
+  const project = allProjects[projectIndex];
+  const totalProjects = allProjects.length;
   const currentIndex = projectIndex + 1;
   const isUiUx = project.category === "uiux";
 
   const prevProject =
-    projectIndex > 0 ? initialData.projects[projectIndex - 1] : null;
+    projectIndex > 0 ? allProjects[projectIndex - 1] : null;
   const nextProject =
     projectIndex < totalProjects - 1
-      ? initialData.projects[projectIndex + 1]
+      ? allProjects[projectIndex + 1]
       : null;
 
   const title = language === "ar" ? project.titleAr : project.titleEn;
@@ -197,7 +217,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               <span className="text-xs text-slate-400 font-medium me-2">
                 {language === "ar" ? "التقنيات:" : "Technologies:"}
               </span>
-              {project.techStack.map((tech) => (
+              {project.techStack.map((tech: string) => (
                 <span
                   key={tech}
                   className="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60"
@@ -316,7 +336,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           {/* Secondary Gallery Images */}
           {gallery.length > 1 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {gallery.map((imgUrl, idx) => (
+              {gallery.map((imgUrl: string, idx: number) => (
                 <div
                   key={idx}
                   className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-950 border border-slate-200/80 dark:border-slate-800"
@@ -407,7 +427,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                     ? "إجراء اختبارات الجودة (QA) والتحقق الشامل من حالات الاستخدام الواقعية قبل التسليم."
                     : "Conducted end-to-end QA validation and real-world acceptance testing prior to release.",
                 ]
-            ).map((item, idx) => (
+            ).map((item: string, idx: number) => (
               <div
                 key={idx}
                 className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800"
@@ -443,7 +463,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   language === "ar" ? "تنبيهات وإشعارات فورية عبر القنوات المعتمدة." : "Automated real-time notifications and alerts.",
                   language === "ar" ? "أداء فائق وسرعة استجابة على الهواتف والأجهزة المكتبية." : "Sub-second responsive experience on mobile and desktop.",
                 ]
-            ).map((feat, idx) => (
+            ).map((feat: string, idx: number) => (
               <div
                 key={idx}
                 className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-1.5"
@@ -480,7 +500,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               {language === "ar" ? "المكونات التقنية المستخدمة" : "Stack Components & Integrations"}
             </span>
             <div className="flex flex-wrap gap-2">
-              {project.techStack.map((tech) => (
+              {project.techStack.map((tech: string) => (
                 <span
                   key={tech}
                   className="px-3 py-1.5 text-xs font-mono font-medium rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80"
@@ -507,7 +527,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {outcomes.map((outcome, idx) => (
+              {outcomes.map((outcome: string, idx: number) => (
                 <div
                   key={idx}
                   className="p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 space-y-2"

@@ -201,8 +201,24 @@ export default function AdminDashboardPage() {
     roleEn: "Lead Software Engineer & System Architect",
     clientAr: "",
     clientEn: "",
+    projectTypeAr: "",
+    projectTypeEn: "",
+    year: "2026",
+    challengeAr: "",
+    challengeEn: "",
+    solutionAr: "",
+    solutionEn: "",
+    architectureAr: "",
+    architectureEn: "",
+    keyFeaturesAr: "",
+    keyFeaturesEn: "",
+    myContributionsAr: "",
+    myContributionsEn: "",
+    outcomesAr: "",
+    outcomesEn: "",
     techStack: "Next.js, TypeScript, Tailwind CSS, PostgreSQL",
     coverImage: "/assets/images/projects/erp-smart-service.jpg",
+    galleryImages: "",
     githubUrl: "",
     liveDemoUrl: "",
     behanceUrl: "",
@@ -219,8 +235,24 @@ export default function AdminDashboardPage() {
     roleEn: "",
     clientAr: "",
     clientEn: "",
+    projectTypeAr: "",
+    projectTypeEn: "",
+    year: "2026",
+    challengeAr: "",
+    challengeEn: "",
+    solutionAr: "",
+    solutionEn: "",
+    architectureAr: "",
+    architectureEn: "",
+    keyFeaturesAr: "",
+    keyFeaturesEn: "",
+    myContributionsAr: "",
+    myContributionsEn: "",
+    outcomesAr: "",
+    outcomesEn: "",
     techStack: "",
     coverImage: "",
+    galleryImages: "",
     githubUrl: "",
     liveDemoUrl: "",
     behanceUrl: "",
@@ -1247,6 +1279,245 @@ export default function AdminDashboardPage() {
                           </div>
                         )}
                       </div>
+
+                      {/* ══════════════ تفاصيل دراسة الحالة الكاملة (Case Study Details) ══════════════ */}
+                      <div className="sm:col-span-2 md:col-span-3 pt-3 border-t border-slate-800/80">
+                        <h5 className="text-xs font-bold text-teal-300 mb-3 flex items-center gap-1.5">
+                          <span>تفاصيل دراسة الحالة الهندسية (تظهر داخل صفحة المشروع المستقلة)</span>
+                          <span className="text-[10px] text-slate-400 font-normal">مع ترجمة الذكاء الاصطناعي التلقائية</span>
+                        </h5>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">سنة الإنجاز / الإطلاق (Year)</label>
+                        <input
+                          type="text"
+                          value={newProject.year}
+                          onChange={(e) => setNewProject({ ...newProject, year: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="2026"
+                        />
+                      </div>
+
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="text-[11px] font-semibold text-slate-300">نوع المشروع بالتفصيل (عربي)</label>
+                        <input
+                          type="text"
+                          value={newProject.projectTypeAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              projectTypeAr: val,
+                              projectTypeEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, projectTypeEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                          placeholder="مثال: نظام إدارة عمليات وخدمات سحابية / SaaS..."
+                        />
+                        {newProject.projectTypeAr && (
+                          <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                            EN: {newProject.projectTypeEn || translateArabicToEnglish(newProject.projectTypeAr)}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Challenge */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">التحدي والمشكلة التشغيلية (Challenge)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={newProject.challengeAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              challengeAr: val,
+                              challengeEn: prev.challengeEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, challengeEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="ما التحديات التشغيلية والتقنية التي كان يواجهها العميل قبل بناء النظام؟"
+                        />
+                        {newProject.challengeEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {newProject.challengeEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Solution */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">الحل الهندسي المنفذ (Solution)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={newProject.solutionAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              solutionAr: val,
+                              solutionEn: prev.solutionEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, solutionEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="كيف تم تصميم وتنفيذ المعمارية البرمجية لحل تلك المشكلات؟"
+                        />
+                        {newProject.solutionEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {newProject.solutionEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Architecture */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">معمارية النظام والتقنيات (Architecture Details)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={newProject.architectureAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({
+                              ...prev,
+                              architectureAr: val,
+                              architectureEn: prev.architectureEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewProject((prev) => ({ ...prev, architectureEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="شرح هيكلة قاعدة البيانات، الـ APIs، الحماية، والأداء..."
+                        />
+                        {newProject.architectureEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {newProject.architectureEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Key Features (One per line) */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">الميزات والقدرات الرئيسية (سطر لكل ميزة)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة كل سطر بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={newProject.keyFeaturesAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({ ...prev, keyFeaturesAr: val }));
+                            if (val.trim()) {
+                              const apiTrans = await translateWithAPI(val);
+                              if (apiTrans) {
+                                setNewProject((prev) => ({ ...prev, keyFeaturesEn: apiTrans }));
+                              }
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="لوحة تحكم إدارية وتحليلات فورية&#10;نظام إدارة الصلاحيات متعدد المستويات&#10;تكامل مباشر مع بوابات الدفع الإلكتروني"
+                        />
+                        {newProject.keyFeaturesEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                            EN: {newProject.keyFeaturesEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* My Contributions (One per line) */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">مسؤولياتي ومساهماتي بالتحديد (سطر لكل نقطة)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={newProject.myContributionsAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({ ...prev, myContributionsAr: val }));
+                            if (val.trim()) {
+                              const apiTrans = await translateWithAPI(val);
+                              if (apiTrans) {
+                                setNewProject((prev) => ({ ...prev, myContributionsEn: apiTrans }));
+                              }
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="تصميم مخطط قاعدة البيانات ونماذج الـ ORM&#10;تطوير واجهات برمجة التطبيقات REST APIs&#10;إعداد خطوط النشر المؤتمتة CI/CD"
+                        />
+                        {newProject.myContributionsEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                            EN: {newProject.myContributionsEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Outcomes (One per line) */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">النتائج والأثر المحقق (سطر لكل نتيجة)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={newProject.outcomesAr}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setNewProject((prev) => ({ ...prev, outcomesAr: val }));
+                            if (val.trim()) {
+                              const apiTrans = await translateWithAPI(val);
+                              if (apiTrans) {
+                                setNewProject((prev) => ({ ...prev, outcomesEn: apiTrans }));
+                              }
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="تقليص وقت معالجة الطلبات بنسبة 45%&#10;خدمة أكثر من 15,000 مستخدم نشط شهرياً&#10;تحقيق موثوقية تشغيل بنسبة 99.9%"
+                        />
+                        {newProject.outcomesEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                            EN: {newProject.outcomesEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Gallery Images */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <label className="text-[11px] font-semibold text-slate-300">صور إضافية لمعرض لقطات شاشات النظام (سطر لكل رابط صورة أو مسار)</label>
+                        <textarea
+                          rows={2}
+                          value={newProject.galleryImages}
+                          onChange={(e) => setNewProject({ ...newProject, galleryImages: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="/assets/images/projects/screen-1.jpg&#10;/assets/images/projects/screen-2.jpg"
+                          dir="ltr"
+                        />
+                      </div>
                     </div>
 
                     <button
@@ -1259,7 +1530,17 @@ export default function AdminDashboardPage() {
                         const autoSummaryEn = newProject.summaryEn || await translateWithAPI(newProject.summaryAr);
                         const autoRoleEn = newProject.roleEn || await translateWithAPI(newProject.roleAr);
                         const autoClientEn = newProject.clientEn || (newProject.clientAr ? await translateWithAPI(newProject.clientAr) : "");
+                        const autoProjectTypeEn = newProject.projectTypeEn || (newProject.projectTypeAr ? await translateWithAPI(newProject.projectTypeAr) : "");
+                        const autoChallengeEn = newProject.challengeEn || (newProject.challengeAr ? await translateWithAPI(newProject.challengeAr) : "");
+                        const autoSolutionEn = newProject.solutionEn || (newProject.solutionAr ? await translateWithAPI(newProject.solutionAr) : "");
+                        const autoArchitectureEn = newProject.architectureEn || (newProject.architectureAr ? await translateWithAPI(newProject.architectureAr) : "");
+                        const autoKeyFeaturesEn = newProject.keyFeaturesEn || (newProject.keyFeaturesAr ? await translateWithAPI(newProject.keyFeaturesAr) : "");
+                        const autoMyContributionsEn = newProject.myContributionsEn || (newProject.myContributionsAr ? await translateWithAPI(newProject.myContributionsAr) : "");
+                        const autoOutcomesEn = newProject.outcomesEn || (newProject.outcomesAr ? await translateWithAPI(newProject.outcomesAr) : "");
+
                         const generatedSlug = autoTitleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `project-${Date.now()}`;
+
+                        const splitLines = (str: string) => str ? str.split("\n").map((s) => s.trim()).filter(Boolean) : [];
 
                         const created: Project = {
                           id: `proj-${Date.now()}`,
@@ -1273,6 +1554,22 @@ export default function AdminDashboardPage() {
                           roleEn: autoRoleEn,
                           clientAr: newProject.clientAr,
                           clientEn: autoClientEn,
+                          projectTypeAr: newProject.projectTypeAr || undefined,
+                          projectTypeEn: autoProjectTypeEn || undefined,
+                          year: newProject.year || "2026",
+                          challengeAr: newProject.challengeAr || undefined,
+                          challengeEn: autoChallengeEn || undefined,
+                          solutionAr: newProject.solutionAr || undefined,
+                          solutionEn: autoSolutionEn || undefined,
+                          architectureAr: newProject.architectureAr || undefined,
+                          architectureEn: autoArchitectureEn || undefined,
+                          keyFeaturesAr: splitLines(newProject.keyFeaturesAr),
+                          keyFeaturesEn: splitLines(autoKeyFeaturesEn),
+                          myContributionsAr: splitLines(newProject.myContributionsAr),
+                          myContributionsEn: splitLines(autoMyContributionsEn),
+                          outcomesAr: splitLines(newProject.outcomesAr),
+                          outcomesEn: splitLines(autoOutcomesEn),
+                          galleryImages: splitLines(newProject.galleryImages),
                           coverImage: newProject.coverImage || "/assets/images/projects/erp-smart-service.jpg",
                           techStack: newProject.techStack.split(",").map((s) => s.trim()).filter(Boolean),
                           liveDemoUrl: newProject.liveDemoUrl || null,
@@ -1295,8 +1592,24 @@ export default function AdminDashboardPage() {
                           roleEn: "Lead Software Engineer & System Architect",
                           clientAr: "",
                           clientEn: "",
+                          projectTypeAr: "",
+                          projectTypeEn: "",
+                          year: "2026",
+                          challengeAr: "",
+                          challengeEn: "",
+                          solutionAr: "",
+                          solutionEn: "",
+                          architectureAr: "",
+                          architectureEn: "",
+                          keyFeaturesAr: "",
+                          keyFeaturesEn: "",
+                          myContributionsAr: "",
+                          myContributionsEn: "",
+                          outcomesAr: "",
+                          outcomesEn: "",
                           techStack: "Next.js, TypeScript, Tailwind CSS, PostgreSQL",
                           coverImage: "/assets/images/projects/erp-smart-service.jpg",
+                          galleryImages: "",
                           githubUrl: "",
                           liveDemoUrl: "",
                           behanceUrl: "",
@@ -1509,16 +1822,285 @@ export default function AdminDashboardPage() {
                           </div>
                         )}
                       </div>
+
+                      {/* ══════════════ تفاصيل دراسة الحالة الكاملة (Case Study Details) للتعديل ══════════════ */}
+                      <div className="sm:col-span-2 md:col-span-3 pt-3 border-t border-slate-800/80">
+                        <h5 className="text-xs font-bold text-teal-300 mb-3 flex items-center gap-1.5">
+                          <span>تفاصيل دراسة الحالة الهندسية (تظهر داخل صفحة المشروع المستقلة)</span>
+                          <span className="text-[10px] text-slate-400 font-normal">مع ترجمة الذكاء الاصطناعي التلقائية</span>
+                        </h5>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">سنة الإنجاز / الإطلاق (Year)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.year || ""}
+                          onChange={(e) => setEditingProjectData({ ...editingProjectData, year: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="2026"
+                        />
+                      </div>
+
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="text-[11px] font-semibold text-slate-300">نوع المشروع بالتفصيل (عربي)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.projectTypeAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              projectTypeAr: val,
+                              projectTypeEn: translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, projectTypeEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                          placeholder="مثال: أنظمة ERP وتطوير الأعمال..."
+                        />
+                        {editingProjectData.projectTypeAr && (
+                          <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                            EN: {editingProjectData.projectTypeEn || translateArabicToEnglish(editingProjectData.projectTypeAr)}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Challenge */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">التحدي والمشكلة التشغيلية (Challenge)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editingProjectData.challengeAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              challengeAr: val,
+                              challengeEn: prev.challengeEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, challengeEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="ما التحديات التشغيلية والتقنية التي كان يواجهها العميل؟"
+                        />
+                        {editingProjectData.challengeEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {editingProjectData.challengeEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Solution */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">الحل الهندسي المنفذ (Solution)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editingProjectData.solutionAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              solutionAr: val,
+                              solutionEn: prev.solutionEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, solutionEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="كيف تم تصميم وتنفيذ المعمارية البرمجية؟"
+                        />
+                        {editingProjectData.solutionEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {editingProjectData.solutionEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Architecture */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">معمارية النظام والتقنيات (Architecture Details)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة تلقائية ✓</span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editingProjectData.architectureAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({
+                              ...prev,
+                              architectureAr: val,
+                              architectureEn: prev.architectureEn || translateArabicToEnglish(val)
+                            }));
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingProjectData((prev: any) => ({ ...prev, architectureEn: apiTrans }));
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="شرح تفصيلي لمعمارية النظام والتكاملات..."
+                        />
+                        {editingProjectData.architectureEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 truncate" dir="ltr">
+                            EN: {editingProjectData.architectureEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Key Features (One per line) */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">الميزات والقدرات الرئيسية (سطر لكل ميزة)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={editingProjectData.keyFeaturesAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({ ...prev, keyFeaturesAr: val }));
+                            if (val.trim()) {
+                              const apiTrans = await translateWithAPI(val);
+                              if (apiTrans) {
+                                setEditingProjectData((prev: any) => ({ ...prev, keyFeaturesEn: apiTrans }));
+                              }
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="سطر لكل ميزة رئيسية..."
+                        />
+                        {editingProjectData.keyFeaturesEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                            EN: {editingProjectData.keyFeaturesEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* My Contributions (One per line) */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">مسؤولياتي ومساهماتي بالتحديد (سطر لكل نقطة)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={editingProjectData.myContributionsAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({ ...prev, myContributionsAr: val }));
+                            if (val.trim()) {
+                              const apiTrans = await translateWithAPI(val);
+                              if (apiTrans) {
+                                setEditingProjectData((prev: any) => ({ ...prev, myContributionsEn: apiTrans }));
+                              }
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="سطر لكل مساهمة ودور محدد..."
+                        />
+                        {editingProjectData.myContributionsEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                            EN: {editingProjectData.myContributionsEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Outcomes (One per line) */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-slate-300">النتائج والأثر المحقق (سطر لكل نتيجة)</label>
+                          <span className="text-[10px] text-teal-400 font-mono">ترجمة بالذكاء الاصطناعي ✓</span>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={editingProjectData.outcomesAr || ""}
+                          onChange={async (e) => {
+                            const val = e.target.value;
+                            setEditingProjectData((prev: any) => ({ ...prev, outcomesAr: val }));
+                            if (val.trim()) {
+                              const apiTrans = await translateWithAPI(val);
+                              if (apiTrans) {
+                                setEditingProjectData((prev: any) => ({ ...prev, outcomesEn: apiTrans }));
+                              }
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="سطر لكل نتيجة وأثر..."
+                        />
+                        {editingProjectData.outcomesEn && (
+                          <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                            EN: {editingProjectData.outcomesEn}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Gallery Images */}
+                      <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                        <label className="text-[11px] font-semibold text-slate-300">صور إضافية لمعرض لقطات شاشات النظام (سطر لكل رابط صورة أو مسار)</label>
+                        <textarea
+                          rows={2}
+                          value={editingProjectData.galleryImages || ""}
+                          onChange={(e) => setEditingProjectData({ ...editingProjectData, galleryImages: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="/assets/images/projects/screen-1.jpg&#10;/assets/images/projects/screen-2.jpg"
+                          dir="ltr"
+                        />
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <button
                         onClick={async () => {
+                          const splitLines = (val: any) => {
+                            if (Array.isArray(val)) return val;
+                            if (typeof val === "string") return val.split("\n").map((s) => s.trim()).filter(Boolean);
+                            return [];
+                          };
+
+                          const autoProjectTypeEn = editingProjectData.projectTypeEn || (editingProjectData.projectTypeAr ? await translateWithAPI(editingProjectData.projectTypeAr) : "");
+                          const autoChallengeEn = editingProjectData.challengeEn || (editingProjectData.challengeAr ? await translateWithAPI(editingProjectData.challengeAr) : "");
+                          const autoSolutionEn = editingProjectData.solutionEn || (editingProjectData.solutionAr ? await translateWithAPI(editingProjectData.solutionAr) : "");
+                          const autoArchitectureEn = editingProjectData.architectureEn || (editingProjectData.architectureAr ? await translateWithAPI(editingProjectData.architectureAr) : "");
+                          const autoKeyFeaturesEn = editingProjectData.keyFeaturesEn || (editingProjectData.keyFeaturesAr ? await translateWithAPI(editingProjectData.keyFeaturesAr) : "");
+                          const autoMyContributionsEn = editingProjectData.myContributionsEn || (editingProjectData.myContributionsAr ? await translateWithAPI(editingProjectData.myContributionsAr) : "");
+                          const autoOutcomesEn = editingProjectData.outcomesEn || (editingProjectData.outcomesAr ? await translateWithAPI(editingProjectData.outcomesAr) : "");
+
                           const updated = projects.map((p) => {
                             if (p.id === editingProjectId) {
                               return {
                                 ...p,
                                 ...editingProjectData,
+                                projectTypeAr: editingProjectData.projectTypeAr || undefined,
+                                projectTypeEn: autoProjectTypeEn || undefined,
+                                year: editingProjectData.year || "2026",
+                                challengeAr: editingProjectData.challengeAr || undefined,
+                                challengeEn: autoChallengeEn || undefined,
+                                solutionAr: editingProjectData.solutionAr || undefined,
+                                solutionEn: autoSolutionEn || undefined,
+                                architectureAr: editingProjectData.architectureAr || undefined,
+                                architectureEn: autoArchitectureEn || undefined,
+                                keyFeaturesAr: splitLines(editingProjectData.keyFeaturesAr),
+                                keyFeaturesEn: splitLines(autoKeyFeaturesEn),
+                                myContributionsAr: splitLines(editingProjectData.myContributionsAr),
+                                myContributionsEn: splitLines(autoMyContributionsEn),
+                                outcomesAr: splitLines(editingProjectData.outcomesAr),
+                                outcomesEn: splitLines(autoOutcomesEn),
+                                galleryImages: splitLines(editingProjectData.galleryImages),
                                 techStack: typeof editingProjectData.techStack === "string"
                                   ? editingProjectData.techStack.split(",").map((s: string) => s.trim()).filter(Boolean)
                                   : editingProjectData.techStack
@@ -1644,22 +2226,38 @@ export default function AdminDashboardPage() {
                             onClick={() => {
                               setEditingProjectId(proj.id);
                               setEditingProjectData({
-                                titleAr: proj.titleAr,
-                                titleEn: proj.titleEn,
-                                category: proj.category,
-                                summaryAr: proj.summaryAr,
-                                summaryEn: proj.summaryEn,
+                                titleAr: proj.titleAr || "",
+                                titleEn: proj.titleEn || "",
+                                category: proj.category || "erp",
+                                summaryAr: proj.summaryAr || "",
+                                summaryEn: proj.summaryEn || "",
                                 roleAr: proj.roleAr || "",
                                 roleEn: proj.roleEn || "",
                                 clientAr: proj.clientAr || "",
                                 clientEn: proj.clientEn || "",
-                                techStack: Array.isArray(proj.techStack) ? proj.techStack.join(", ") : proj.techStack,
-                                coverImage: proj.coverImage,
+                                projectTypeAr: proj.projectTypeAr || "",
+                                projectTypeEn: proj.projectTypeEn || "",
+                                year: proj.year || "2026",
+                                challengeAr: proj.challengeAr || "",
+                                challengeEn: proj.challengeEn || "",
+                                solutionAr: proj.solutionAr || "",
+                                solutionEn: proj.solutionEn || "",
+                                architectureAr: proj.architectureAr || "",
+                                architectureEn: proj.architectureEn || "",
+                                keyFeaturesAr: Array.isArray(proj.keyFeaturesAr) ? proj.keyFeaturesAr.join("\n") : (proj.keyFeaturesAr || ""),
+                                keyFeaturesEn: Array.isArray(proj.keyFeaturesEn) ? proj.keyFeaturesEn.join("\n") : (proj.keyFeaturesEn || ""),
+                                myContributionsAr: Array.isArray(proj.myContributionsAr) ? proj.myContributionsAr.join("\n") : (proj.myContributionsAr || ""),
+                                myContributionsEn: Array.isArray(proj.myContributionsEn) ? proj.myContributionsEn.join("\n") : (proj.myContributionsEn || ""),
+                                outcomesAr: Array.isArray(proj.outcomesAr) ? proj.outcomesAr.join("\n") : (proj.outcomesAr || ""),
+                                outcomesEn: Array.isArray(proj.outcomesEn) ? proj.outcomesEn.join("\n") : (proj.outcomesEn || ""),
+                                techStack: Array.isArray(proj.techStack) ? proj.techStack.join(", ") : (proj.techStack || ""),
+                                coverImage: proj.coverImage || "",
+                                galleryImages: Array.isArray(proj.galleryImages) ? proj.galleryImages.join("\n") : (proj.galleryImages || ""),
                                 githubUrl: proj.githubUrl || "",
                                 liveDemoUrl: proj.liveDemoUrl || "",
                                 behanceUrl: proj.behanceUrl || "",
-                                isFeatured: proj.isFeatured,
-                                isHidden: proj.isHidden
+                                isFeatured: !!proj.isFeatured,
+                                isHidden: !!proj.isHidden
                               });
                               setShowAddProject(false);
                             }}
