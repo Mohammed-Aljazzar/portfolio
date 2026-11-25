@@ -99,6 +99,7 @@ export interface Experience {
   techStack: string[];
   category: "engineering" | "operations";
   order: number;
+  isHidden?: boolean;
 }
 
 export interface TrainingPartner {

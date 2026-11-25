@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
 import { initialData } from "@/lib/initialData";
+import { Experience } from "@/lib/types";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/common/ScrollReveal";
 import {
   Briefcase, Calendar, MapPin, CheckCircle2,
@@ -15,7 +16,19 @@ import {
 export default function ExperiencePage() {
   const { language, t, isRTL } = useLanguage();
   const [expandedTech, setExpandedTech] = useState<Record<string, boolean>>({});
+  const [allExperiences, setAllExperiences] = useState<Experience[]>(initialData.engineeringExperiences as Experience[]);
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
+
+  useEffect(() => {
+    fetch("/api/experience")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          setAllExperiences(res.data);
+        }
+      })
+      .catch((err) => console.log("Using fallback initial experiences"));
+  }, []);
 
   const toggleTech = (id: string) => {
     setExpandedTech((prev) => ({
@@ -24,8 +37,9 @@ export default function ExperiencePage() {
     }));
   };
 
-  const engineeringExps = initialData.engineeringExperiences.filter((e) => e.category === "engineering");
-  const operationsExps = initialData.engineeringExperiences.filter((e) => e.category === "operations");
+  const activeExps = allExperiences.filter((e) => !e.isHidden);
+  const engineeringExps = activeExps.filter((e) => e.category === "engineering");
+  const operationsExps = activeExps.filter((e) => e.category === "operations");
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-20">

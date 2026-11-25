@@ -311,6 +311,52 @@ export default function AdminDashboardPage() {
   const [activeWorkshopEdit, setActiveWorkshopEdit] = useState<Workshop | null>(null);
   const [translatingKey, setTranslatingKey] = useState<string | null>(null);
 
+  // Experience Management State (CRUD + AI Translation + Reordering)
+  const [showAddExperience, setShowAddExperience] = useState(false);
+  const [editingExperienceId, setEditingExperienceId] = useState<string | null>(null);
+  const [newExperience, setNewExperience] = useState({
+    roleAr: "",
+    roleEn: "",
+    companyAr: "",
+    companyEn: "",
+    locationAr: "فلسطين & عن بُعد (هجين)",
+    locationEn: "Palestine & Remote (Hybrid)",
+    type: "remote" as "remote" | "onsite" | "hybrid",
+    category: "engineering" as "engineering" | "operations",
+    startDate: "2026",
+    endDate: "الآن",
+    startDateAr: "2026",
+    startDateEn: "2026",
+    endDateAr: "الآن",
+    endDateEn: "Present",
+    isCurrent: true,
+    highlightsAr: "",
+    highlightsEn: "",
+    techStack: "Python, Django, Next.js, PostgreSQL",
+    isHidden: false
+  });
+  const [editingExperienceData, setEditingExperienceData] = useState<any>({
+    roleAr: "",
+    roleEn: "",
+    companyAr: "",
+    companyEn: "",
+    locationAr: "",
+    locationEn: "",
+    type: "remote",
+    category: "engineering",
+    startDate: "",
+    endDate: "",
+    startDateAr: "",
+    startDateEn: "",
+    endDateAr: "",
+    endDateEn: "",
+    isCurrent: false,
+    highlightsAr: "",
+    highlightsEn: "",
+    techStack: "",
+    isHidden: false
+  });
+
   // Contact requests from website
   const [messages, setMessages] = useState([
     {
@@ -392,6 +438,16 @@ export default function AdminDashboardPage() {
         }
       })
       .catch((err) => console.log("Using initial projects data"));
+
+    // Load persisted experiences data from API
+    fetch("/api/experience")
+      .then((res) => res.json())
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data)) {
+          setExperiences(res.data);
+        }
+      })
+      .catch((err) => console.log("Using initial experiences data"));
   }, []);
 
   const triggerToast = (msg: string, type: "success" | "error" | "warning" = "success") => {
@@ -584,6 +640,63 @@ export default function AdminDashboardPage() {
       console.error("Save projects error:", err);
       triggerToast("حدث خطأ أثناء حفظ بيانات المشاريع");
     }
+  };
+
+  // Save experiences updates to persistent backend
+  const persistExperienceData = async (customExperiences = experiences) => {
+    try {
+      const res = await fetch("/api/experience", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ experiences: customExperiences })
+      });
+      const data = await res.json();
+      if (data.success) {
+        triggerToast("تم حفظ ونشر تعديلات الخبرات فورياً على صفحة المسار المهني! ✓");
+      }
+    } catch (err) {
+      console.error("Save experience error:", err);
+      triggerToast("حدث خطأ أثناء حفظ بيانات الخبرات");
+    }
+  };
+
+  // Helper reorder function for Experiences
+  const moveExperience = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= experiences.length) return;
+    const newItems = [...experiences];
+    const [moved] = newItems.splice(index, 1);
+    newItems.splice(targetIndex, 0, moved);
+    setExperiences(newItems);
+    await persistExperienceData(newItems);
+    triggerToast(direction === "up" ? "تم تقديم ترتيب الخبرة للأعلى! ⬆" : "تم تنزيل ترتيب الخبرة للأسفل! ⬇");
+  };
+
+  // Toggle Experience Hide / Show
+  const handleToggleExperienceHide = async (expId: string) => {
+    const updated = experiences.map((e) => (e.id === expId ? { ...e, isHidden: !e.isHidden } : e));
+    setExperiences(updated);
+    await persistExperienceData(updated);
+    const item = updated.find((e) => e.id === expId);
+    triggerToast(item?.isHidden ? "تم حجب الخبرة من العرض في الموقع" : "تم إلغاء الحجب وإظهار الخبرة بالموقع ✓");
+  };
+
+  // Delete Experience
+  const handleDeleteExperience = (expId: string) => {
+    const target = experiences.find((e) => e.id === expId);
+    const title = target?.roleAr ? `خبرة "${target.roleAr}" في (${target.companyAr})` : "هذه الخبرة";
+    requestConfirm({
+      title: "تأكيد حذف الخبرة",
+      message: `هل أنت متأكد من حذف ${title} نهائياً؟ سيتم إزالتها من صفحة المسار المهني.`,
+      confirmText: "حذف نهائي",
+      danger: true,
+      onConfirm: async () => {
+        const updated = experiences.filter((e) => e.id !== expId);
+        setExperiences(updated);
+        await persistExperienceData(updated);
+        triggerToast("تم حذف الخبرة بنجاح", "success");
+      }
+    });
   };
 
   // Helper reorder function for Projects
@@ -4695,32 +4808,739 @@ export default function AdminDashboardPage() {
           )}
 
           {/* ══════════════════════════════════════════
-              SECTION 10: EXPERIENCE TRACKS
+              SECTION 10: EXPERIENCE TRACKS (COMPLETE CMS)
              ══════════════════════════════════════════ */}
           {currentSection === "experience" && (
             <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-6">
-              <div>
-                <h2 className="text-base font-bold text-white">الخبرات والمسار المهني ({experiences.length})</h2>
-                <p className="text-xs text-slate-400">عرض وتعديل المسار المهني وتاريخ الشركات والمؤسسات</p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                  <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <Briefcase className="w-5 h-5 text-teal-400" />
+                    <span>الخبرات والمسار المهني وتطوير البرمجيات ({experiences.length})</span>
+                  </h2>
+                  <p className="text-xs text-slate-400">إدارة شاملة للمسار المهني: إضافة، تعديل، حذف، ترتيب، وحجب مع ترجمة فورية بالذكاء الاصطناعي لكافة التفاصيل</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setShowAddExperience(!showAddExperience);
+                    setEditingExperienceId(null);
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer w-fit shadow-lg shadow-teal-500/20"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{showAddExperience ? "إلغاء الإضافة" : "إضافة خبرة مهنية جديدة"}</span>
+                </button>
               </div>
 
-              <div className="space-y-3">
-                {experiences.map((exp) => (
-                  <div key={exp.id} className="p-4 rounded-2xl bg-slate-850 border border-slate-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-sm text-white">{exp.roleAr}</h4>
-                      <span className="text-xs font-mono text-teal-400">{exp.startDate} - {exp.endDate}</span>
+              {/* Add Experience Form */}
+              {showAddExperience && (
+                <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/40 space-y-4 animate-in fade-in">
+                  <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                    <h4 className="text-xs font-bold text-teal-300">إضافة خبرة مهنية جديدة (ترجمة فورية بالذكاء الاصطناعي)</h4>
+                    <span className="text-[10px] text-teal-400 font-mono">Powered by Groq AI</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    {/* Role */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">المسمى الوظيفي / الدور (عربي)</label>
+                      <input
+                        type="text"
+                        value={newExperience.roleAr}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setNewExperience((prev) => ({
+                            ...prev,
+                            roleAr: val,
+                            roleEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setNewExperience((prev) => ({ ...prev, roleEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        placeholder="مثال: مهندس برمجيات رئيسي ومطور أنظمة ERP..."
+                      />
+                      {newExperience.roleAr && (
+                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                          EN: {newExperience.roleEn || translateArabicToEnglish(newExperience.roleAr)}
+                        </div>
+                      )}
                     </div>
-                    <div className="text-xs text-slate-400">{exp.companyAr} ({exp.companyEn})</div>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {(exp.techStack || []).map((tech: string, tIdx: number) => (
-                        <span key={tIdx} className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
-                          {tech}
-                        </span>
-                      ))}
+
+                    {/* Company */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">الشركة / المؤسسة (عربي)</label>
+                      <input
+                        type="text"
+                        value={newExperience.companyAr}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setNewExperience((prev) => ({
+                            ...prev,
+                            companyAr: val,
+                            companyEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setNewExperience((prev) => ({ ...prev, companyEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        placeholder="شركة بيديا للحلول الرقمية..."
+                      />
+                      {newExperience.companyAr && (
+                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                          EN: {newExperience.companyEn || translateArabicToEnglish(newExperience.companyAr)}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Category */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">مسار التصنيف</label>
+                      <select
+                        value={newExperience.category}
+                        onChange={(e: any) => setNewExperience({ ...newExperience, category: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      >
+                        <option value="engineering">هندسة وتطوير البرمجيات (Engineering)</option>
+                        <option value="operations">القيادة والعمليات والاستشارات (Operations)</option>
+                      </select>
+                    </div>
+
+                    {/* Location */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">الموقع الجغرافي (عربي)</label>
+                      <input
+                        type="text"
+                        value={newExperience.locationAr}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setNewExperience((prev) => ({
+                            ...prev,
+                            locationAr: val,
+                            locationEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setNewExperience((prev) => ({ ...prev, locationEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        placeholder="فلسطين & عن بُعد (هجين)..."
+                      />
+                      {newExperience.locationAr && (
+                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                          EN: {newExperience.locationEn || translateArabicToEnglish(newExperience.locationAr)}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Type */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">طبيعة العمل</label>
+                      <select
+                        value={newExperience.type}
+                        onChange={(e: any) => setNewExperience({ ...newExperience, type: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      >
+                        <option value="remote">عن بُعد بالكامل (Remote)</option>
+                        <option value="hybrid">هجين (Hybrid)</option>
+                        <option value="onsite">حضوري / مكتبي (On-site)</option>
+                      </select>
+                    </div>
+
+                    {/* Tech Stack */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">التقنيات المستخدمة (مفصولة بفاصلة)</label>
+                      <input
+                        type="text"
+                        value={newExperience.techStack}
+                        onChange={(e) => setNewExperience({ ...newExperience, techStack: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                        placeholder="Python, Django, React, Next.js..."
+                      />
+                    </div>
+
+                    {/* Dates */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">تاريخ البدء (عربي)</label>
+                      <input
+                        type="text"
+                        value={newExperience.startDateAr}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setNewExperience((prev) => ({
+                            ...prev,
+                            startDateAr: val,
+                            startDate: val,
+                            startDateEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setNewExperience((prev) => ({ ...prev, startDateEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        placeholder="مثال: سبتمبر 2025"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">تاريخ الانتهاء (عربي)</label>
+                      <input
+                        type="text"
+                        value={newExperience.endDateAr}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setNewExperience((prev) => ({
+                            ...prev,
+                            endDateAr: val,
+                            endDate: val,
+                            endDateEn: val === "الآن" ? "Present" : translateArabicToEnglish(val)
+                          }));
+                          if (val !== "الآن") {
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewExperience((prev) => ({ ...prev, endDateEn: apiTrans }));
+                            }
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        placeholder="مثال: الآن أو أغسطس 2026"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-6">
+                      <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newExperience.isCurrent}
+                          onChange={(e) => setNewExperience({ ...newExperience, isCurrent: e.target.checked })}
+                          className="rounded bg-slate-800 border-slate-700 text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer"
+                        />
+                        <span>على رأس العمل حالياً (Current Role)</span>
+                      </label>
+                    </div>
+
+                    {/* Highlights */}
+                    <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">المسؤوليات والإنجازات الرئيسية (سطر لكل نقطة)</label>
+                        <span className="text-[10px] text-teal-400 font-mono">ترجمة كل سطر بالذكاء الاصطناعي ✓</span>
+                      </div>
+                      <textarea
+                        rows={4}
+                        value={newExperience.highlightsAr}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setNewExperience((prev) => ({ ...prev, highlightsAr: val }));
+                          if (val.trim()) {
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setNewExperience((prev) => ({ ...prev, highlightsEn: apiTrans }));
+                            }
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        placeholder="قيادة وتطوير البنية الهندسية للمنتجات الرقمية...&#10;تطوير ونشر أنظمة ERP المؤسسية وأتمتة العمليات...&#10;تصميم وتطوير المنصات وبوابات الخدمات..."
+                      />
+                      {newExperience.highlightsEn && (
+                        <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                          EN: {newExperience.highlightsEn}
+                        </div>
+                      )}
                     </div>
                   </div>
-                ))}
+
+                  <button
+                    onClick={async () => {
+                      if (!newExperience.roleAr || !newExperience.companyAr) {
+                        showAlert("يرجى إدخال المسمى الوظيفي واسم الشركة على الأقل", "warning");
+                        return;
+                      }
+
+                      const autoRoleEn = newExperience.roleEn || await translateWithAPI(newExperience.roleAr);
+                      const autoCompanyEn = newExperience.companyEn || await translateWithAPI(newExperience.companyAr);
+                      const autoLocEn = newExperience.locationEn || await translateWithAPI(newExperience.locationAr);
+                      const autoStartEn = newExperience.startDateEn || await translateWithAPI(newExperience.startDateAr);
+                      const autoEndEn = newExperience.endDateAr === "الآن" ? "Present" : (newExperience.endDateEn || await translateWithAPI(newExperience.endDateAr));
+                      const autoHighlightsEn = newExperience.highlightsEn || (newExperience.highlightsAr ? await translateWithAPI(newExperience.highlightsAr) : "");
+
+                      const splitLines = (str: string) => str ? str.split("\n").map((s) => s.trim()).filter(Boolean) : [];
+
+                      const created: Experience = {
+                        id: `exp-${Date.now()}`,
+                        roleAr: newExperience.roleAr,
+                        roleEn: autoRoleEn,
+                        companyAr: newExperience.companyAr,
+                        companyEn: autoCompanyEn,
+                        locationAr: newExperience.locationAr,
+                        locationEn: autoLocEn,
+                        type: newExperience.type,
+                        category: newExperience.category,
+                        startDate: newExperience.startDateAr || newExperience.startDate,
+                        endDate: newExperience.endDateAr || newExperience.endDate,
+                        startDateAr: newExperience.startDateAr || newExperience.startDate,
+                        startDateEn: autoStartEn,
+                        endDateAr: newExperience.endDateAr || newExperience.endDate,
+                        endDateEn: autoEndEn,
+                        isCurrent: newExperience.isCurrent,
+                        highlightsAr: splitLines(newExperience.highlightsAr),
+                        highlightsEn: splitLines(autoHighlightsEn),
+                        techStack: newExperience.techStack.split(",").map((s) => s.trim()).filter(Boolean),
+                        order: experiences.length + 1,
+                        isHidden: false
+                      };
+
+                      const updated = [created, ...experiences];
+                      setExperiences(updated);
+                      setNewExperience({
+                        roleAr: "",
+                        roleEn: "",
+                        companyAr: "",
+                        companyEn: "",
+                        locationAr: "فلسطين & عن بُعد (هجين)",
+                        locationEn: "Palestine & Remote (Hybrid)",
+                        type: "remote",
+                        category: "engineering",
+                        startDate: "2026",
+                        endDate: "الآن",
+                        startDateAr: "2026",
+                        startDateEn: "2026",
+                        endDateAr: "الآن",
+                        endDateEn: "Present",
+                        isCurrent: true,
+                        highlightsAr: "",
+                        highlightsEn: "",
+                        techStack: "Python, Django, Next.js, PostgreSQL",
+                        isHidden: false
+                      });
+                      setShowAddExperience(false);
+                      await persistExperienceData(updated);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
+                  >
+                    تأكيد وحفظ الخبرة ونشرها
+                  </button>
+                </div>
+              )}
+
+              {/* Edit Experience Form */}
+              {editingExperienceId && (
+                <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/60 space-y-4 animate-in fade-in">
+                  <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                    <div className="flex items-center gap-2">
+                      <Edit3 className="w-4 h-4 text-teal-400" />
+                      <h4 className="text-xs font-bold text-teal-300">تعديل بيانات الخبرة المهنية (مع ترجمة الذكاء الاصطناعي)</h4>
+                    </div>
+                    <button onClick={() => setEditingExperienceId(null)} className="text-xs text-slate-400 hover:text-white">
+                      إلغاء
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">المسمى الوظيفي / الدور (عربي)</label>
+                      <input
+                        type="text"
+                        value={editingExperienceData.roleAr || ""}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setEditingExperienceData((prev: any) => ({
+                            ...prev,
+                            roleAr: val,
+                            roleEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setEditingExperienceData((prev: any) => ({ ...prev, roleEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      />
+                      <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                        EN: {editingExperienceData.roleEn}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">الشركة / المؤسسة (عربي)</label>
+                      <input
+                        type="text"
+                        value={editingExperienceData.companyAr || ""}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setEditingExperienceData((prev: any) => ({
+                            ...prev,
+                            companyAr: val,
+                            companyEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setEditingExperienceData((prev: any) => ({ ...prev, companyEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      />
+                      <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                        EN: {editingExperienceData.companyEn}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">مسار التصنيف</label>
+                      <select
+                        value={editingExperienceData.category}
+                        onChange={(e: any) => setEditingExperienceData({ ...editingExperienceData, category: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      >
+                        <option value="engineering">هندسة وتطوير البرمجيات (Engineering)</option>
+                        <option value="operations">القيادة والعمليات والاستشارات (Operations)</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">الموقع الجغرافي (عربي)</label>
+                      <input
+                        type="text"
+                        value={editingExperienceData.locationAr || ""}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setEditingExperienceData((prev: any) => ({
+                            ...prev,
+                            locationAr: val,
+                            locationEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setEditingExperienceData((prev: any) => ({ ...prev, locationEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      />
+                      <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
+                        EN: {editingExperienceData.locationEn}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">طبيعة العمل</label>
+                      <select
+                        value={editingExperienceData.type}
+                        onChange={(e: any) => setEditingExperienceData({ ...editingExperienceData, type: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      >
+                        <option value="remote">عن بُعد بالكامل (Remote)</option>
+                        <option value="hybrid">هجين (Hybrid)</option>
+                        <option value="onsite">حضوري / مكتبي (On-site)</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">التقنيات المستخدمة (مفصولة بفاصلة)</label>
+                      <input
+                        type="text"
+                        value={editingExperienceData.techStack || ""}
+                        onChange={(e) => setEditingExperienceData({ ...editingExperienceData, techStack: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">تاريخ البدء (عربي)</label>
+                      <input
+                        type="text"
+                        value={editingExperienceData.startDateAr || editingExperienceData.startDate || ""}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setEditingExperienceData((prev: any) => ({
+                            ...prev,
+                            startDateAr: val,
+                            startDate: val,
+                            startDateEn: translateArabicToEnglish(val)
+                          }));
+                          const apiTrans = await translateWithAPI(val);
+                          if (apiTrans) {
+                            setEditingExperienceData((prev: any) => ({ ...prev, startDateEn: apiTrans }));
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-300">تاريخ الانتهاء (عربي)</label>
+                      <input
+                        type="text"
+                        value={editingExperienceData.endDateAr || editingExperienceData.endDate || ""}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setEditingExperienceData((prev: any) => ({
+                            ...prev,
+                            endDateAr: val,
+                            endDate: val,
+                            endDateEn: val === "الآن" ? "Present" : translateArabicToEnglish(val)
+                          }));
+                          if (val !== "الآن") {
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingExperienceData((prev: any) => ({ ...prev, endDateEn: apiTrans }));
+                            }
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-6">
+                      <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editingExperienceData.isCurrent}
+                          onChange={(e) => setEditingExperienceData({ ...editingExperienceData, isCurrent: e.target.checked })}
+                          className="rounded bg-slate-800 border-slate-700 text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer"
+                        />
+                        <span>على رأس العمل حالياً (Current Role)</span>
+                      </label>
+                    </div>
+
+                    <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">المسؤوليات والإنجازات الرئيسية (سطر لكل نقطة)</label>
+                        <span className="text-[10px] text-teal-400 font-mono">ترجمة كل سطر بالذكاء الاصطناعي ✓</span>
+                      </div>
+                      <textarea
+                        rows={4}
+                        value={editingExperienceData.highlightsAr || ""}
+                        onChange={async (e) => {
+                          const val = e.target.value;
+                          setEditingExperienceData((prev: any) => ({ ...prev, highlightsAr: val }));
+                          if (val.trim()) {
+                            const apiTrans = await translateWithAPI(val);
+                            if (apiTrans) {
+                              setEditingExperienceData((prev: any) => ({ ...prev, highlightsEn: apiTrans }));
+                            }
+                          }
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      />
+                      {editingExperienceData.highlightsEn && (
+                        <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
+                          EN: {editingExperienceData.highlightsEn}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={async () => {
+                        const splitLines = (val: any) => {
+                          if (Array.isArray(val)) return val;
+                          if (typeof val === "string") return val.split("\n").map((s) => s.trim()).filter(Boolean);
+                          return [];
+                        };
+
+                        const autoRoleEn = editingExperienceData.roleEn || (editingExperienceData.roleAr ? await translateWithAPI(editingExperienceData.roleAr) : "");
+                        const autoCompanyEn = editingExperienceData.companyEn || (editingExperienceData.companyAr ? await translateWithAPI(editingExperienceData.companyAr) : "");
+                        const autoLocEn = editingExperienceData.locationEn || (editingExperienceData.locationAr ? await translateWithAPI(editingExperienceData.locationAr) : "");
+                        const autoStartEn = editingExperienceData.startDateEn || (editingExperienceData.startDateAr ? await translateWithAPI(editingExperienceData.startDateAr) : "");
+                        const autoEndEn = editingExperienceData.endDateAr === "الآن" ? "Present" : (editingExperienceData.endDateEn || (editingExperienceData.endDateAr ? await translateWithAPI(editingExperienceData.endDateAr) : ""));
+                        const autoHighlightsEn = editingExperienceData.highlightsEn || (editingExperienceData.highlightsAr ? await translateWithAPI(editingExperienceData.highlightsAr) : "");
+
+                        const updated = experiences.map((exp) => {
+                          if (exp.id === editingExperienceId) {
+                            return {
+                              ...exp,
+                              ...editingExperienceData,
+                              roleEn: autoRoleEn,
+                              companyEn: autoCompanyEn,
+                              locationEn: autoLocEn,
+                              startDate: editingExperienceData.startDateAr || editingExperienceData.startDate,
+                              endDate: editingExperienceData.endDateAr || editingExperienceData.endDate,
+                              startDateAr: editingExperienceData.startDateAr || editingExperienceData.startDate,
+                              startDateEn: autoStartEn,
+                              endDateAr: editingExperienceData.endDateAr || editingExperienceData.endDate,
+                              endDateEn: autoEndEn,
+                              highlightsAr: splitLines(editingExperienceData.highlightsAr),
+                              highlightsEn: splitLines(autoHighlightsEn),
+                              techStack: typeof editingExperienceData.techStack === "string"
+                                ? editingExperienceData.techStack.split(",").map((s: string) => s.trim()).filter(Boolean)
+                                : editingExperienceData.techStack
+                            };
+                          }
+                          return exp;
+                        });
+                        setExperiences(updated);
+                        setEditingExperienceId(null);
+                        await persistExperienceData(updated);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all cursor-pointer shadow-lg shadow-teal-500/20"
+                    >
+                      حفظ التعديلات ونشرها
+                    </button>
+                    <button
+                      onClick={() => setEditingExperienceId(null)}
+                      className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Experiences List */}
+              <div className="space-y-3 pt-2">
+                {experiences.map((exp, expIdx) => {
+                  const isHidden = !!exp.isHidden;
+                  return (
+                    <div
+                      key={exp.id || expIdx}
+                      className={`rounded-2xl border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all ${
+                        isHidden
+                          ? "bg-slate-900/40 border-slate-800/60 opacity-60"
+                          : "bg-slate-850/90 border-slate-800 hover:border-slate-700"
+                      }`}
+                    >
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {/* Order controls */}
+                          <div className="flex items-center bg-slate-800/80 rounded-lg p-0.5 border border-slate-750">
+                            <button
+                              disabled={expIdx === 0}
+                              onClick={() => moveExperience(expIdx, "up")}
+                              className="p-1 text-slate-400 hover:text-teal-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                              title="تقديم للأعلى"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="text-[10px] font-mono text-teal-400 px-1 font-bold">#{expIdx + 1}</span>
+                            <button
+                              disabled={expIdx === experiences.length - 1}
+                              onClick={() => moveExperience(expIdx, "down")}
+                              className="p-1 text-slate-400 hover:text-teal-300 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                              title="تنزيل للأسفل"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <h4 className="font-bold text-sm text-white">{exp.roleAr}</h4>
+
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/20 font-medium">
+                            {exp.companyAr}
+                          </span>
+
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">
+                            {exp.startDateAr || exp.startDate} - {exp.endDateAr || exp.endDate}
+                          </span>
+
+                          {exp.isCurrent && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">
+                              على رأس العمل ✓
+                            </span>
+                          )}
+
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-medium">
+                            {exp.category === "engineering" ? "هندسة وتطوير برمجيات" : "عمليات واستشارات"}
+                          </span>
+
+                          {isHidden && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">
+                              محجوب من العرض
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Company & Role English */}
+                        <div className="text-xs text-slate-400 flex flex-wrap gap-2 items-center">
+                          <span className="font-mono text-slate-300">{exp.roleEn}</span>
+                          <span>•</span>
+                          <span>{exp.companyEn}</span>
+                          <span>•</span>
+                          <span className="text-slate-500">{exp.locationAr} ({exp.type})</span>
+                        </div>
+
+                        {/* Highlights summary */}
+                        {Array.isArray(exp.highlightsAr) && exp.highlightsAr.length > 0 && (
+                          <p className="text-xs text-slate-400/90 line-clamp-1 ps-2 border-s-2 border-teal-500/30 mt-1">
+                            {exp.highlightsAr[0]}
+                          </p>
+                        )}
+
+                        {/* Tech Stack tags */}
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {(exp.techStack || []).map((tech: string, tIdx: number) => (
+                            <span key={tIdx} className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {/* Toggle visibility (حجب / إظهار) */}
+                        <button
+                          onClick={() => handleToggleExperienceHide(exp.id)}
+                          className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                            isHidden
+                              ? "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                              : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                          }`}
+                          title={isHidden ? "إلغاء الحجب وإظهار في الموقع" : "حجب الخبرة من العرض في الموقع"}
+                        >
+                          {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+
+                        {/* Edit Button */}
+                        <button
+                          onClick={() => {
+                            setEditingExperienceId(exp.id);
+                            setEditingExperienceData({
+                              roleAr: exp.roleAr || "",
+                              roleEn: exp.roleEn || "",
+                              companyAr: exp.companyAr || "",
+                              companyEn: exp.companyEn || "",
+                              locationAr: exp.locationAr || "",
+                              locationEn: exp.locationEn || "",
+                              type: exp.type || "remote",
+                              category: exp.category || "engineering",
+                              startDate: exp.startDate || "",
+                              endDate: exp.endDate || "",
+                              startDateAr: exp.startDateAr || exp.startDate || "",
+                              startDateEn: exp.startDateEn || "",
+                              endDateAr: exp.endDateAr || exp.endDate || "",
+                              endDateEn: exp.endDateEn || "",
+                              isCurrent: !!exp.isCurrent,
+                              highlightsAr: Array.isArray(exp.highlightsAr) ? exp.highlightsAr.join("\n") : (exp.highlightsAr || ""),
+                              highlightsEn: Array.isArray(exp.highlightsEn) ? exp.highlightsEn.join("\n") : (exp.highlightsEn || ""),
+                              techStack: Array.isArray(exp.techStack) ? exp.techStack.join(", ") : (exp.techStack || ""),
+                              isHidden: !!exp.isHidden
+                            });
+                            setShowAddExperience(false);
+                          }}
+                          className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-teal-300 hover:bg-slate-750 transition-colors cursor-pointer"
+                          title="تعديل بيانات الخبرة"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+
+                        {/* Delete Button */}
+                        <button
+                          onClick={() => handleDeleteExperience(exp.id)}
+                          className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+                          title="حذف الخبرة"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
