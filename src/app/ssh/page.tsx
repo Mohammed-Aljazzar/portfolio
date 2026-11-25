@@ -298,14 +298,29 @@ export default function AdminDashboardPage() {
     sessionStorage.removeItem("admin_auth_v2");
   };
 
-  // Universal Neural & Smart Auto-Translation Helper via server /api/translate
+  // Groq AI API Key for ultra-smart LLM translation
+  const [groqKey, setGroqKey] = useState<string>("");
+
+  useEffect(() => {
+    const savedGroqKey = localStorage.getItem("groq_api_key_v1") || "";
+    if (savedGroqKey) {
+      setGroqKey(savedGroqKey);
+    }
+  }, []);
+
+  // Universal Neural & Smart Auto-Translation Helper via server /api/translate (Powered by Groq AI)
   const translateWithAPI = async (text: string): Promise<string> => {
     if (!text || !text.trim()) return "";
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, from: "ar", to: "en" })
+        body: JSON.stringify({
+          text,
+          from: "ar",
+          to: "en",
+          groqApiKey: groqKey || undefined
+        })
       });
       const data = await res.json();
       if (data.success && data.translatedText) {
@@ -2114,42 +2129,85 @@ export default function AdminDashboardPage() {
              ══════════════════════════════════════════ */}
           {currentSection === "auto_translate" && (
             <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
                 <div>
-                  <h2 className="text-base font-bold text-white">استوديو الترجمة التلقائية الذكية</h2>
-                  <p className="text-xs text-slate-400">توليد الترجمات الإنجليزية والعربية للمحتوى الديناميكي فورياً</p>
+                  <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-indigo-400" />
+                    <span>استوديو الترجمة التلقائية الذكية المتقدمة (Powered by Groq AI)</span>
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    توليد ترجمات إنجليزية احترافية لكامل الموقع ومزامنتها فورياً باستخدام Groq AI و Llama 3
+                  </p>
                 </div>
-                <Languages className="w-8 h-8 text-indigo-400" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-mono font-bold">
+                  <Languages className="w-4 h-4" />
+                  <span>Groq AI + Neural Engine</span>
+                </div>
+              </div>
+
+              {/* Groq API Key Input Card */}
+              <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-850 to-slate-900 border border-indigo-500/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-indigo-300 font-bold text-xs">
+                    <Bot className="w-4 h-4" />
+                    <span>مفتاح Groq API لتسريع وتفوق الترجمة بالذكاء الاصطناعي (Groq API Key)</span>
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                    {groqKey ? "مفتاح نشط ✓" : "الافتراضي نشط"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  أدخل مفتاحك الخاص من Groq Cloud (<code className="text-indigo-300">gsk_...</code>) لاستخدام أحدث نماذج Llama 3.3 70B فائقة السرعة والدقة في الترجمة البرمجية. يتم حفظ المفتاح بأمان في متصفحك.
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="password"
+                    value={groqKey}
+                    onChange={(e) => setGroqKey(e.target.value)}
+                    placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                    dir="ltr"
+                  />
+                  <button
+                    onClick={() => {
+                      localStorage.setItem("groq_api_key_v1", groqKey);
+                      triggerToast("تم حفظ مفتاح Groq AI بنجاح! الترجمة بالـ AI نشطة الآن");
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
+                  >
+                    حفظ المفتاح
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl bg-slate-850 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">ترجمة النبذة الشخصية للمهندس</span>
+                    <span className="font-bold text-sm text-white">ترجمة النبذة الشخصية للمهندس بالـ AI</span>
                     <button
                       onClick={() => handleAutoTranslateField("bio", config.bioAr, "en")}
                       disabled={translatingKey === "bio"}
                       className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold hover:bg-indigo-500/30 transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${translatingKey === "bio" ? "animate-spin" : ""}`} />
-                      <span>ترجمة فورية</span>
+                      <span>{translatingKey === "bio" ? "جاري الترجمة..." : "ترجمة عبر Groq AI"}</span>
                     </button>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    مزامنة النصوص الإنجليزية مع النصوص العربية في ملف التهيئة الرئيسي تلقائياً.
+                    مزامنة وترجمة النصوص الإنجليزية مع النصوص العربية في ملف التهيئة الرئيسي تلقائياً بأعلى دقة لغوية.
                   </p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-850 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">ترجمة المسميات والمسارات التقنية</span>
+                    <span className="font-bold text-sm text-white">ترجمة المسميات والمسارات التقنية بالـ AI</span>
                     <button
                       onClick={() => handleAutoTranslateField("title", config.titleAr, "en")}
                       disabled={translatingKey === "title"}
                       className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold hover:bg-indigo-500/30 transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${translatingKey === "title" ? "animate-spin" : ""}`} />
-                      <span>ترجمة فورية</span>
+                      <span>{translatingKey === "title" ? "جاري الترجمة..." : "ترجمة عبر Groq AI"}</span>
                     </button>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">

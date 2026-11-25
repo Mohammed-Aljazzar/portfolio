@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { translateArabicToEnglish as fallbackDictionaryTranslate } from "@/lib/autoTranslate";
 
 /**
- * Server-side Translation API Route
- * Combines high-accuracy Neural Translation API (MyMemory / Libre) with
- * specialized portfolio & tech dictionary fallback for guaranteed 100% uptime and precision.
+ * Server-side AI Translation API Route
+ * Integrates Groq AI (Llama 3 / Mixtral ultra-fast LLM inference) for top-tier neural translation
+ * with automatic fallback to cloud translation & specialized portfolio dictionary.
  */
 export async function POST(req: NextRequest) {
   try {
-    const { text, from = "ar", to = "en" } = await req.json();
+    const { text, from = "ar", to = "en", groqApiKey } = await req.json();
 
     if (!text || typeof text !== "string" || !text.trim()) {
       return NextResponse.json({ success: true, translatedText: "" });
@@ -21,7 +21,66 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, translatedText: trimmed });
     }
 
-    // 1. Try Primary Cloud Translation API (MyMemory)
+    // 1. Check for Groq API Key (from request body or environment variables)
+    const apiKey = groqApiKey || process.env.GROQ_API_KEY;
+
+    if (apiKey) {
+      try {
+        const groqPrompt = `You are a professional software engineering and technical portfolio translator. Translate the following Arabic text accurately into natural, professional, and elegant English. 
+Rules:
+- Preserve technical terms (e.g. Odoo, ERPNext, Django, React, Python, ATS, UI/UX, Pidea, Sadeem, Aljazzar).
+- Output ONLY the translated text, with no explanations, notes, quotes, or markdown wrappers.
+
+Arabic text to translate:
+"""${trimmed}"""`;
+
+        const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [
+              {
+                role: "system",
+                content: "You are a professional technical translator specializing in software engineering, technical training, and portfolios."
+              },
+              {
+                role: "user",
+                content: groqPrompt
+              }
+            ],
+            temperature: 0.1,
+            max_tokens: 1000
+          })
+        });
+
+        if (groqRes.ok) {
+          const groqData = await groqRes.json();
+          let translated = groqData?.choices?.[0]?.message?.content?.trim();
+
+          if (translated) {
+            // Remove any surrounding quotes if returned by the LLM
+            translated = translated.replace(/^["']|["']$/g, "").trim();
+
+            return NextResponse.json({
+              success: true,
+              translatedText: translated,
+              engine: "groq-ai (llama-3.3-70b)"
+            });
+          }
+        } else {
+          const errText = await groqRes.text();
+          console.warn("Groq API error response:", errText);
+        }
+      } catch (groqErr) {
+        console.warn("Groq AI translation call failed, using secondary engine:", groqErr);
+      }
+    }
+
+    // 2. Secondary Neural Translation Cloud API (MyMemory)
     try {
       const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${from}|${to}`;
       const apiRes = await fetch(url, {
@@ -36,16 +95,12 @@ export async function POST(req: NextRequest) {
         let translated = data?.responseData?.translatedText;
 
         if (translated && typeof translated === "string" && translated !== trimmed) {
-          // Clean up HTML entities if any e.g. &#39; &quot;
           translated = translated
             .replace(/&#39;/g, "'")
             .replace(/&quot;/g, '"')
             .replace(/&amp;/g, "&")
             .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">");
-
-          // Keep proper brand casings
-          translated = translated
+            .replace(/&gt;/g, ">")
             .replace(/bidea/gi, "Pidea")
             .replace(/al-jazzar/gi, "Aljazzar")
             .replace(/odoo/gi, "Odoo");
@@ -58,10 +113,10 @@ export async function POST(req: NextRequest) {
         }
       }
     } catch (apiError) {
-      console.warn("External translation API failed, using intelligent local engine:", apiError);
+      console.warn("Cloud translation API failed, using intelligent local engine:", apiError);
     }
 
-    // 2. High-precision specialized dictionary & tokenized fallback engine
+    // 3. Guaranteed High-Precision Specialized Dictionary & Tokenizer Fallback
     const localTranslated = fallbackDictionaryTranslate(trimmed);
 
     return NextResponse.json({
