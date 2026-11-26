@@ -74,12 +74,23 @@ export default function AiChatAssistant() {
 
     try {
       const savedGroqKey = typeof window !== "undefined" ? localStorage.getItem("groq_api_key_v1") || "" : "";
+      
+      // Pass clean conversational history (last 4 messages)
+      const historyPayload = messages
+        .filter((m) => m.id !== "welcome-msg")
+        .slice(-4)
+        .map((m) => ({
+          role: m.sender === "user" ? "user" : "assistant",
+          content: m.text
+        }));
+
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: textToSend,
           lang: currentLang,
+          history: historyPayload,
           groqApiKey: savedGroqKey || undefined
         })
       });
