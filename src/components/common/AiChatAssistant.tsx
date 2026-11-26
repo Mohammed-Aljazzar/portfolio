@@ -73,10 +73,15 @@ export default function AiChatAssistant() {
     setIsLoading(true);
 
     try {
+      const savedGroqKey = typeof window !== "undefined" ? localStorage.getItem("groq_api_key_v1") || "" : "";
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: textToSend, lang: currentLang })
+        body: JSON.stringify({
+          message: textToSend,
+          lang: currentLang,
+          groqApiKey: savedGroqKey || undefined
+        })
       });
 
       const data = await res.json();

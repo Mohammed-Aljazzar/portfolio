@@ -10,9 +10,9 @@
     "philosophyEn": "I believe that true technical education is based on hands-on experience and the development of real-world projects (Project-Based Learning). I do not merely explain theoretical concepts; rather, I guide trainees through a journey that begins with writing the first line of code and culminates in deploying production-ready applications, equipping them with practical skills and preparing them to enter the job market and pursue freelancing.",
     "stats": {
       "programsCount": 6,
-      "workshopsCount": 6,
+      "workshopsCount": 7,
       "organizationsCount": 5,
-      "traineesCount": 650,
+      "traineesCount": 645,
       "trainingHours": 480
     },
     "trainerPhotos": [
@@ -38,7 +38,7 @@
   },
   "trainingPartners": [
     {
-      "nameAr": "أكاديمية بيديا (Pidea Academy)",
+      "nameAr": "أكاديمية بيديا",
       "nameEn": "Pidea Academy",
       "roleAr": "شريك تدريبي رئيسي في برامج تطوير الويب وUI/UX وأنظمة الأعمال",
       "roleEn": "Principal Training Partner in Web Dev, UI/UX & Enterprise Systems",
@@ -59,8 +59,8 @@
       "websiteUrl": "https://skillup.org"
     },
     {
-      "nameAr": "مركز سديم للتدريب و التطوير ",
-      "nameEn": "Sadeem Training Center W Development",
+      "nameAr": " سديم للتدريب و التطوير ",
+      "nameEn": "Sdym Lltdryb W Development",
       "roleAr": "شريك تدريبي معتمد",
       "roleEn": "Certified Training Partner",
       "descriptionAr": "",
@@ -180,7 +180,7 @@
       "id": "ws-resume-sadeem-pidea",
       "titleAr": "ورشة صناعة السيرة الذاتية الاحترافية والجاهزية الوظيفية (ATS Resume)",
       "titleEn": "Professional ATS Resume Building & Career Readiness",
-      "organizationAr": "أكاديمية بيديا (Pidea Academy)",
+      "organizationAr": "أكاديمية بيديا",
       "organizationEn": "Pidea Academy",
       "date": "2026",
       "hours": 4,
@@ -227,6 +227,20 @@
       "descriptionAr": "إرشاد عملي للمبتدئين والخريجين لتحديد المسار المهني الأنسب في عالم البرمجيات، مع خارطة طريق واضحة لاحتراف تطوير واجهات الويب الأمامية (Front-End) وبناء المشاريع.",
       "descriptionEn": "Career guidance workshop helping emerging developers chart their specialization path with a clear roadmap for mastering front-end web development.",
       "order": 6
+    },
+    {
+      "id": "ws-1795628867712",
+      "titleAr": "ورشة انشاء سيرة ذاتية متوافقة مع أنظمة ATS و خطاب التقديم",
+      "titleEn": "Workshop Ansha' ATS Resume Mtwafqa with Systems ATS W Khtab Presenting",
+      "organizationAr": " سديم للتدريب و التطوير ",
+      "organizationEn": "Sdym Lltdryb W Development",
+      "date": "2026",
+      "hours": 3,
+      "beneficiariesCount": 20,
+      "descriptionAr": "ورشة تدريبية تطبيقية متقدمة في كتابة وصياغة السيرة الذاتية المتوافقة مع أنظمة تتبع المتقدمين (ATS)، إبراز المهارات و الخبرات الوظيفية، انشاء خطاب تقديم وظيفي.",
+      "descriptionEn": "Training Workshop Ttbyqya Mtqdma in Ktaba Wsyagha Resume / CV Almtwafqa with Systems Ttba Almtqdmyn (ATS)، Ebraz Skills W Alkhbrat Alwzyfya Ansha' Khtab Presenting Wzyfy.",
+      "order": 7,
+      "isHidden": false
     },
     {
       "id": "ws-computer-skills-forsa",

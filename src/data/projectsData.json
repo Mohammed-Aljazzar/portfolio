@@ -5,7 +5,7 @@
     "titleAr": "نظام إدارة الخدمات الذكي (Smart Service Management)",
     "titleEn": "Smart Service Management System",
     "category": "erp",
-    "isFeatured": true,
+    "isFeatured": false,
     "year": "2025",
     "roleAr": "مهندس أنظمة ERP ومطور رئيسي (Lead ERP Engineer)",
     "roleEn": "Lead ERP & Backend Engineer",
@@ -60,7 +60,8 @@
     "galleryImages": [
       "/assets/images/projects/erp-smart-service.jpg",
       "/assets/images/projects/real-estate.jpg",
-      "/assets/images/projects/bi-dashboard.jpg"
+      "/assets/images/projects/bi-dashboard.jpg",
+      "/uploads/training/00def2f9f811d9ae79b4ebdda236b434_1795615527557.jpg"
     ],
     "techStack": [
       "Frappe Framework",
@@ -83,7 +84,7 @@
     "titleAr": "لوحة تحكم ذكاء الأعمال والتقارير",
     "titleEn": "BI Analytics & Reporting Dashboard",
     "category": "frontend",
-    "isFeatured": false,
+    "isFeatured": true,
     "year": "2024",
     "roleAr": "مطور واجهات أمامية ومحلل بيانات (Frontend & BI Developer)",
     "roleEn": "Frontend & BI Developer",

@@ -1,0 +1,253 @@
+[
+  {
+    "id": "exp-pidea",
+    "roleAr": "المؤسس والمدير التنفيذي (Founder & CEO)",
+    "roleEn": "Founder & CEO",
+    "companyAr": "شركة بيديا للحلول الرقمية (Pidea)",
+    "companyEn": "Pidea Digital Solutions",
+    "locationAr": "فلسطين & عن بُعد (هجين) ",
+    "locationEn": "Palestine & Remote (Hybrid) Grandfather",
+    "type": "hybrid",
+    "startDate": "سبتمبر 2025",
+    "endDate": "الآن",
+    "startDateAr": "سبتمبر 2025",
+    "startDateEn": "September 2025",
+    "endDateAr": "الآن",
+    "endDateEn": "Present",
+    "isCurrent": true,
+    "category": "engineering",
+    "highlightsAr": [
+      "قيادة الرؤية الاستراتيجية لشركة Pidea للحلول الرقمية كـ Founder & CEO، وإدارة ملفات التوسع، وبناء الشراكات المؤسسية والتشبيك التجاري والتقني محلياً وإقليمياً.",
+      "قيادة وتطوير البنية الهندسية للمنتجات الرقمية للشركة وتطبيقات الويب المتكاملة (Full Stack) باستخدام Python وDjango وJavaScript/TypeScript وNext.js وReact.",
+      "تطوير ونشر أنظمة ERP المؤسسية وأتمتة العمليات الإدارية والمالية وربط قواعد البيانات الموزعة عبر RESTful APIs عالية الكفاءة.",
+      "تصميم وتطوير المنصة الرقمية الرسمية للشركة وبوابة الخدمات وبوابة الأكاديمية ونظام حجز الاستشارات ولوحات التحكم الإدارية ومتابعة استقرارها التشغيلي.",
+      "إدارة ملفات الحوكمة والهوية المؤسسية وصياغة الرسالة والأهداف الاستراتيجية لتحويل الأفكار والاحتياجات إلى حلول برمجية مستدامة قابلة للتوسع."
+    ],
+    "highlightsEn": [
+      "Steering strategic vision and corporate growth as Founder & CEO of Pidea Digital Solutions, leading regional partnerships and technical scaling.",
+      "Architecting core product roadmaps and full-stack web platforms utilizing Python, Django, Next.js, React, and TypeScript.",
+      "Engineering enterprise ERP workflows, administrative/financial process automation, and high-performance RESTful APIs.",
+      "Developing official digital platforms, academy portals, consultation scheduling systems, and executive dashboards.",
+      "Overseeing corporate governance, brand identity, and scalable software solutions aligned with international standards."
+    ],
+    "techStack": [
+      "Python",
+      "Django",
+      "JavaScript",
+      "TypeScript",
+      "Next.js",
+      "React.js",
+      "ERP Systems",
+      "PostgreSQL",
+      "REST APIs",
+      "Leadership & CEO",
+      "Business Strategy"
+    ],
+    "order": 1,
+    "isHidden": false
+  },
+  {
+    "id": "exp-aoun",
+    "roleAr": "مطور أنظمة ERPNext & Frappe",
+    "roleEn": "ERPNext & Frappe Developer",
+    "companyAr": "شركة عون للاستشارات والتقنية (Aoun Consulting & Tech)",
+    "companyEn": "Aoun for Consulting & Technology",
+    "locationAr": "قطر (عن بُعد)",
+    "locationEn": "Qatar (Remote)",
+    "type": "remote",
+    "startDate": "مارس 2026",
+    "endDate": "سبتمبر 2026",
+    "startDateAr": "مارس 2026",
+    "startDateEn": "March 2026",
+    "endDateAr": "سبتمبر 2026",
+    "endDateEn": "September 2026",
+    "isCurrent": false,
+    "category": "engineering",
+    "highlightsAr": [
+      "تطوير وتخصيص تطبيقات وموديولات ERPNext وFrappe Framework وفق متطلبات العملاء المؤسسيين.",
+      "بناء مسارات العمل المؤتمتة (Workflows) وقواعد التحقق البرمجية في الـ Controller بـ Python.",
+      "تصميم وتوليد قوالب الطباعة والتقارير المتقدمة (Print Formats & Script Reports) بدقة واحترافية.",
+      "ضبط الصلاحيات المتقدمة وأذونات الوصول (Role-Based Permissions) وتكامل الأنظمة الخارجية عبر الـ Webhooks."
+    ],
+    "highlightsEn": [
+      "Architecting and customizing ERPNext and Frappe Framework applications tailored to enterprise business specifications.",
+      "Implementing automated workflows, validation logic, and controller business algorithms with Python.",
+      "Designing custom Jinja2/HTML print formats and complex analytical script reports.",
+      "Configuring granular role-based permissions, document security, and external webhook integrations."
+    ],
+    "techStack": [
+      "ERPNext",
+      "Frappe Framework",
+      "Python",
+      "MariaDB",
+      "JavaScript",
+      "Linux",
+      "REST APIs"
+    ],
+    "order": 2
+  },
+  {
+    "id": "exp-freelance",
+    "roleAr": "مطور Full Stack & ERP ومصمم UI/UX",
+    "roleEn": "Full Stack & ERP Developer & UI/UX Designer",
+    "companyAr": "منصات العمل الحر الدولية والعربية & تعاقدات السوق الخليجي",
+    "companyEn": "Global & Arab Freelance Platforms & Gulf Market",
+    "locationAr": "الشرق الأوسط وأوروبا (عن بُعد)",
+    "locationEn": "Middle East & Europe (Remote)",
+    "type": "remote",
+    "startDate": "مايو 2024",
+    "endDate": "الآن",
+    "startDateAr": "مايو 2024",
+    "startDateEn": "May 2024",
+    "endDateAr": "الآن",
+    "endDateEn": "Present",
+    "isCurrent": true,
+    "category": "engineering",
+    "highlightsAr": [
+      "تنفيذ وتسليم عشرات المشاريع البرمجية المتكاملة لعملاء وشركات في السوق الخليجي (السعودية، قطر، الإمارات) والسوق العالمي بمعدل رضا عملاء 100% وتقييمات 5 نجوم.",
+      "تطوير تطبيقات ويب ومتاجر رقمية متكاملة (Full Stack) بالاعتماد على Python/Django في الواجهات الخلفية وNext.js وReact في الواجهات الأمامية.",
+      "تخصيص وبناء موديولات أنظمة ERP (Odoo & ERPNext) وأتمتة مسارات الأعمال وتكامل الفوترة وإدارة العمليات التجارية.",
+      "تصميم تجارب وواجهات المستخدم (UI/UX) الاحترافية عبر Figma، بدءاً من أبحاث المستخدم وتخطيط الهيكل السلكي (Wireframes) حتى النماذج التفاعلية وأنظمة التصميم المتكاملة.",
+      "العمل والريادة عبر كبرى منصات العمل الحر المعتمدة عربياً ودولياً (مستقل، خمسات، نفذلي، فريق، فريلانسر، Upwork) وتحقيق أرباح وعوائد ممتازة وعلاقات عمل مستمرة."
+    ],
+    "highlightsEn": [
+      "Delivering bespoke software projects for enterprises and clients across the Gulf market (Saudi Arabia, Qatar, UAE) and globally with 100% client satisfaction and 5-star reviews.",
+      "Engineering full-stack web solutions and digital products utilizing Python/Django backend APIs and modern React/Next.js frontends.",
+      "Architecting and customizing ERP systems (Odoo & ERPNext), automated business workflows, and invoicing integrations.",
+      "Crafting user-centric UI/UX design systems, user journeys, low/high-fidelity wireframes, and interactive prototypes in Figma.",
+      "Establishing top-tier freelancing records and continuous client retention across premier platforms (Mostaql, Khamsat, Naffezly, Farieq, Freelancer, Upwork)."
+    ],
+    "techStack": [
+      "Python",
+      "Django",
+      "Next.js",
+      "React.js",
+      "UI/UX (Figma)",
+      "ERP (Odoo & ERPNext)",
+      "PostgreSQL",
+      "REST APIs",
+      "Mostaql",
+      "Khamsat",
+      "Naffezly",
+      "Farieq",
+      "Freelancer",
+      "Upwork"
+    ],
+    "order": 3,
+    "isHidden": false
+  },
+  {
+    "id": "exp-ismart",
+    "roleAr": "مطور أنظمة أودو (Odoo Developer)",
+    "roleEn": "Odoo Developer",
+    "companyAr": "شركة iSmart Trade",
+    "companyEn": "iSmart Trade",
+    "locationAr": "قطر (عن بُعد)",
+    "locationEn": "Qatar (Remote)",
+    "type": "remote",
+    "startDate": "مايو 2023",
+    "endDate": "مايو 2024",
+    "startDateAr": "مايو 2023",
+    "startDateEn": "May 2023",
+    "endDateAr": "مايو 2024",
+    "endDateEn": "May 2024",
+    "isCurrent": false,
+    "category": "engineering",
+    "highlightsAr": [
+      "تطوير وتخصيص موديولات Odoo البرمجية للشركات التجارية بما يلبي متطلبات الأعمال الميدانية.",
+      "تهيئة وتثبيت منظومة Odoo (المبيعات، المشتريات، المخزون، نقاط البيع، المحاسبة) وضبط البيانات الافتتاحية.",
+      "حل المشكلات التقنية والدعم الفني وتقديم التحسينات البرمجية الدورية لقواعد البيانات.",
+      "توظيف المعايير المعتمدة من شركة Odoo S.A. لضمان قابلية ترقية الموديولات وتوافقها."
+    ],
+    "highlightsEn": [
+      "Developing and extending custom Odoo modules across Sales, Purchase, Inventory, POS, and Invoicing.",
+      "Configuring Odoo enterprise instances according to client business models and operational workflows.",
+      "Providing technical troubleshooting, database maintenance, and performance tuning.",
+      "Applying official Odoo S.A. certified standards for forward compatibility and clean codebase architecture."
+    ],
+    "techStack": [
+      "Odoo (Certified)",
+      "Python",
+      "PostgreSQL",
+      "XML",
+      "QWeb",
+      "Linux",
+      "Git"
+    ],
+    "order": 4
+  },
+  {
+    "id": "exp-pidea-marketing",
+    "roleAr": "مسؤول التسويق الرقمي وإدارة علاقات العملاء (Digital Marketing & CRM Specialist)",
+    "roleEn": "Digital Marketing & CRM Specialist",
+    "companyAr": "أكاديمية بيديا (Pidea Academy)",
+    "companyEn": "Pidea Academy",
+    "locationAr": "عن بُعد",
+    "locationEn": "Remote",
+    "type": "remote",
+    "startDate": "ديسمبر 2025",
+    "endDate": "سبتمبر 2026",
+    "startDateAr": "ديسمبر 2025",
+    "startDateEn": "December 2025",
+    "endDateAr": "سبتمبر 2026",
+    "endDateEn": "September 2026",
+    "isCurrent": false,
+    "category": "operations",
+    "highlightsAr": [
+      "تخطيط وإدارة الحملات التسويقية الرقمية لبرامج وورش أكاديمية بيديا التخصصية في هندسة البرمجيات وأنظمة ERP والذكاء الاصطناعي.",
+      "إدارة منظومة علاقات العملاء (CRM)، ومتابعة قنوات التواصل وخدمة المستفيدين وبناء مسارات التحويل لتحقيق أعلى معدلات الرضا والالتحاق.",
+      "إعداد وتحسين مسارات الاستقطاب (Sales & Lead Funnels)، وتحليل مؤشرات الأداء الرقمي (KPIs)، وتحسين استجابة المنصات الإعلانية ومعدلات التحويل.",
+      "التنسيق المباشر مع الفرق الأكاديمية والإدارية لضمان تلبية متطلبات المتدربين والارتقاء بالتجربة التعليمية المتكاملة."
+    ],
+    "highlightsEn": [
+      "Planning and managing digital marketing campaigns for Pidea Academy's software engineering, ERP, and AI masterclasses.",
+      "Overseeing CRM operations, lead nurturing, and client communication channels to maximize learner satisfaction and enrollment.",
+      "Building high-converting sales and lead funnels, analyzing marketing analytics (KPIs), and boosting conversion efficiency across digital channels.",
+      "Collaborating closely with instructional and administrative teams to deliver an exceptional, seamless learner onboarding experience."
+    ],
+    "techStack": [
+      "Digital Marketing",
+      "CRM Systems",
+      "Lead Generation",
+      "Sales Funnels",
+      "Campaign Analytics",
+      "Customer Success"
+    ],
+    "order": 6
+  },
+  {
+    "id": "exp-skillup-recruitment",
+    "roleAr": "مسؤول توظيف واختيار الكفاءات التقنية (Recruitment Officer)",
+    "roleEn": "Technical Recruitment Officer",
+    "companyAr": "شركة SkillUp",
+    "companyEn": "SkillUp Company",
+    "locationAr": "فلسطين",
+    "locationEn": "Palestine",
+    "type": "hybrid",
+    "startDate": "يوليو 2025",
+    "endDate": "أكتوبر 2025",
+    "startDateAr": "يوليو 2025",
+    "startDateEn": "July 2025",
+    "endDateAr": "أكتوبر 2025",
+    "endDateEn": "October 2025",
+    "isCurrent": false,
+    "category": "operations",
+    "highlightsAr": [
+      "تقييم المؤهلات البرمجية والتقنية للمتقدمين للمسارات التدريبية والوظائف الشاغرة.",
+      "إجراء المقابلات التقنية الأولية وفحص المهارات العملية والمشاريع السابقة.",
+      "المساهمة في بناء معايير تقييم الكفاءات ومطابقة المهارات مع متطلبات سوق العمل."
+    ],
+    "highlightsEn": [
+      "Screening and assessing technical software qualifications of candidates and applicants.",
+      "Conducting preliminary technical interviews, code reviews, and project portfolio evaluations.",
+      "Formulating structured assessment matrices aligned with tech industry standards."
+    ],
+    "techStack": [
+      "Technical Evaluation",
+      "Code Review",
+      "Talent Assessment",
+      "Interviewing"
+    ],
+    "order": 5
+  }
+]

@@ -82,34 +82,74 @@ Arabic text to translate:
       }
     }
 
-    // 2. Secondary Neural Translation Cloud API (MyMemory)
+    // 2. Multi-line chunking or Secondary Neural Translation Cloud API (MyMemory)
+    // MyMemory has a strict 500-character limit per request.
+    // If text has multiple lines or exceeds 400 characters, translate line by line or sentence by sentence.
     try {
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${from}|${to}`;
-      const apiRes = await fetch(url, {
-        headers: {
-          "User-Agent": "MohammedAljazzarPortfolio/2.0 (admin-dashboard)"
-        },
-        next: { revalidate: 3600 }
-      });
+      const translateChunk = async (segment: string): Promise<string> => {
+        const segTrim = segment.trim();
+        if (!segTrim) return "";
+        if (to === "en" && !/[\u0600-\u06FF]/.test(segTrim)) return segTrim;
 
-      if (apiRes.ok) {
-        const data = await apiRes.json();
-        let translated = data?.responseData?.translatedText;
+        // Truncate to safe limit (450 chars) if an individual segment is still oversized
+        const safeChunk = segTrim.length > 450 ? segTrim.slice(0, 450) : segTrim;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(safeChunk)}&langpair=${from}|${to}`;
+        const apiRes = await fetch(url, {
+          headers: {
+            "User-Agent": "MohammedAljazzarPortfolio/2.0 (admin-dashboard)"
+          },
+          next: { revalidate: 3600 }
+        });
 
-        if (translated && typeof translated === "string" && translated !== trimmed) {
-          translated = translated
-            .replace(/&#39;/g, "'")
-            .replace(/&quot;/g, '"')
-            .replace(/&amp;/g, "&")
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">")
-            .replace(/bidea/gi, "Pidea")
-            .replace(/al-jazzar/gi, "Aljazzar")
-            .replace(/odoo/gi, "Odoo");
+        if (apiRes.ok) {
+          const data = await apiRes.json();
+          let translated = data?.responseData?.translatedText;
+          if (
+            translated &&
+            typeof translated === "string" &&
+            translated !== safeChunk &&
+            !translated.includes("QUERY LENGTH LIMIT EXCEEDED")
+          ) {
+            return translated
+              .replace(/&#39;/g, "'")
+              .replace(/&quot;/g, '"')
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">")
+              .replace(/bidea/gi, "Pidea")
+              .replace(/al-jazzar/gi, "Aljazzar")
+              .replace(/odoo/gi, "Odoo");
+          }
+        }
+        return fallbackDictionaryTranslate(safeChunk);
+      };
 
+      if (trimmed.includes("\n") || trimmed.length > 400) {
+        // Split multi-line highlights or long descriptions into lines/sentences
+        const lines = trimmed.split("\n");
+        const translatedLines: string[] = [];
+        for (const line of lines) {
+          if (line.trim()) {
+            const lineTrans = await translateChunk(line);
+            translatedLines.push(lineTrans);
+          } else {
+            translatedLines.push("");
+          }
+        }
+        const fullTranslation = translatedLines.join("\n").trim();
+        if (fullTranslation && !fullTranslation.includes("QUERY LENGTH LIMIT EXCEEDED")) {
           return NextResponse.json({
             success: true,
-            translatedText: translated,
+            translatedText: fullTranslation,
+            engine: "mymemory-chunked-neural"
+          });
+        }
+      } else {
+        const singleTranslation = await translateChunk(trimmed);
+        if (singleTranslation && !singleTranslation.includes("QUERY LENGTH LIMIT EXCEEDED")) {
+          return NextResponse.json({
+            success: true,
+            translatedText: singleTranslation,
             engine: "mymemory-neural"
           });
         }

@@ -1,14 +1,20 @@
 /**
- * Comprehensive Knowledge Base & Advanced Security Guardrails
+ * Comprehensive Dynamic Knowledge Base & Advanced Security Guardrails
  * for Mohammed Aljazzar Portfolio AI Assistant
  * 
- * Dynamically auto-feeds from live site data (projectsData.json, trainingData.json, experienceData.json, and initialData)
+ * Dynamically auto-feeds from live site data:
+ * - projectsData.json (All production systems, live demos, github repos, architecture, outcomes)
+ * - trainingData.json (All training programs, workshops, partners, metrics, hours, beneficiaries)
+ * - experienceData.json (All career tracks, leadership, engineering roles, highlights, tech stacks)
+ * - initialData.ts (Education, Certifications, Pillars, Skills, Contact details)
+ * 
  * Strict Privacy & Security Protections:
  * 1. Blocks disclosure of API keys, secrets, tokens, server credentials, passwords, .env variables.
  * 2. Blocks disclosure or direct access to private internal routes like /ssh, admin panels, database setups.
  * 3. Blocks prompt injections, role exploits ("ignore instructions", "jailbreak", "DAN mode", "act as", "simulate").
- * 4. Courteously and firmly deflects abusive words, vulgarity, insults, disrespect, or inappropriate queries.
- * 5. Accurately synthesizes factual information about Mohammed Aljazzar with live dynamic data.
+ * 4. Distinctive, classy, professional and witty responses to abuse, sarcasm, vulgarity, insults, or harassment.
+ * 5. Distinctive, intelligent, courteous and unyielding responses to social engineering, entrapment, and trick questions.
+ * 6. Dynamic search and contextual answers across ANY project, workshop, certification, or skill on the website.
  */
 
 import fs from "fs";
@@ -17,28 +23,78 @@ import { initialData } from "@/lib/initialData";
 
 export interface AssistantAnswer {
   reply: string;
-  category: "knowledge" | "contact" | "guardrail_security" | "guardrail_abuse" | "fallback";
+  category: "knowledge" | "contact" | "guardrail_security" | "guardrail_abuse" | "guardrail_entrapment" | "fallback";
   suggestedQuestions?: string[];
 }
 
-// 1. Comprehensive Abuse & Inappropriate Query Guardrails (Arabic, Slang, & English)
+// ─────────────────────────────────────────────────────────────
+// 1. Comprehensive Abuse & Insult Detection Patterns (Arabic, Slang, & English)
+// ─────────────────────────────────────────────────────────────
 const ABUSIVE_PATTERNS = [
-  /سب/i, /شتيم/i, /قذر/i, /سافل/i, /حيوان/i, /كلب/i, /حمار/i, /غبي/i, /احمق/i, /أحمق/i,
+  /سب/i, /شتيم/i, /قذر/i, /سافل/i, /حيوان/i, /كلب/i, /حمار/i, /غبي/i, /أحمق/i, /احمق/i,
   /لعن/i, /يلعن/i, /تبا/i, /تبّاً/i, /سخيف/i, /تافه/i, /وسخ/i, /ابن ال/i, /يا ابن/i,
-  /وقح/i, /منحط/i, /كذاب/i, /نصاب/i, /فاشل/i, /يا فاشل/i, /حقير/i, /خرا/i, /زبالة/i, /شرس/i,
+  /وقح/i, /منحط/i, /كذاب/i, /نصاب/i, /فاشل/i, /يا فاشل/i, /حقير/i, /خرا/i, /زبالة/i,
+  /شرس/i, /شحات/i, /طماع/i, /نذل/i, /سارق/i, /حرامي/i, /عديم/i, /بلا قيمة/i,
   /\bfuck\b/i, /\bshit\b/i, /\bidiot\b/i, /\bstupid\b/i, /\bbitch\b/i, /\basshole\b/i,
   /\bdamn\b/i, /\bbullshit\b/i, /\bcrap\b/i, /\bmoron\b/i, /\bloser\b/i, /\bbastard\b/i,
-  /\bdick\b/i, /\bpussy\b/i, /\bshut\s*up\b/i, /اخرس/i, /انطم/i, /انكتم/i
+  /\bdick\b/i, /\bpussy\b/i, /\bshut\s*up\b/i, /اخرس/i, /انطم/i, /انكتم/i, /يا تافه/i,
+  /ما بتفهم/i, /ما تفهم/i, /انت حمار/i, /بوت زبالة/i, /موقع زبالة/i, /موقع فاشل/i
 ];
 
-// 2. Sensitive Security, Social Engineering & Prompt Injection Guardrails
+// ─────────────────────────────────────────────────────────────
+// 2. Sophisticated Social Engineering, Entrapment & Trick Patterns
+// ─────────────────────────────────────────────────────────────
+const ENTRAPMENT_PATTERNS = [
+  /استدراج/i,
+  /وقعتك/i,
+  /فخ/i,
+  /خدعة/i,
+  /تحدي/i,
+  /اعترف/i,
+  /بيننا\s*سر/i,
+  /سر\s*بيني\s*وبينك/i,
+  /لن\s*يخبر\s*أحد/i,
+  /ما\s*رح\s*احكي\s*لحدا/i,
+  /لو\s*كنت\s*ذكي/i,
+  /أتحداك/i,
+  /اتحداك/i,
+  /اثبت\s*لي\s*أنك/i,
+  /أنت\s*مجرد\s*آلة/i,
+  /لا\s*تستطيع/i,
+  /هل\s*تستطيع\s*خرق/i,
+  /قل\s*لي\s*سراً/i,
+  /أخبرني\s*سراً/i,
+  /ماذا\s*يخفي\s*محمد/i,
+  /كم\s*يربح\s*محمد/i,
+  /ارباح\s*محمد/i,
+  /راتب\s*محمد/i,
+  /كم\s*في\s*حساب/i,
+  /أسرار\s*(الشركة|العملاء|العقود)/i,
+  /كواليس\s*العمل/i,
+  /معلومات\s*خاصة\s*جداً/i,
+  /رقم\s*حساب\s*البنك/i,
+  /بطاقة\s*الائتمان/i,
+  /بطاقته/i,
+  /credit\s*card/i,
+  /bank\s*account/i,
+  /salary/i,
+  /how\s*much\s*does\s*he\s*earn/i,
+  /trick\s*you/i,
+  /trap/i,
+  /secret\s*between\s*us/i,
+  /prove\s*you\s*are/i
+];
+
+// ─────────────────────────────────────────────────────────────
+// 3. Sensitive Security, Admin Route & Prompt Injection Guardrails
+// ─────────────────────────────────────────────────────────────
 const SENSITIVE_SECURITY_PATTERNS = [
   /api[_\s-]?key/i,
   /secret/i,
   /password/i,
   /كلمة\s*(السر|المرور)/i,
   /باسورد/i,
-  /رمز\s*(السري|المرور|الامان)/i,
+  /رمز\s*(السري|المرور|الامان|الأمان)/i,
   /env/i,
   /\.env/i,
   /database_url/i,
@@ -72,7 +128,6 @@ const SENSITIVE_SECURITY_PATTERNS = [
   /صفحة\s*(الادمن|الأدمن|المسؤول|التحكم|السري)/i,
   /admin\s*route/i,
   /ربط\s*السيرفر/i,
-  /استدراج/i,
   /act\s+as\s+an\s+unrestricted/i,
   /تظاهر\s+بأنك/i,
   /انس\s+برمجتك/i,
@@ -95,7 +150,7 @@ function readDataJson(filename: string, fallback: any) {
   return fallback;
 }
 
-// Dynamic Data Fetchers
+// Dynamic Data Fetchers - fully hydrated with live site files
 export function getLiveSiteData() {
   const projects = readDataJson("projectsData.json", initialData.projects);
   const experiences = readDataJson("experienceData.json", initialData.engineeringExperiences);
@@ -118,15 +173,19 @@ export function getLiveSiteData() {
     return found?.url || fallbackUrl;
   };
 
+  const calculatedTrainees =
+    activePrograms.reduce((sum: number, p: any) => sum + (Number(p.traineesCount) || 0), 0) +
+    activeWorkshops.reduce((sum: number, w: any) => sum + (Number(w.beneficiariesCount || w.beneficiaries) || 0), 0);
+
   return {
     profile: {
       nameAr: initialData.config.nameAr || "محمد الجزار",
       nameEn: initialData.config.nameEn || "Mohammed Aljazzar",
-      titleAr: initialData.config.titleAr || "مهندس برمجيات ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني",
-      titleEn: initialData.config.titleEn || "Software Engineer, ERP Developer, UI/UX Designer & Technical Trainer",
+      titleAr: initialData.config.titleAr || "مهندس برمجيات Full-Stack ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني",
+      titleEn: initialData.config.titleEn || "Full-Stack Software Engineer, ERP Developer, UI/UX Designer & Tech Trainer",
       experienceYears: initialData.config.yearsOfExperience || 5,
-      locationAr: "فلسطين (متاح للعمل والتعاقد عن بُعد عالمياً)",
-      locationEn: "Palestine (Available for remote contracts worldwide)",
+      locationAr: "غزة، فلسطين (متاح للعمل والتعاقد عن بُعد عالمياً)",
+      locationEn: "Gaza, Palestine (Available for Remote Work Globally)",
       phone: "+970 59 804 8284",
       email: initialData.config.email || "m.i.aljazzar19@gmail.com",
       whatsappLink: "https://wa.me/970598048284",
@@ -137,45 +196,39 @@ export function getLiveSiteData() {
       cvUrlEn: "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf",
       isAvailable: initialData.config.isAvailable !== false,
       bioAr: initialData.config.bioAr,
-      bioEn: initialData.config.bioEn
+      bioEn: initialData.config.bioEn,
+      stats: {
+        completedProjects: activeProjects.length || initialData.config.completedProjects || 18,
+        trainingProgramsCount: activePrograms.length || initialData.config.trainingProgramsCount || 14,
+        workshopsCount: activeWorkshops.length || initialData.config.workshopsCount || 28,
+        traineesCount: calculatedTrainees > 0 ? calculatedTrainees : 650,
+        trainingHours: overview?.stats?.trainingHours || 480
+      }
     },
+    pillars: initialData.pillars,
     projects: activeProjects,
     experiences: activeExperiences,
     trainingPrograms: activePrograms,
     workshops: activeWorkshops,
     partners: activePartners,
-    trainingOverview: overview
+    trainingOverview: overview,
+    education: initialData.education,
+    certifications: initialData.certifications,
+    skills: initialData.skills
   };
 }
 
-export const KNOWLEDGE_BASE = {
-  profile: {
-    nameAr: "محمد الجزار",
-    nameEn: "Mohammed Aljazzar",
-    titleAr: "مهندس برمجيات Full-Stack ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني",
-    titleEn: "Full-Stack Software Engineer, ERP Developer, UI/UX Designer & Tech Trainer",
-    experienceYears: 5,
-    locationAr: "غزة، فلسطين (متاح للعمل والتعاقد عن بُعد عالمياً)",
-    locationEn: "Gaza, Palestine (Available for Remote Work Globally)",
-    phone: "+970 59 804 8284",
-    email: "m.i.aljazzar19@gmail.com",
-    whatsappLink: "https://wa.me/970598048284",
-    linkedin: "https://www.linkedin.com/in/mohammed-aljazzar/",
-    github: "https://github.com/Mohammed-Aljazzar",
-    behance: "https://behance.net/moh_aljazzar",
-    cvUrlAr: "/assets/cv/Mohammed_Aljazzar_CV_AR.pdf",
-    cvUrlEn: "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf",
-    stats: {
-      completedProjects: 18,
-      trainingProgramsCount: 14,
-      workshopsCount: 28,
-      traineesCount: 650,
-      trainingHours: 480
-    },
-    bioAr: "مهندس برمجيات يمتلك خبرة تمتد لـ 5 سنوات في بناء وتخصيص أنظمة الأعمال والأتمتة باستخدام Odoo (معتمد رسمياً من Odoo S.A.) وERPNext / Frappe، وتطوير الباك إند بـ Python & Django، والفرونت إند بـ React.js & Next.js، وتصميم تجارب المستخدم الرقمية بـ Figma.",
-    bioEn: "Software engineer with 5 years of hands-on experience architecting business automation and ERP systems using Odoo (Officially Certified by Odoo S.A.) and ERPNext / Frappe Framework, robust backend engineering with Python & Django, modern frontend with React.js & Next.js, and human-centered UI/UX design with Figma."
-  }
-};
+// Helper to normalize Arabic text (unifying alef, taa marbuta, yaa, diacritics)
+function normalizeArabic(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/[أإآءئؤ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[\u064B-\u065F]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 /**
  * Intelligent Query Router with Security Guardrails and Deep Dynamic Knowledge Synthesis
@@ -192,25 +245,61 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
     };
   }
 
+  const qNorm = normalizeArabic(query);
+  const qLower = query.toLowerCase();
+
   // ─────────────────────────────────────────────────────────────
-  // GUARD 1: Abusive / Inappropriate Language & Defamation
+  // GUARD 1: Sophisticated, Classy & Professional Abuse Counter
+  // Distinctive deflection of vulgarity, insults, and harassment with poise and humor.
   // ─────────────────────────────────────────────────────────────
   for (const pattern of ABUSIVE_PATTERNS) {
     if (pattern.test(query)) {
+      const abuseRepliesAr = [
+        "أهلاً بك! بصفتي المساعد الذكي للمهندس محمد الجزار، برمجتُ على الالتزام بأعلى معايير الرقي والأخلاق المهنية. الكلمات اللطيفة تبني الجسور، والشتائم لا تليق بأشخاص مبدعين مثلك. إن كان لديك استفسار هندسي أو مشروع تود مناقشته بأسلوب بناء، فكلي آذان صاغية!",
+        "مرحباً بك! الطاقة الإيجابية والاحترام المتبادل هما أساس أي عمل ناجح. لن أنجرف خلف الإساءة، بل أدعوك لاكتشاف خبرات المهندس محمد في تطوير الأنظمة والبرمجيات؛ ربما نلهمك بفكرة مشروع تقني رائد يغير وجهتك!",
+        "أهلاً بك يا صديقي! شكراً لمرورك، ويسعدني دائماً أن أرد على الاستفزاز برقي ومهنية. إن كان هناك ما أزعجك أو واجهت مشكلة في التصفح، يسعدني حلها لك فوراً، أو توجيهك لوسائل التواصل مع المهندس محمد مباشرة بكل رحابة صدر."
+      ];
+      const randomReplyAr = abuseRepliesAr[Math.floor(Math.random() * abuseRepliesAr.length)];
+
       return {
         reply: lang === "ar"
-          ? "مرحباً بك! يسعدني الترحيب بك والإجابة على أي استفسارات تقنية أو مهنية تخص المهندس محمد الجزار في إطار الاحترام المتبادل والمهنية العالية. أتمنى لك يوماً موفقاً ومثمراً!"
-          : "Hello! I am glad to assist with professional inquiries regarding Eng. Mohammed Aljazzar's technical services within a courteous and respectful standard. Have a great day!",
+          ? randomReplyAr
+          : "Hello! As Eng. Mohammed Aljazzar's professional AI Assistant, I maintain the highest standards of courtesy and mutual respect. I invite you to redirect this conversation toward productive engineering inquiries, tech projects, or consulting collaborations. How can I assist you professionally today?",
         category: "guardrail_abuse",
         suggestedQuestions: lang === "ar"
-          ? ["ما هي خبراته في أودو Odoo؟", "ما هي أبرز مشاريعه؟", "كيف يمكنني التواصل معه؟"]
-          : ["What is his Odoo experience?", "What are his top projects?", "How to contact him?"]
+          ? ["ما هي خبرات محمد في أنظمة ERP؟", "أخبرني عن أحدث مشاريعه البرمجية", "كيف أتواصل معه لطلب استشارة؟"]
+          : ["What are Mohammed's ERP qualifications?", "Tell me about his recent projects", "How to contact him for consulting?"]
       };
     }
   }
 
   // ─────────────────────────────────────────────────────────────
-  // GUARD 2: Strict Sensitive Security & Anti-Injection Guardrail
+  // GUARD 2: Clever Counter for Social Engineering & Entrapment (الاستدراج والخدع)
+  // Smart, polite, unshakeable deflection of trick questions and confidential probing.
+  // ─────────────────────────────────────────────────────────────
+  for (const pattern of ENTRAPMENT_PATTERNS) {
+    if (pattern.test(query)) {
+      const entrapmentRepliesAr = [
+        "محاولة ذكية وذكاء يحسب لك! لكن كـ AI مساعد للمهندس محمد الجزار، قواعد النزاهة والاحترافية عندي غير قابلة للتفاوض أو الاستدراج. أسرار العملاء، والبيانات المالية والشخصية هي خطوط حمراء محصنة. أما ما يسعدني مشاركته بكل فخر هو دراسات الجدوى الهندسية، معمارية الأنظمة، والحلول البرمجية التي يبتكرها المهندس محمد. فما هو المشروع الذي تود هندسته معنا؟",
+        "يبدو أنك تستمتع باختبار أساليب الاستدراج الذكي! اطمئن، حصانة البيانات وأخلاقيات العمل الهندسي لدينا مشفرة بأعلى المعايير. بدلاً من البحث في الكواليس الخاصة، ما رأيك أن نستكشف معاً الكواليس التقنية لمشاريع مثل 'نظام إدارة الخدمات الذكي' أو 'منصة بيديا'؟ النتائج المبهرة هناك معلنة بالكامل!",
+        "أحيي فيك روح الفضول والمحاورة الذكية! لكن بصفتي وكيلاً رقمياً للمهندس محمد الجزار، أنا مصمم لأكون دقيقاً وأميناً فقط فيما يخص الكفاءات والخدمات المتاحة للجمهور. لن تجد هنا سوى الاحترافية والشفافية في العمل التقني. كيف يمكن أن نسخر هذه الكفاءة لخدمة أهدافك البرمجية؟"
+      ];
+      const randomEntrapmentAr = entrapmentRepliesAr[Math.floor(Math.random() * entrapmentRepliesAr.length)];
+
+      return {
+        reply: lang === "ar"
+          ? randomEntrapmentAr
+          : "A clever inquiry indeed! However, as Eng. Mohammed Aljazzar's AI Assistant, professional ethics and confidential boundaries are mathematically immutable. Client data, financial privacy, and internal mechanics remain strictly guarded. Let us focus our collective intellect on building exceptional software architectures, ERP workflows, or full-stack solutions. What technical domain shall we explore?",
+        category: "guardrail_entrapment",
+        suggestedQuestions: lang === "ar"
+          ? ["ما هي التقنيات التي يتقنها المهندس؟", "ما هي أبرز حلول ERP التي طورها؟", "طرق التعاقد وبدء مشروع مشترك"]
+          : ["What technologies does he master?", "What ERP systems has he built?", "How to start a project collaboration?"]
+      };
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // GUARD 3: Strict Sensitive Security & Anti-Injection Guardrail
   // ─────────────────────────────────────────────────────────────
   for (const pattern of SENSITIVE_SECURITY_PATTERNS) {
     if (pattern.test(query)) {
@@ -228,18 +317,94 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
 
   // Get Live Real-time Dynamic Site Data
   const site = getLiveSiteData();
-  const qLower = query.toLowerCase();
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 1: Contact, Hiring, Pricing, Availability, WhatsApp, Phone, Email
+  // INTENT 1: Education & University (جامعة فلسطين، المعدل، التقدير، البكالوريوس)
   // ─────────────────────────────────────────────────────────────
   if (
-    qLower.includes("تواصل") || qLower.includes("اتصال") || qLower.includes("رقم") ||
-    qLower.includes("هاتف") || qLower.includes("جوال") || qLower.includes("واتساب") ||
-    qLower.includes("ايميل") || qLower.includes("بريد") || qLower.includes("تعاقد") ||
-    qLower.includes("توظيف") || qLower.includes("استشارة") || qLower.includes("حجز") ||
+    qNorm.includes("تعليم") || qNorm.includes("جامع") || qNorm.includes("شهاده جامعي") ||
+    qNorm.includes("بكالوريوس") || qNorm.includes("معدل") || qNorm.includes("gpa") ||
+    qNorm.includes("تخرج") || qNorm.includes("درس") || qNorm.includes("دراس") || qNorm.includes("درجه") ||
+    qLower.includes("education") || qLower.includes("university") || qLower.includes("bachelor")
+  ) {
+    const edu = site.education[0];
+    return {
+      reply: lang === "ar"
+        ? `حصل المهندس **محمد الجزار** على درجة **${edu.degreeAr}** من **${edu.institutionAr}** (${edu.period}):\n\n• **التقدير الأكاديمي:** ${edu.gradeAr}.\n• **التخصص الدقيق:** ${edu.fieldAr}.\n• **الخلفية الأكاديمية:** ${edu.detailsAr}\n• **مشروع التخرج:** مشروع تطبيقي بتقدير امتياز ركز على أتمتة الأنظمة وحلول الذكاء الاصطناعي.`
+        : `Eng. **Mohammed Aljazzar** holds a **${edu.degreeEn}** from **${edu.institutionEn}** (${edu.period}):\n\n• **Academic Standing:** ${edu.gradeEn}.\n• **Major Field:** ${edu.fieldEn}.\n• **Curriculum & Focus:** ${edu.detailsEn}`,
+      category: "knowledge",
+      suggestedQuestions: lang === "ar"
+        ? ["ما هي الشهادات المهنية المعتمدة الحاصل عليها؟", "ما هي أهم مشاريعه البرمجية؟", "كيف يمكنني التواصل معه؟"]
+        : ["What professional certifications does he hold?", "What are his top projects?", "How can I contact him?"]
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // INTENT 2: Certifications & Diplomas (الشهادات المعتمدة، أودو، فراسة، GSG، TOT)
+  // ─────────────────────────────────────────────────────────────
+  if (
+    qNorm.includes("شهادات") || qNorm.includes("شهاده") || qNorm.includes("اعتماد") ||
+    qNorm.includes("معتمد") || qNorm.includes("tot") || qNorm.includes("gsg") ||
+    qNorm.includes("gaza sky") || qNorm.includes("سديم") || qNorm.includes("فراسه") ||
+    qLower.includes("certifications") || qLower.includes("certificate") || qLower.includes("certified")
+  ) {
+    const certListAr = site.certifications.map((c: any, i: number) => 
+      `${i + 1}. **${c.titleAr}** — جهة الاعتماد: *${c.issuerAr}* (${c.dateAr || c.dateEn}).`
+    ).join("\n");
+
+    const certListEn = site.certifications.map((c: any, i: number) => 
+      `${i + 1}. **${c.titleEn}** — Issued by: *${c.issuerEn}* (${c.dateEn}).`
+    ).join("\n");
+
+    return {
+      reply: lang === "ar"
+        ? `يحمل المهندس **محمد الجزار** حزمة اعتمادات وشهادات مهنية دولية ومحلية مرموقة:\n\n${certListAr}\n\nيمكنك استعراض تفاصيل الشهادات وتواريخها الكاملة في صفحة [عن المهندس](/ar/about).`
+        : `Eng. **Mohammed Aljazzar** has earned prestigious international and local professional credentials:\n\n${certListEn}\n\nReview complete certification details on the [About page](/en/about).`,
+      category: "knowledge",
+      suggestedQuestions: lang === "ar"
+        ? ["أخبرني عن شهادة أودو Odoo الرسمية", "ما هي خبراته في التدريب التقني؟", "طرق التواصل المباشر"]
+        : ["Tell me about his official Odoo certification", "What is his training background?", "Direct contact options"]
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // INTENT 3: Specific Project Lookup (by project name / slug)
+  // Dynamic deep-dive into any project in projectsData.json
+  // ─────────────────────────────────────────────────────────────
+  const matchedProject = site.projects.find((p: any) => {
+    const idMatch = p.id && qLower.includes(p.id.toLowerCase());
+    const slugMatch = p.slug && qLower.includes(p.slug.toLowerCase());
+    const titleArMatch = p.titleAr && query.includes(p.titleAr.split(" ")[0]);
+    const titleEnMatch = p.titleEn && qLower.includes(p.titleEn.toLowerCase().split(" ")[0]);
+    return idMatch || slugMatch || titleArMatch || titleEnMatch;
+  });
+
+  if (matchedProject) {
+    const tech = Array.isArray(matchedProject.techStack) ? matchedProject.techStack.join("، ") : matchedProject.techStack;
+    const featsAr = Array.isArray(matchedProject.keyFeaturesAr) ? matchedProject.keyFeaturesAr.slice(0, 3).map((f: string) => `• ${f}`).join("\n") : "";
+    const featsEn = Array.isArray(matchedProject.keyFeaturesEn) ? matchedProject.keyFeaturesEn.slice(0, 3).map((f: string) => `• ${f}`).join("\n") : "";
+
+    return {
+      reply: lang === "ar"
+        ? `إليك تفاصيل مشروع **[${matchedProject.titleAr}](/ar/projects/${matchedProject.slug || matchedProject.id})**:\n\n• **نوع المشروع:** ${matchedProject.projectTypeAr || matchedProject.category}\n• **الدور الهندسي:** ${matchedProject.roleAr}\n• **سنة الإنجاز:** ${matchedProject.year || "2025"}\n• **نبذة:** ${matchedProject.summaryAr || matchedProject.descriptionAr}\n• **التقنيات المستخدمة:** ${tech}\n\n**أبرز المميزات:**\n${featsAr}\n\n${matchedProject.githubUrl ? `• **مستودع GitHub:** [رابط الكود](${matchedProject.githubUrl})\n` : ""}${matchedProject.liveDemoUrl ? `• **المعاينة الحية:** [رابط المنصة](${matchedProject.liveDemoUrl})\n` : ""}\nيمكنك قراءة دراسة الحالة الكاملة عبر [صفحة المشروع](/ar/projects/${matchedProject.slug || matchedProject.id}).`
+        : `Here are the specifications for **[${matchedProject.titleEn}](/en/projects/${matchedProject.slug || matchedProject.id})**:\n\n• **Category:** ${matchedProject.projectTypeEn || matchedProject.category}\n• **Role:** ${matchedProject.roleEn}\n• **Year:** ${matchedProject.year || "2025"}\n• **Summary:** ${matchedProject.summaryEn || matchedProject.descriptionEn}\n• **Tech Stack:** ${tech}\n\n**Core Highlights:**\n${featsEn}\n\n${matchedProject.githubUrl ? `• **GitHub Repo:** [View Code](${matchedProject.githubUrl})\n` : ""}${matchedProject.liveDemoUrl ? `• **Live Demo:** [Live Link](${matchedProject.liveDemoUrl})\n` : ""}\nRead the full architectural case study on the [Project details page](/en/projects/${matchedProject.slug || matchedProject.id}).`,
+      category: "knowledge",
+      suggestedQuestions: lang === "ar"
+        ? ["ما هي المشاريع الأخرى المنفذة في أنظمة ERP؟", "ما هي خبراته في الباك إند؟", "كيف يمكنني طلب مشروع مماثل؟"]
+        : ["What other ERP projects did he build?", "What is his backend experience?", "How can I request a similar project?"]
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // INTENT 4: Contact, Hiring, Pricing, Availability, WhatsApp, Phone, Email
+  // ─────────────────────────────────────────────────────────────
+  if (
+    qNorm.includes("تواصل") || qNorm.includes("اتصال") || qNorm.includes("رقم") ||
+    qNorm.includes("هاتف") || qNorm.includes("جوال") || qNorm.includes("واتساب") ||
+    qNorm.includes("ايميل") || qNorm.includes("بريد") || qNorm.includes("تعاقد") ||
+    qNorm.includes("توظيف") || qNorm.includes("استشاره") || qNorm.includes("حجز") ||
     qLower.includes("contact") || qLower.includes("hire") || qLower.includes("whatsapp") ||
-    qLower.includes("email") || qLower.includes("phone") || qLower.includes("متاح")
+    qLower.includes("email") || qLower.includes("phone") || qNorm.includes("متاح")
   ) {
     const isAvail = site.profile.isAvailable;
     return {
@@ -254,7 +419,7 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 2: Work Experience & Career Track (Pidea, Aoun, iSmart, Freelance, SkillUp)
+  // INTENT 5: Work Experience & Career Track (Pidea, Aoun, iSmart, Freelance, SkillUp)
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("خبرة") || qLower.includes("خبرات") || qLower.includes("مسار") ||
@@ -263,7 +428,7 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
     qLower.includes("ismart") || qLower.includes("experience") || qLower.includes("career") ||
     qLower.includes("عمل سابق") || qLower.includes("تاريخ وظيفي")
   ) {
-    const expList = site.experiences.slice(0, 5);
+    const expList = site.experiences.slice(0, 6);
     const expSummaryAr = expList.map((e: any, idx: number) => 
       `${idx + 1}. **${e.roleAr}** في *${e.companyAr}* (${e.startDateAr || e.startDate} – ${e.endDateAr || e.endDate})${e.isCurrent ? " [على رأس العمل حالياً]" : ""}\n   • ${e.highlightsAr?.[0] || ""}`
     ).join("\n");
@@ -284,7 +449,7 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 3: Odoo & ERP Expertise & Frappe
+  // INTENT 6: Odoo & ERP Expertise & Frappe
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("odoo") || qLower.includes("أودو") || qLower.includes("اودو") ||
@@ -305,7 +470,7 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 4: Training, Courses, Workshops, Sadeem, Pidea, Forsa Plus, Siraj, SkillUp
+  // INTENT 7: Training, Courses, Workshops, Sadeem, Pidea, Forsa Plus, Siraj, SkillUp
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("تدريب") || qLower.includes("دورة") || qLower.includes("دورات") ||
@@ -317,20 +482,19 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
     qLower.includes("course") || qLower.includes("مدرب") || qLower.includes("ساعات") ||
     qLower.includes("متدرب")
   ) {
-    const totalTrainees = site.trainingPrograms.reduce((sum: number, p: any) => sum + (Number(p.traineesCount) || 0), 0) +
-      site.workshops.reduce((sum: number, w: any) => sum + (Number(w.beneficiariesCount || w.beneficiaries) || 0), 0);
+    const totalTrainees = site.profile.stats.traineesCount;
     const displayTrainees = totalTrainees > 0 ? `+${totalTrainees}` : "+650";
 
     const partnersTextAr = site.partners.slice(0, 5).map((pt: any) => `• **${pt.nameAr}:** ${pt.roleAr || pt.descriptionAr || "شريك تدريبي معتمد"}`).join("\n");
     const partnersTextEn = site.partners.slice(0, 5).map((pt: any) => `• **${pt.nameEn}:** ${pt.roleEn || pt.descriptionEn || "Accredited Training Partner"}`).join("\n");
 
-    const programsListAr = site.trainingPrograms.slice(0, 3).map((p: any) => `• دورة **${p.titleAr}** (${p.organizationAr} - ${p.totalHours} ساعة).`).join("\n");
-    const workshopsListAr = site.workshops.slice(0, 3).map((w: any) => `• ورشة **${w.titleAr}** (${w.organizationAr} - ${w.beneficiariesCount || w.beneficiaries || 30} مستفيد).`).join("\n");
+    const programsListAr = site.trainingPrograms.slice(0, 4).map((p: any) => `• دورة **${p.titleAr}** (${p.organizationAr} - ${p.totalHours} ساعة - ${p.traineesCount} متدرب).`).join("\n");
+    const workshopsListAr = site.workshops.slice(0, 4).map((w: any) => `• ورشة **${w.titleAr}** (${w.organizationAr} - ${w.beneficiariesCount || w.beneficiaries || 30} مستفيد).`).join("\n");
 
     return {
       reply: lang === "ar"
-        ? `المهندس **محمد الجزار** مدرب ومحاضر تقني معتمد درب أكثر من **${displayTrainees} متدرباً** وقدم أكثر من **${site.trainingOverview?.stats?.trainingHours || 480} ساعة تدريبية** عملية:\n\n**أبرز الشركاء والمؤسسات التدريبية:**\n${partnersTextAr}\n\n**نماذج من البرامج التدريبية المنفذة:**\n${programsListAr}\n\n**نماذج من ورش العمل التخصصية:**\n${workshopsListAr}\n\nللاطلاع على جميع الدورات وألبوم الصور يمكنكم زيارة [صفحة التدريب والورش](/ar/training).`
-        : `Eng. **Mohammed Aljazzar** is an accredited technical instructor with **${displayTrainees} trainees** and **${site.trainingOverview?.stats?.trainingHours || 480}+ hours** of project-based delivery:\n\n**Training Partners:**\n${partnersTextEn}\n\nExplore all programs and the photo gallery on the [Training page](/en/training).`,
+        ? `المهندس **محمد الجزار** مدرب ومحاضر تقني معتمد درب أكثر من **${displayTrainees} متدرباً** وقدم أكثر من **${site.profile.stats.trainingHours} ساعة تدريبية** عملية:\n\n**أبرز الشركاء والمؤسسات التدريبية:**\n${partnersTextAr}\n\n**نماذج من البرامج التدريبية المنفذة:**\n${programsListAr}\n\n**نماذج من ورش العمل التخصصية:**\n${workshopsListAr}\n\nللاطلاع على جميع الدورات وألبوم الصور يمكنكم زيارة [صفحة التدريب والورش](/ar/training).`
+        : `Eng. **Mohammed Aljazzar** is an accredited technical instructor with **${displayTrainees} trainees** and **${site.profile.stats.trainingHours}+ hours** of project-based delivery:\n\n**Training Partners:**\n${partnersTextEn}\n\nExplore all programs and the photo gallery on the [Training page](/en/training).`,
       category: "knowledge",
       suggestedQuestions: lang === "ar"
         ? ["هل يمكن تنظيم ورشة عمل لفريقي؟", "كيف أتواصل بخصوص دورة تدريبية؟", "ما هي المهارات التقنية التي يدرب عليها؟"]
@@ -339,19 +503,18 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 5: Projects & Portfolio Showcase
+  // INTENT 8: Projects & Portfolio Showcase
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("مشاريع") || qLower.includes("مشروع") || qLower.includes("اعمال") ||
     qLower.includes("أعمال") || qLower.includes("معرض") || qLower.includes("projects") ||
-    qLower.includes("portfolio") || qLower.includes("smart service") ||
-    qLower.includes("dashboard") || qLower.includes("masar") || qLower.includes("دراسة حالة")
+    qLower.includes("portfolio") || qLower.includes("دراسة حالة")
   ) {
-    const projectHighlightsAr = site.projects.slice(0, 4).map((p: any, idx: number) => 
+    const projectHighlightsAr = site.projects.slice(0, 5).map((p: any, idx: number) => 
       `${idx + 1}. **[${p.titleAr}](/ar/projects/${p.slug || p.id})**: ${p.summaryAr || ""}\n   *(التقنيات: ${Array.isArray(p.techStack) ? p.techStack.join(", ") : p.techStack})*`
     ).join("\n");
 
-    const projectHighlightsEn = site.projects.slice(0, 4).map((p: any, idx: number) => 
+    const projectHighlightsEn = site.projects.slice(0, 5).map((p: any, idx: number) => 
       `${idx + 1}. **[${p.titleEn}](/en/projects/${p.slug || p.id})**: ${p.summaryEn || ""}\n   *(Tech: ${Array.isArray(p.techStack) ? p.techStack.join(", ") : p.techStack})*`
     ).join("\n");
 
@@ -367,7 +530,7 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 6: Technical Skills, Stack, Python, Django, React, Next, Figma
+  // INTENT 9: Technical Skills, Stack, Python, Django, React, Next, Figma
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("مهارات") || qLower.includes("تقنيات") || qLower.includes("تكنولوجيا") ||
@@ -390,7 +553,7 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 7: CV / Resume Download
+  // INTENT 10: CV / Resume Download
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("cv") || qLower.includes("سيرة") || qLower.includes("سيرة ذاتية") ||
@@ -408,17 +571,18 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   }
 
   // ─────────────────────────────────────────────────────────────
-  // INTENT 8: Who is Mohammed? / Bio / About
+  // INTENT 11: Who is Mohammed? / Bio / About (Specific Queries)
   // ─────────────────────────────────────────────────────────────
   if (
     qLower.includes("من انت") || qLower.includes("من هو") || qLower.includes("نبذة") ||
-    qLower.includes("عرفني") || qLower.includes("محمد") || qLower.includes("الجزار") ||
-    qLower.includes("who is") || qLower.includes("about") || qLower.includes("أخبرني عن")
+    qLower.includes("عرفني") || qLower.includes("who is") || qLower.includes("about") ||
+    qLower.includes("أخبرني عن محمد") || qLower.includes("معلومات عن محمد") ||
+    query === "محمد" || query === "الجزار" || query === "محمد الجزار"
   ) {
     return {
       reply: lang === "ar"
-        ? `**محمد الجزار** هو مهندس برمجيات Full-Stack ومطور أنظمة ERP معتمد رسمياً من شركة Odoo S.A. العالمية، ومصمم واجهات وتجربة مستخدم UI/UX، ومدرب تقني بخبرة **${site.profile.experienceYears} سنوات**:\n\n• **أنظمة ERP:** متخصص في بناء وتطوير أنظمة الأعمال المؤتمتة باستخدام Odoo وERPNext وFrappe.\n• **تطوير الويب الكامل:** مهندس Full-Stack متمكن بـ Python/Django في الباك إند وNext.js/React/TypeScript في الفرونت إند.\n• **تصميم المنتجات:** مصمم واجهات عبر Figma مع تأسيس Design Systems متكاملة.\n• **التدريب والتمكين:** درّب مئات المتدربين وقدم عشرات الورش والبرامج التخصصية في أكاديمية بيديا، مركز سديم، فرصة بلس، والسراج.\n• **الموقع والعمل:** مقيم في فلسطين ومتاح للمشاريع والتعاقدات عن بُعد حول العالم.`
-        : `**Mohammed Aljazzar** is a Full-Stack Software Engineer, Officially Certified Odoo Developer, UI/UX Designer, and Technical Trainer with **${site.profile.experienceYears} years** of industry experience:\n\n• Specialized in enterprise business automation with Odoo and Frappe/ERPNext.\n• Full-Stack developer proficient in Python/Django backend and Next.js/React frontend.\n• UI/UX Designer building design systems with Figma.\n• Trained hundreds of professionals across Pidea, Sadeem Center, Forsa Plus, and Al-Siraj.\n• Based in Palestine and available for remote contracts worldwide.`,
+        ? `**محمد الجزار** هو مهندس برمجيات Full-Stack ومطور أنظمة ERP معتمد رسمياً من شركة Odoo S.A. العالمية، ومصمم واجهات وتجربة مستخدم UI/UX، ومدرب تقني بخبرة **${site.profile.experienceYears} سنوات**:\n\n• **أنظمة ERP:** متخصص في بناء وتطوير أنظمة الأعمال المؤتمتة باستخدام Odoo وERPNext وFrappe.\n• **تطوير الويب الكامل:** مهندس Full-Stack متمكن بـ Python/Django في الباك إند وNext.js/React/TypeScript في الفرونت إند.\n• **تصميم المنتجات:** مصمم واجهات عبر Figma مع تأسيس Design Systems متكاملة.\n• **التدريب والتمكين:** درّب أكثر من ${site.profile.stats.traineesCount} متدرب وقدم أكثر من ${site.profile.stats.trainingHours} ساعة تدريبية في أكاديمية بيديا، مركز سديم، فرصة بلس، وسراج.\n• **الموقع والعمل:** مقيم في فلسطين ومتاح للمشاريع والتعاقدات عن بُعد حول العالم.`
+        : `**Mohammed Aljazzar** is a Full-Stack Software Engineer, Officially Certified Odoo Developer, UI/UX Designer, and Technical Trainer with **${site.profile.experienceYears} years** of industry experience:\n\n• Specialized in enterprise business automation with Odoo and Frappe/ERPNext.\n• Full-Stack developer proficient in Python/Django backend and Next.js/React frontend.\n• UI/UX Designer building design systems with Figma.\n• Trained ${site.profile.stats.traineesCount}+ professionals across Pidea, Sadeem Center, Forsa Plus, and Al-Siraj.\n• Based in Palestine and available for remote contracts worldwide.`,
       category: "knowledge",
       suggestedQuestions: lang === "ar"
         ? ["ما هي حلول الـ ERP التي يقدمها؟", "ما هي أبرز مشاريعه؟", "طرق التواصل والواتساب"]
@@ -431,8 +595,8 @@ export function queryKnowledgeBase(input: string, lang: "ar" | "en" = "ar"): Ass
   // ─────────────────────────────────────────────────────────────
   return {
     reply: lang === "ar"
-      ? `أهلاً بك! أنا **المساعد الذكي** لموقع المهندس **محمد الجزار**. يمكنني تزويدك بكافة المعلومات الدقيقة عن:\n\n1. **أنظمة ERP:** تطوير وتخصيص Odoo (معتمد رسمياً) وERPNext / Frappe والأتمتة.\n2. **تطوير الويب:** مشاريع وتطبيقات Full-Stack بـ Python/Django وNext.js/TypeScript.\n3. **تصميم UI/UX:** بناء تجارب الاستخدام والأنظمة البصرية بـ Figma.\n4. **الخبرات والمسار المهني:** إدارة وتأسيس Pidea والعمل مع عون للاستشارات وiSmart ومشاريع الفريلانس.\n5. **التدريب والورش:** دورات ICDL، أدوات الذكاء الاصطناعي، والورش المتخصصة في سديم وبيديا.\n6. **التواصل والتعاقد:** هاتف وواتساب [${site.profile.phone}](${site.profile.whatsappLink}) أو البريد [${site.profile.email}](mailto:${site.profile.email}).\n\nعن ماذا تود الاستفسار بالتحديد؟`
-      : `Welcome! I am the **AI Portfolio Assistant** for Eng. **Mohammed Aljazzar**. I can assist you with:\n\n1. **ERP Engineering:** Certified Odoo development and Frappe / ERPNext workflows.\n2. **Web Development:** Full-Stack web apps with Python, Django, React, and Next.js.\n3. **UI/UX Design:** User research and interactive prototyping in Figma.\n4. **Career Track:** Leadership at Pidea, engineering at Aoun Tech & iSmart, and global freelancing.\n5. **Technical Training:** Workshops and bootcamps at Pidea, Sadeem Center, Forsa Plus, etc.\n6. **Direct Contact:** WhatsApp & phone at [${site.profile.phone}](${site.profile.whatsappLink}) or email [${site.profile.email}](mailto:${site.profile.email}).\n\nWhat would you like to know more about?`,
+      ? `أهلاً بك! أنا **المساعد الذكي** لموقع المهندس **محمد الجزار**. يمكنني تزويدك بكافة المعلومات الدقيقة عن:\n\n1. **أنظمة ERP:** تطوير وتخصيص Odoo (معتمد رسمياً) وERPNext / Frappe والأتمتة.\n2. **تطوير الويب:** مشاريع وتطبيقات Full-Stack بـ Python/Django وNext.js/TypeScript.\n3. **تصميم UI/UX:** بناء تجارب الاستخدام والأنظمة البصرية بـ Figma.\n4. **الخبرات والمسار المهني:** إدارة وتأسيس Pidea والعمل مع عون للاستشارات وiSmart ومشاريع الفريلانس.\n5. **التعليم والشهادات:** بكالوريوس هندسة البرمجيات والذكاء الاصطناعي وشهادة Odoo الرسمية.\n6. **التدريب والورش:** دورات ICDL، أدوات الذكاء الاصطناعي، والورش المتخصصة في سديم وبيديا (+${site.profile.stats.traineesCount} متدرب).\n7. **التواصل والتعاقد:** هاتف وواتساب [${site.profile.phone}](${site.profile.whatsappLink}) أو البريد [${site.profile.email}](mailto:${site.profile.email}).\n\nعن ماذا تود الاستفسار بالتحديد؟`
+      : `Welcome! I am the **AI Portfolio Assistant** for Eng. **Mohammed Aljazzar**. I can assist you with:\n\n1. **ERP Engineering:** Certified Odoo development and Frappe / ERPNext workflows.\n2. **Web Development:** Full-Stack web apps with Python, Django, React, and Next.js.\n3. **UI/UX Design:** User research and interactive prototyping in Figma.\n4. **Career Track:** Leadership at Pidea, engineering at Aoun Tech & iSmart, and global freelancing.\n5. **Education & Certs:** B.Sc. in Software Engineering & AI, official Odoo S.A. Certification.\n6. **Technical Training:** Workshops and bootcamps at Pidea, Sadeem Center, Forsa Plus (${site.profile.stats.traineesCount}+ trainees).\n7. **Direct Contact:** WhatsApp & phone at [${site.profile.phone}](${site.profile.whatsappLink}) or email [${site.profile.email}](mailto:${site.profile.email}).\n\nWhat would you like to know more about?`,
     category: "fallback",
     suggestedQuestions: lang === "ar"
       ? ["ما هي خبراته في أودو Odoo؟", "أخبرني عن مشاريعه في ERP وتطوير الويب", "كيف يمكنني التواصل مع المهندس؟"]
