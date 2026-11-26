@@ -22,14 +22,16 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Check for Groq API Key (from request body or environment variables)
-    const apiKey = groqApiKey || process.env.GROQ_API_KEY;
+    const apiKey = groqApiKey || process.env.GROQ_API_KEY || process.env.NEXT_PUBLIC_GROQ_API_KEY;
 
     if (apiKey) {
       try {
-        const groqPrompt = `You are a professional software engineering and technical portfolio translator. Translate the following Arabic text accurately into natural, professional, and elegant English. 
+        const groqPrompt = `You are an elite bilingual software engineering technical translator. Translate the following Arabic text into professional, polished English.
 Rules:
-- Preserve technical terms (e.g. Odoo, ERPNext, Django, React, Python, ATS, UI/UX, Pidea, Sadeem, Aljazzar).
-- Output ONLY the translated text, with no explanations, notes, quotes, or markdown wrappers.
+- Preserve all technical terms, brands, programming languages, and proper nouns (e.g., Odoo, ERPNext, Frappe, Django, Python, React, Next.js, PostgreSQL, UI/UX, Pidea, Sadeem, Aljazzar, Palestine).
+- If the text is dates or numbers (e.g. "سبتمبر 2025" or "الآن"), translate appropriately (e.g. "September 2025", "Present").
+- If the input is multi-line bullet points / highlights, keep each line translated correspondingly with clear line breaks.
+- Output ONLY the translated text, with no explanations, notes, conversational filler, markdown formatting, or quotation marks.
 
 Arabic text to translate:
 """${trimmed}"""`;
@@ -45,7 +47,7 @@ Arabic text to translate:
             messages: [
               {
                 role: "system",
-                content: "You are a professional technical translator specializing in software engineering, technical training, and portfolios."
+                content: "You are an elite bilingual technical translator specializing in software engineering, technical career experience, and modern technology portfolios. Output ONLY the translated English text."
               },
               {
                 role: "user",
@@ -53,7 +55,7 @@ Arabic text to translate:
               }
             ],
             temperature: 0.1,
-            max_tokens: 1000
+            max_tokens: 1200
           })
         });
 
@@ -62,8 +64,8 @@ Arabic text to translate:
           let translated = groqData?.choices?.[0]?.message?.content?.trim();
 
           if (translated) {
-            // Remove any surrounding quotes if returned by the LLM
-            translated = translated.replace(/^["']|["']$/g, "").trim();
+            // Remove any surrounding quotes or backticks if returned by the LLM
+            translated = translated.replace(/^["'`]+|["'`]+$/g, "").trim();
 
             return NextResponse.json({
               success: true,
@@ -76,7 +78,7 @@ Arabic text to translate:
           console.warn("Groq API error response:", errText);
         }
       } catch (groqErr) {
-        console.warn("Groq AI translation call failed, using secondary engine:", groqErr);
+        console.warn("Groq AI translation call failed:", groqErr);
       }
     }
 

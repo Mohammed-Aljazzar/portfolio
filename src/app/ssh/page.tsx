@@ -572,6 +572,10 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
+  // Loading states for individual AI translation triggers
+  const [translatingExpField, setTranslatingExpField] = useState<string | null>(null);
+  const [isTranslatingAllExp, setIsTranslatingAllExp] = useState<boolean>(false);
+
   // Universal Neural & Smart Auto-Translation Helper via server /api/translate (Powered by Groq AI)
   const translateWithAPI = async (text: string): Promise<string> => {
     if (!text || !text.trim()) return "";
@@ -4940,66 +4944,147 @@ export default function AdminDashboardPage() {
               {/* Add Experience Form */}
               {showAddExperience && (
                 <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/40 space-y-4 animate-in fade-in">
-                  <div className="flex items-center justify-between border-b border-slate-750 pb-2">
-                    <h4 className="text-xs font-bold text-teal-300">إضافة خبرة مهنية جديدة (ترجمة فورية بالذكاء الاصطناعي)</h4>
-                    <span className="text-[10px] text-teal-400 font-mono">Powered by Groq AI</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-750 pb-2">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-teal-400" />
+                      <h4 className="text-xs font-bold text-teal-300">إضافة خبرة مهنية جديدة (ترجمة حصرية عبر Groq AI)</h4>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isTranslatingAllExp}
+                        onClick={async () => {
+                          setIsTranslatingAllExp(true);
+                          try {
+                            if (newExperience.roleAr) {
+                              const r = await translateWithAPI(newExperience.roleAr);
+                              setNewExperience((prev) => ({ ...prev, roleEn: r }));
+                            }
+                            if (newExperience.companyAr) {
+                              const c = await translateWithAPI(newExperience.companyAr);
+                              setNewExperience((prev) => ({ ...prev, companyEn: c }));
+                            }
+                            if (newExperience.locationAr) {
+                              const l = await translateWithAPI(newExperience.locationAr);
+                              setNewExperience((prev) => ({ ...prev, locationEn: l }));
+                            }
+                            if (newExperience.startDateAr) {
+                              const s = await translateWithAPI(newExperience.startDateAr);
+                              setNewExperience((prev) => ({ ...prev, startDateEn: s }));
+                            }
+                            if (newExperience.endDateAr) {
+                              const endVal = newExperience.endDateAr.trim() === "الآن" ? "Present" : await translateWithAPI(newExperience.endDateAr);
+                              setNewExperience((prev) => ({ ...prev, endDateEn: endVal }));
+                            }
+                            if (newExperience.highlightsAr) {
+                              const h = await translateWithAPI(newExperience.highlightsAr);
+                              setNewExperience((prev) => ({ ...prev, highlightsEn: h }));
+                            }
+                            triggerToast("تمت ترجمة كافة حقول الخبرة بنجاح عبر Groq AI! ✨");
+                          } finally {
+                            setIsTranslatingAllExp(false);
+                          }
+                        }}
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 text-[11px] font-semibold text-teal-300 transition-all cursor-pointer"
+                      >
+                        <Sparkles className={`w-3.5 h-3.5 ${isTranslatingAllExp ? "animate-spin" : ""}`} />
+                        <span>{isTranslatingAllExp ? "جاري الترجمة بـ Groq AI..." : "ترجمة الكل بـ Groq AI ✨"}</span>
+                      </button>
+                      <span className="text-[10px] text-teal-400 font-mono bg-teal-500/10 px-2 py-0.5 rounded-full border border-teal-500/20">Groq AI Exclusive</span>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     {/* Role */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">المسمى الوظيفي / الدور (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">المسمى الوظيفي / الدور (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "new-role" || !newExperience.roleAr}
+                          onClick={async () => {
+                            if (!newExperience.roleAr) return;
+                            setTranslatingExpField("new-role");
+                            try {
+                              const trans = await translateWithAPI(newExperience.roleAr);
+                              if (trans) setNewExperience((prev) => ({ ...prev, roleEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "new-role" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={newExperience.roleAr}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setNewExperience((prev) => ({
                             ...prev,
-                            roleAr: val,
-                            roleEn: translateArabicToEnglish(val)
+                            roleAr: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setNewExperience((prev) => ({ ...prev, roleEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                         placeholder="مثال: مهندس برمجيات رئيسي ومطور أنظمة ERP..."
                       />
-                      {newExperience.roleAr && (
-                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
-                          EN: {newExperience.roleEn || translateArabicToEnglish(newExperience.roleAr)}
-                        </div>
-                      )}
+                      <input
+                        type="text"
+                        value={newExperience.roleEn}
+                        onChange={(e) => setNewExperience((prev) => ({ ...prev, roleEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Role / Position in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
                     {/* Company */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">الشركة / المؤسسة (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">الشركة / المؤسسة (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "new-company" || !newExperience.companyAr}
+                          onClick={async () => {
+                            if (!newExperience.companyAr) return;
+                            setTranslatingExpField("new-company");
+                            try {
+                              const trans = await translateWithAPI(newExperience.companyAr);
+                              if (trans) setNewExperience((prev) => ({ ...prev, companyEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "new-company" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={newExperience.companyAr}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setNewExperience((prev) => ({
                             ...prev,
-                            companyAr: val,
-                            companyEn: translateArabicToEnglish(val)
+                            companyAr: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setNewExperience((prev) => ({ ...prev, companyEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                         placeholder="شركة بيديا للحلول الرقمية..."
                       />
-                      {newExperience.companyAr && (
-                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
-                          EN: {newExperience.companyEn || translateArabicToEnglish(newExperience.companyAr)}
-                        </div>
-                      )}
+                      <input
+                        type="text"
+                        value={newExperience.companyEn}
+                        onChange={(e) => setNewExperience((prev) => ({ ...prev, companyEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Company Name in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
                     {/* Category */}
@@ -5017,30 +5102,48 @@ export default function AdminDashboardPage() {
 
                     {/* Location */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">الموقع الجغرافي (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">الموقع الجغرافي (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "new-loc" || !newExperience.locationAr}
+                          onClick={async () => {
+                            if (!newExperience.locationAr) return;
+                            setTranslatingExpField("new-loc");
+                            try {
+                              const trans = await translateWithAPI(newExperience.locationAr);
+                              if (trans) setNewExperience((prev) => ({ ...prev, locationEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "new-loc" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={newExperience.locationAr}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setNewExperience((prev) => ({
                             ...prev,
-                            locationAr: val,
-                            locationEn: translateArabicToEnglish(val)
+                            locationAr: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setNewExperience((prev) => ({ ...prev, locationEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
                         placeholder="فلسطين & عن بُعد (هجين)..."
                       />
-                      {newExperience.locationAr && (
-                        <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
-                          EN: {newExperience.locationEn || translateArabicToEnglish(newExperience.locationAr)}
-                        </div>
-                      )}
+                      <input
+                        type="text"
+                        value={newExperience.locationEn}
+                        onChange={(e) => setNewExperience((prev) => ({ ...prev, locationEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Location in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
                     {/* Type */}
@@ -5071,50 +5174,95 @@ export default function AdminDashboardPage() {
 
                     {/* Dates */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">تاريخ البدء (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">تاريخ البدء (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "new-start" || !newExperience.startDateAr}
+                          onClick={async () => {
+                            if (!newExperience.startDateAr) return;
+                            setTranslatingExpField("new-start");
+                            try {
+                              const trans = await translateWithAPI(newExperience.startDateAr);
+                              if (trans) setNewExperience((prev) => ({ ...prev, startDateEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "new-start" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={newExperience.startDateAr}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setNewExperience((prev) => ({
                             ...prev,
                             startDateAr: val,
-                            startDate: val,
-                            startDateEn: translateArabicToEnglish(val)
+                            startDate: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setNewExperience((prev) => ({ ...prev, startDateEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
                         placeholder="مثال: سبتمبر 2025"
                       />
+                      <input
+                        type="text"
+                        value={newExperience.startDateEn}
+                        onChange={(e) => setNewExperience((prev) => ({ ...prev, startDateEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Start Date in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">تاريخ الانتهاء (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">تاريخ الانتهاء (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "new-end" || !newExperience.endDateAr}
+                          onClick={async () => {
+                            if (!newExperience.endDateAr) return;
+                            setTranslatingExpField("new-end");
+                            try {
+                              const endVal = newExperience.endDateAr.trim() === "الآن" ? "Present" : await translateWithAPI(newExperience.endDateAr);
+                              if (endVal) setNewExperience((prev) => ({ ...prev, endDateEn: endVal }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "new-end" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={newExperience.endDateAr}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setNewExperience((prev) => ({
                             ...prev,
                             endDateAr: val,
                             endDate: val,
-                            endDateEn: val === "الآن" ? "Present" : translateArabicToEnglish(val)
+                            endDateEn: val === "الآن" ? "Present" : prev.endDateEn
                           }));
-                          if (val !== "الآن") {
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setNewExperience((prev) => ({ ...prev, endDateEn: apiTrans }));
-                            }
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
                         placeholder="مثال: الآن أو أغسطس 2026"
+                      />
+                      <input
+                        type="text"
+                        value={newExperience.endDateEn}
+                        onChange={(e) => setNewExperience((prev) => ({ ...prev, endDateEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="End Date in English (Groq AI)..."
+                        dir="ltr"
                       />
                     </div>
 
@@ -5131,32 +5279,49 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* Highlights */}
-                    <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                    <div className="space-y-2 sm:col-span-2 md:col-span-3">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-semibold text-slate-300">المسؤوليات والإنجازات الرئيسية (سطر لكل نقطة)</label>
-                        <span className="text-[10px] text-teal-400 font-mono">ترجمة كل سطر بالذكاء الاصطناعي ✓</span>
+                        <label className="text-[11px] font-semibold text-slate-300">المسؤوليات والإنجازات الرئيسية (سطر لكل نقطة - عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "new-highlights" || !newExperience.highlightsAr}
+                          onClick={async () => {
+                            if (!newExperience.highlightsAr) return;
+                            setTranslatingExpField("new-highlights");
+                            try {
+                              const trans = await translateWithAPI(newExperience.highlightsAr);
+                              if (trans) setNewExperience((prev) => ({ ...prev, highlightsEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "new-highlights" ? "animate-spin" : ""}`} />
+                          <span>ترجمة النقاط عبر Groq AI ✨</span>
+                        </button>
                       </div>
                       <textarea
-                        rows={4}
+                        rows={3}
                         value={newExperience.highlightsAr}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setNewExperience((prev) => ({ ...prev, highlightsAr: val }));
-                          if (val.trim()) {
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setNewExperience((prev) => ({ ...prev, highlightsEn: apiTrans }));
-                            }
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                         placeholder="قيادة وتطوير البنية الهندسية للمنتجات الرقمية...&#10;تطوير ونشر أنظمة ERP المؤسسية وأتمتة العمليات...&#10;تصميم وتطوير المنصات وبوابات الخدمات..."
                       />
-                      {newExperience.highlightsEn && (
-                        <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
-                          EN: {newExperience.highlightsEn}
-                        </div>
-                      )}
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold text-teal-400">ترجمة المسؤوليات والإنجازات بالإنجليزية (Groq AI):</label>
+                        <textarea
+                          rows={3}
+                          value={newExperience.highlightsEn}
+                          onChange={(e) => setNewExperience((prev) => ({ ...prev, highlightsEn: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-750 text-teal-300 text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="Leading architectural roadmap for enterprise products...&#10;Engineering ERP core modules with Python/Django...&#10;Delivering scalable web platforms and services..."
+                          dir="ltr"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -5169,9 +5334,9 @@ export default function AdminDashboardPage() {
 
                       const autoRoleEn = newExperience.roleEn || await translateWithAPI(newExperience.roleAr);
                       const autoCompanyEn = newExperience.companyEn || await translateWithAPI(newExperience.companyAr);
-                      const autoLocEn = newExperience.locationEn || await translateWithAPI(newExperience.locationAr);
-                      const autoStartEn = newExperience.startDateEn || await translateWithAPI(newExperience.startDateAr);
-                      const autoEndEn = newExperience.endDateAr === "الآن" ? "Present" : (newExperience.endDateEn || await translateWithAPI(newExperience.endDateAr));
+                      const autoLocEn = newExperience.locationEn || (newExperience.locationAr ? await translateWithAPI(newExperience.locationAr) : "Palestine & Remote");
+                      const autoStartEn = newExperience.startDateEn || (newExperience.startDateAr ? await translateWithAPI(newExperience.startDateAr) : "2026");
+                      const autoEndEn = newExperience.endDateAr === "الآن" ? "Present" : (newExperience.endDateEn || (newExperience.endDateAr ? await translateWithAPI(newExperience.endDateAr) : "Present"));
                       const autoHighlightsEn = newExperience.highlightsEn || (newExperience.highlightsAr ? await translateWithAPI(newExperience.highlightsAr) : "");
 
                       const splitLines = (str: string) => str ? str.split("\n").map((s) => s.trim()).filter(Boolean) : [];
@@ -5236,65 +5401,152 @@ export default function AdminDashboardPage() {
               {/* Edit Experience Form */}
               {editingExperienceId && (
                 <div className="p-5 rounded-2xl bg-slate-850 border border-teal-500/60 space-y-4 animate-in fade-in">
-                  <div className="flex items-center justify-between border-b border-slate-750 pb-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-750 pb-2">
                     <div className="flex items-center gap-2">
                       <Edit3 className="w-4 h-4 text-teal-400" />
-                      <h4 className="text-xs font-bold text-teal-300">تعديل بيانات الخبرة المهنية (مع ترجمة الذكاء الاصطناعي)</h4>
+                      <h4 className="text-xs font-bold text-teal-300">تعديل بيانات الخبرة المهنية (ترجمة حصرية عبر Groq AI)</h4>
                     </div>
-                    <button onClick={() => setEditingExperienceId(null)} className="text-xs text-slate-400 hover:text-white">
-                      إلغاء
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isTranslatingAllExp}
+                        onClick={async () => {
+                          setIsTranslatingAllExp(true);
+                          try {
+                            if (editingExperienceData.roleAr) {
+                              const r = await translateWithAPI(editingExperienceData.roleAr);
+                              setEditingExperienceData((prev: any) => ({ ...prev, roleEn: r }));
+                            }
+                            if (editingExperienceData.companyAr) {
+                              const c = await translateWithAPI(editingExperienceData.companyAr);
+                              setEditingExperienceData((prev: any) => ({ ...prev, companyEn: c }));
+                            }
+                            if (editingExperienceData.locationAr) {
+                              const l = await translateWithAPI(editingExperienceData.locationAr);
+                              setEditingExperienceData((prev: any) => ({ ...prev, locationEn: l }));
+                            }
+                            const startInput = editingExperienceData.startDateAr || editingExperienceData.startDate;
+                            if (startInput) {
+                              const s = await translateWithAPI(startInput);
+                              setEditingExperienceData((prev: any) => ({ ...prev, startDateEn: s }));
+                            }
+                            const endInput = editingExperienceData.endDateAr || editingExperienceData.endDate;
+                            if (endInput) {
+                              const endVal = endInput.trim() === "الآن" ? "Present" : await translateWithAPI(endInput);
+                              setEditingExperienceData((prev: any) => ({ ...prev, endDateEn: endVal }));
+                            }
+                            if (editingExperienceData.highlightsAr) {
+                              const h = await translateWithAPI(editingExperienceData.highlightsAr);
+                              setEditingExperienceData((prev: any) => ({ ...prev, highlightsEn: h }));
+                            }
+                            triggerToast("تمت ترجمة كافة حقول الخبرة بنجاح عبر Groq AI! ✨");
+                          } finally {
+                            setIsTranslatingAllExp(false);
+                          }
+                        }}
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/30 text-[11px] font-semibold text-teal-300 transition-all cursor-pointer"
+                      >
+                        <Sparkles className={`w-3.5 h-3.5 ${isTranslatingAllExp ? "animate-spin" : ""}`} />
+                        <span>{isTranslatingAllExp ? "جاري الترجمة بـ Groq AI..." : "إعادة ترجمة الكل بـ Groq AI ✨"}</span>
+                      </button>
+                      <button onClick={() => setEditingExperienceId(null)} className="text-xs text-slate-400 hover:text-white px-2 py-1">
+                        إلغاء
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    {/* Role */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">المسمى الوظيفي / الدور (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">المسمى الوظيفي / الدور (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "edit-role" || !editingExperienceData.roleAr}
+                          onClick={async () => {
+                            if (!editingExperienceData.roleAr) return;
+                            setTranslatingExpField("edit-role");
+                            try {
+                              const trans = await translateWithAPI(editingExperienceData.roleAr);
+                              if (trans) setEditingExperienceData((prev: any) => ({ ...prev, roleEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "edit-role" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={editingExperienceData.roleAr || ""}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setEditingExperienceData((prev: any) => ({
                             ...prev,
-                            roleAr: val,
-                            roleEn: translateArabicToEnglish(val)
+                            roleAr: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setEditingExperienceData((prev: any) => ({ ...prev, roleEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       />
-                      <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
-                        EN: {editingExperienceData.roleEn}
-                      </div>
+                      <input
+                        type="text"
+                        value={editingExperienceData.roleEn || ""}
+                        onChange={(e) => setEditingExperienceData((prev: any) => ({ ...prev, roleEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Role / Position in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
+                    {/* Company */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">الشركة / المؤسسة (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">الشركة / المؤسسة (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "edit-company" || !editingExperienceData.companyAr}
+                          onClick={async () => {
+                            if (!editingExperienceData.companyAr) return;
+                            setTranslatingExpField("edit-company");
+                            try {
+                              const trans = await translateWithAPI(editingExperienceData.companyAr);
+                              if (trans) setEditingExperienceData((prev: any) => ({ ...prev, companyEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "edit-company" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={editingExperienceData.companyAr || ""}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setEditingExperienceData((prev: any) => ({
                             ...prev,
-                            companyAr: val,
-                            companyEn: translateArabicToEnglish(val)
+                            companyAr: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setEditingExperienceData((prev: any) => ({ ...prev, companyEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       />
-                      <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
-                        EN: {editingExperienceData.companyEn}
-                      </div>
+                      <input
+                        type="text"
+                        value={editingExperienceData.companyEn || ""}
+                        onChange={(e) => setEditingExperienceData((prev: any) => ({ ...prev, companyEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Company Name in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
+                    {/* Category */}
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-slate-300">مسار التصنيف</label>
                       <select
@@ -5307,30 +5559,52 @@ export default function AdminDashboardPage() {
                       </select>
                     </div>
 
+                    {/* Location */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">الموقع الجغرافي (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">الموقع الجغرافي (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "edit-loc" || !editingExperienceData.locationAr}
+                          onClick={async () => {
+                            if (!editingExperienceData.locationAr) return;
+                            setTranslatingExpField("edit-loc");
+                            try {
+                              const trans = await translateWithAPI(editingExperienceData.locationAr);
+                              if (trans) setEditingExperienceData((prev: any) => ({ ...prev, locationEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "edit-loc" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={editingExperienceData.locationAr || ""}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setEditingExperienceData((prev: any) => ({
                             ...prev,
-                            locationAr: val,
-                            locationEn: translateArabicToEnglish(val)
+                            locationAr: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setEditingExperienceData((prev: any) => ({ ...prev, locationEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
                       />
-                      <div className="text-[10px] font-mono text-teal-400 px-1 truncate" dir="ltr">
-                        EN: {editingExperienceData.locationEn}
-                      </div>
+                      <input
+                        type="text"
+                        value={editingExperienceData.locationEn || ""}
+                        onChange={(e) => setEditingExperienceData((prev: any) => ({ ...prev, locationEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Location in English (Groq AI)..."
+                        dir="ltr"
+                      />
                     </div>
 
+                    {/* Type */}
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-slate-300">طبيعة العمل</label>
                       <select
@@ -5344,6 +5618,7 @@ export default function AdminDashboardPage() {
                       </select>
                     </div>
 
+                    {/* Tech Stack */}
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-slate-300">التقنيات المستخدمة (مفصولة بفاصلة)</label>
                       <input
@@ -5354,49 +5629,97 @@ export default function AdminDashboardPage() {
                       />
                     </div>
 
+                    {/* Dates */}
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">تاريخ البدء (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">تاريخ البدء (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "edit-start" || !(editingExperienceData.startDateAr || editingExperienceData.startDate)}
+                          onClick={async () => {
+                            const val = editingExperienceData.startDateAr || editingExperienceData.startDate;
+                            if (!val) return;
+                            setTranslatingExpField("edit-start");
+                            try {
+                              const trans = await translateWithAPI(val);
+                              if (trans) setEditingExperienceData((prev: any) => ({ ...prev, startDateEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "edit-start" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={editingExperienceData.startDateAr || editingExperienceData.startDate || ""}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setEditingExperienceData((prev: any) => ({
                             ...prev,
                             startDateAr: val,
-                            startDate: val,
-                            startDateEn: translateArabicToEnglish(val)
+                            startDate: val
                           }));
-                          const apiTrans = await translateWithAPI(val);
-                          if (apiTrans) {
-                            setEditingExperienceData((prev: any) => ({ ...prev, startDateEn: apiTrans }));
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={editingExperienceData.startDateEn || ""}
+                        onChange={(e) => setEditingExperienceData((prev: any) => ({ ...prev, startDateEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="Start Date in English (Groq AI)..."
+                        dir="ltr"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">تاريخ الانتهاء (عربي)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-slate-300">تاريخ الانتهاء (عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "edit-end" || !(editingExperienceData.endDateAr || editingExperienceData.endDate)}
+                          onClick={async () => {
+                            const val = editingExperienceData.endDateAr || editingExperienceData.endDate;
+                            if (!val) return;
+                            setTranslatingExpField("edit-end");
+                            try {
+                              const endVal = val.trim() === "الآن" ? "Present" : await translateWithAPI(val);
+                              if (endVal) setEditingExperienceData((prev: any) => ({ ...prev, endDateEn: endVal }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "edit-end" ? "animate-spin" : ""}`} />
+                          <span>ترجمة Groq</span>
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={editingExperienceData.endDateAr || editingExperienceData.endDate || ""}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setEditingExperienceData((prev: any) => ({
                             ...prev,
                             endDateAr: val,
                             endDate: val,
-                            endDateEn: val === "الآن" ? "Present" : translateArabicToEnglish(val)
+                            endDateEn: val === "الآن" ? "Present" : prev.endDateEn
                           }));
-                          if (val !== "الآن") {
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setEditingExperienceData((prev: any) => ({ ...prev, endDateEn: apiTrans }));
-                            }
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={editingExperienceData.endDateEn || ""}
+                        onChange={(e) => setEditingExperienceData((prev: any) => ({ ...prev, endDateEn: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-750 text-[11px] font-mono text-teal-300 placeholder-slate-500 focus:outline-none"
+                        placeholder="End Date in English (Groq AI)..."
+                        dir="ltr"
                       />
                     </div>
 
@@ -5412,31 +5735,49 @@ export default function AdminDashboardPage() {
                       </label>
                     </div>
 
-                    <div className="space-y-1 sm:col-span-2 md:col-span-3">
+                    {/* Highlights */}
+                    <div className="space-y-2 sm:col-span-2 md:col-span-3">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-semibold text-slate-300">المسؤوليات والإنجازات الرئيسية (سطر لكل نقطة)</label>
-                        <span className="text-[10px] text-teal-400 font-mono">ترجمة كل سطر بالذكاء الاصطناعي ✓</span>
+                        <label className="text-[11px] font-semibold text-slate-300">المسؤوليات والإنجازات الرئيسية (سطر لكل نقطة - عربي)</label>
+                        <button
+                          type="button"
+                          disabled={translatingExpField === "edit-highlights" || !editingExperienceData.highlightsAr}
+                          onClick={async () => {
+                            if (!editingExperienceData.highlightsAr) return;
+                            setTranslatingExpField("edit-highlights");
+                            try {
+                              const trans = await translateWithAPI(editingExperienceData.highlightsAr);
+                              if (trans) setEditingExperienceData((prev: any) => ({ ...prev, highlightsEn: trans }));
+                            } finally {
+                              setTranslatingExpField(null);
+                            }
+                          }}
+                          className="text-[10px] text-teal-400 hover:text-teal-300 flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${translatingExpField === "edit-highlights" ? "animate-spin" : ""}`} />
+                          <span>ترجمة النقاط عبر Groq AI ✨</span>
+                        </button>
                       </div>
                       <textarea
                         rows={4}
                         value={editingExperienceData.highlightsAr || ""}
-                        onChange={async (e) => {
+                        onChange={(e) => {
                           const val = e.target.value;
                           setEditingExperienceData((prev: any) => ({ ...prev, highlightsAr: val }));
-                          if (val.trim()) {
-                            const apiTrans = await translateWithAPI(val);
-                            if (apiTrans) {
-                              setEditingExperienceData((prev: any) => ({ ...prev, highlightsEn: apiTrans }));
-                            }
-                          }
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       />
-                      {editingExperienceData.highlightsEn && (
-                        <div className="text-[11px] font-mono text-teal-300/80 px-1 line-clamp-2" dir="ltr">
-                          EN: {editingExperienceData.highlightsEn}
-                        </div>
-                      )}
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold text-teal-400">ترجمة المسؤوليات والإنجازات بالإنجليزية (Groq AI):</label>
+                        <textarea
+                          rows={4}
+                          value={editingExperienceData.highlightsEn || ""}
+                          onChange={(e) => setEditingExperienceData((prev: any) => ({ ...prev, highlightsEn: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-750 text-teal-300 text-xs font-mono focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                          placeholder="Leading architectural roadmap for enterprise products...&#10;Engineering ERP core modules with Python/Django...&#10;Delivering scalable web platforms and services..."
+                          dir="ltr"
+                        />
+                      </div>
                     </div>
                   </div>
 
