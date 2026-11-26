@@ -175,7 +175,7 @@ export default function AiChatAssistant() {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="group relative flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-teal-500 via-teal-600 to-slate-900 text-white shadow-xl shadow-teal-500/30 hover:shadow-teal-500/50 hover:scale-105 active:scale-95 transition-all duration-300 border border-teal-300/40 dark:border-teal-400/30 cursor-pointer"
+          className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 text-white shadow-xl shadow-teal-500/30 hover:shadow-teal-500/50 hover:scale-105 active:scale-95 transition-all duration-300 border border-teal-300/40 dark:border-teal-400/30 cursor-pointer"
           aria-label={isAr ? "المساعد الذكي للدردشة" : "AI Chat Assistant"}
           title={isAr ? "المساعد الذكي للمهندس محمد الجزار" : "AI Chat Assistant"}
         >
@@ -183,10 +183,10 @@ export default function AiChatAssistant() {
           <span className="absolute -inset-1 rounded-2xl bg-teal-500 opacity-25 blur-xs group-hover:opacity-50 transition-opacity animate-pulse pointer-events-none" />
 
           {isOpen ? (
-            <X className="w-6 h-6 relative z-10 transition-transform duration-200" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6 relative z-10 transition-transform duration-200" />
           ) : (
             <>
-              <Bot className="w-6 h-6 sm:w-7 sm:h-7 relative z-10 transition-transform duration-200 group-hover:rotate-6 text-teal-100" />
+              <Bot className="w-6 h-6 sm:w-7 sm:h-7 relative z-10 transition-transform duration-200 group-hover:rotate-6 text-white" />
               <span className="absolute -top-1 -end-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white dark:border-slate-900 animate-pulse z-20" />
             </>
           )}
