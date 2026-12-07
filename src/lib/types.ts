@@ -30,6 +30,7 @@ export interface SiteConfig {
   trainingHours: number;
   socialLinks?: Record<string, string>;
   heroChannels?: string[];
+  footerChannels?: string[];
   certifications?: CertificationItem[];
 }
 

@@ -961,42 +961,42 @@ export default function HomePage() {
                       <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed font-normal line-clamp-2">
                         {language === "ar" ? project.descAr : project.descEn}
                       </p>
+
+                      {/* Project role stays with the project context, not with navigation actions. */}
+                      <div className="border-s-2 border-teal-500/70 ps-3 py-0.5">
+                        <span className="block text-[9px] font-mono font-semibold uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400">
+                          {language === "ar" ? "الدور في المشروع" : "Project role"}
+                        </span>
+                        <span className="mt-1 block text-[11px] font-medium leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">
+                          {project.role}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Footer Row: Action Buttons & Role */}
-                  <div className="px-5 sm:px-6 py-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs mt-auto">
-                    <div className="flex items-center gap-3">
+                  {/* Footer is reserved exclusively for clear, consistently sized actions. */}
+                  <div className={`px-5 sm:px-6 py-3.5 border-t border-slate-100 dark:border-slate-800/80 mt-auto grid gap-2 text-xs ${project.liveUrl ? "grid-cols-2" : "grid-cols-1"}`}>
                       {/* View Details Link -> Navigates to project detail page */}
                       <Link
                         href={`/${language}/projects/${project.slug || project.id}`}
-                        className="text-teal-600 dark:text-teal-400 font-semibold hover:text-teal-700 flex items-center gap-1 transition-colors group cursor-pointer"
+                        className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-teal-50 px-3 py-2 text-teal-700 font-semibold hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950 transition-colors group cursor-pointer"
                         title={language === "ar" ? "عرض صفحة التفاصيل" : "View Project Details"}
                       >
-                        <span>{language === "ar" ? "عرض التفاصيل" : "Details"}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <span className="truncate">{language === "ar" ? "عرض التفاصيل" : "Details"}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </Link>
 
                       {project.liveUrl && (
-                        <>
-                          <span className="text-slate-300 dark:text-slate-700">•</span>
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 font-medium flex items-center gap-1 transition-colors"
-                          >
-                            <Globe className="w-3 h-3" />
-                            <span>{language === "ar" ? "زيارة" : "Live"}</span>
-                          </a>
-                        </>
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-600 font-semibold hover:border-teal-300 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-teal-700 dark:hover:text-teal-300 transition-colors"
+                        >
+                          <Globe className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{language === "ar" ? "زيارة الموقع" : "Visit"}</span>
+                        </a>
                       )}
-                    </div>
-
-                    {/* Role Tag */}
-                    <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 font-medium">
-                      {project.role}
-                    </span>
                   </div>
                 </motion.div>
               </StaggerItem>

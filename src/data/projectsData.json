@@ -5,7 +5,7 @@
     "titleAr": "نظام إدارة الخدمات الذكي (Smart Service Management)",
     "titleEn": "Smart Service Management System",
     "category": "erp",
-    "isFeatured": false,
+    "isFeatured": true,
     "year": "2025",
     "roleAr": "مهندس أنظمة ERP ومطور رئيسي (Lead ERP Engineer)",
     "roleEn": "Lead ERP & Backend Engineer",
@@ -14,7 +14,7 @@
     "projectTypeAr": "نظام إدارة عمليات وأتمتة تذاكر وSLA (Custom Frappe App)",
     "projectTypeEn": "Enterprise Operations & SLA Ticketing Engine (Frappe/ERPNext)",
     "summaryAr": "نظام متكامل مبني على Frappe Framework وERPNext لإدارة طلبات الخدمات التقنية والهندسية ودورة حياة المهام، ومراقبة الالتزام باتفاقيات مستوى الخدمة (SLA)، مع أتمتة الفواتير وربطها بالمحاسبة.",
-    "summaryEn": "An integrated system built on the Frappe Framework and ERPNext to manage technical and engineering service requests and the task lifecycle, monitor compliance with Service Level Agreements (SLAs), and automate invoicing and link it to accounting.",
+    "summaryEn": "Comprehensive enterprise service management platform built on Frappe Framework & ERPNext managing client service requests, task lifecycles, SLA monitoring, and automated billing synchronization.",
     "challengeAr": "كان التحدي يكمن في تشتت طلبات الصيانة والخدمات التقنية عبر قنوات متعددة، وصعوبة قياس زمن الاستجابة الفعلي لاتفاقيات مستوى الخدمة (SLA)، وغياب الربط الآلي بين إنجاز المهمة وإصدار الفاتورة للعميل.",
     "challengeEn": "The challenge was fragmented service requests across multiple channels, lack of granular SLA compliance tracking, and manual disconnect between operational ticket resolution and accounting invoicing.",
     "solutionAr": "تم تطوير موديول مخصص على Frappe Framework يدمج إدارة التذاكر، وجداول فرق العمل، وتعيين الأولويات التلقائي، وحساب ساعات العمل المعتمدة وتحويلها بضغطة زر إلى فواتير معتمدة في ERPNext.",
@@ -60,8 +60,7 @@
     "galleryImages": [
       "/assets/images/projects/erp-smart-service.jpg",
       "/assets/images/projects/real-estate.jpg",
-      "/assets/images/projects/bi-dashboard.jpg",
-      "/uploads/training/00def2f9f811d9ae79b4ebdda236b434_1795615527557.jpg"
+      "/assets/images/projects/bi-dashboard.jpg"
     ],
     "techStack": [
       "Frappe Framework",
@@ -72,72 +71,10 @@
       "HTML/Jinja2 Print Formats"
     ],
     "githubUrl": "https://github.com/Mohammed-Aljazzar/Smart-Service-Management-By-Frappe",
-    "liveDemoUrl": "",
-    "behanceUrl": "",
-    "coverImage": "/uploads/training/706054711_18055884575555598_5076252217929825486_n_1795614310769.jpg",
-    "order": 1,
-    "isHidden": false
-  },
-  {
-    "id": "bi-dashboard-reporting",
-    "slug": "bi-dashboard-reporting",
-    "titleAr": "لوحة تحكم ذكاء الأعمال والتقارير",
-    "titleEn": "BI Analytics & Reporting Dashboard",
-    "category": "frontend",
-    "isFeatured": true,
-    "year": "2024",
-    "roleAr": "مطور واجهات أمامية ومحلل بيانات (Frontend & BI Developer)",
-    "roleEn": "Frontend & BI Developer",
-    "clientAr": "شركة استشارات إدارية ومالية",
-    "clientEn": "Management & Financial Consulting Firm",
-    "projectTypeAr": "لوحة تحكم ذكاء أعمال ورسوم بيانية تفاعلية (BI Dashboard)",
-    "projectTypeEn": "Interactive Business Intelligence & Executive Dashboard",
-    "summaryAr": "واجهة تحليل بيانات فورية لعرض مؤشرات الأداء المالي والتشغيلي بدقة تفاعلية.",
-    "summaryEn": "Real-time analytics dashboard presenting financial and operational KPIs with rich interactive visualizations.",
-    "challengeAr": "معالجة وعرض كميات ضخمة من مؤشرات الأداء والبيانات اللحظية دون التأثير على سرعة واستجابة الواجهة.",
-    "challengeEn": "Processing and streaming massive KPI data sets in real-time without compromising UI responsiveness.",
-    "solutionAr": "بناء لوحة تحكم تفاعلية فائقة السرعة بـ React و TypeScript و Tailwind CSS مع رسوم بيانية تفاعلية وتحديثات فورية.",
-    "solutionEn": "Built an ultra-fast interactive dashboard with React, TypeScript, and Tailwind CSS leveraging modern visualization engines.",
-    "architectureAr": "معمارية مكونات معيارية تعتمد على تحديثات البيانات الجزئية والتخزين المؤقت للبيانات التحليلية.",
-    "architectureEn": "Modular component architecture with client-side caching and dynamic chart rendering.",
-    "keyFeaturesAr": [
-      "عرض مؤشرات السيولة، العائد الاستثماري، ونمو الإيرادات برسوم بيانية تفاعلية.",
-      "فلاتر زمنية وجغرافية فورية تتيح تصفية البيانات بضغطة زر.",
-      "تصدير التقارير التنفيذية بصيغ PDF وExcel مهيأة للطباعة."
-    ],
-    "keyFeaturesEn": [
-      "Real-time visualization of cash flows, ROI, and revenue metrics.",
-      "Instant multi-dimensional time and regional slice-and-dice filters.",
-      "Automated executive export pipelines for presentation-grade PDF and Excel summaries."
-    ],
-    "myContributionsAr": [
-      "هندسة وتطوير الواجهات التفاعلية بـ React.js وTypeScript.",
-      "تكامل مكتبات الرسوم البيانية ومعالجة البيانات على جانب العميل بسرعة استجابة عالية."
-    ],
-    "myContributionsEn": [
-      "Architected modular dashboard components in React and TypeScript.",
-      "Implemented high-performance client-side aggregation reducing render lag."
-    ],
-    "outcomesAr": [
-      "تسريع اتخاذ القرارات الإدارية للمؤسسة بنسبة 60% عبر رؤية فورية لبيانات الأداء."
-    ],
-    "outcomesEn": [
-      "Enabled executive stakeholders to make data-backed operational decisions 60% faster."
-    ],
-    "galleryImages": [
-      "/assets/images/projects/bi-dashboard.jpg",
-      "/assets/images/projects/bi-dashboard-card.jpg"
-    ],
-    "techStack": [
-      "React.js",
-      "TypeScript",
-      "Tailwind CSS"
-    ],
-    "githubUrl": null,
     "liveDemoUrl": null,
     "behanceUrl": null,
-    "coverImage": "/assets/images/projects/bi-dashboard.jpg",
-    "order": 3
+    "coverImage": "/assets/images/projects/erp-smart-service.jpg",
+    "order": 1
   },
   {
     "id": "masar-partner-platform",
@@ -215,6 +152,67 @@
     "order": 2
   },
   {
+    "id": "bi-dashboard-reporting",
+    "slug": "bi-dashboard-reporting",
+    "titleAr": "لوحة تحكم ذكاء الأعمال والتقارير",
+    "titleEn": "BI Analytics & Reporting Dashboard",
+    "category": "frontend",
+    "isFeatured": true,
+    "year": "2024",
+    "roleAr": "مطور واجهات أمامية ومحلل بيانات (Frontend & BI Developer)",
+    "roleEn": "Frontend & BI Developer",
+    "clientAr": "شركة استشارات إدارية ومالية",
+    "clientEn": "Management & Financial Consulting Firm",
+    "projectTypeAr": "لوحة تحكم ذكاء أعمال ورسوم بيانية تفاعلية (BI Dashboard)",
+    "projectTypeEn": "Interactive Business Intelligence & Executive Dashboard",
+    "summaryAr": "واجهة تحليل بيانات فورية لعرض مؤشرات الأداء المالي والتشغيلي بدقة تفاعلية.",
+    "summaryEn": "Real-time analytics dashboard presenting financial and operational KPIs with rich interactive visualizations.",
+    "challengeAr": "معالجة وعرض كميات ضخمة من مؤشرات الأداء والبيانات اللحظية دون التأثير على سرعة واستجابة الواجهة.",
+    "challengeEn": "Processing and streaming massive KPI data sets in real-time without compromising UI responsiveness.",
+    "solutionAr": "بناء لوحة تحكم تفاعلية فائقة السرعة بـ React و TypeScript و Tailwind CSS مع رسوم بيانية تفاعلية وتحديثات فورية.",
+    "solutionEn": "Built an ultra-fast interactive dashboard with React, TypeScript, and Tailwind CSS leveraging modern visualization engines.",
+    "architectureAr": "معمارية مكونات معيارية تعتمد على تحديثات البيانات الجزئية والتخزين المؤقت للبيانات التحليلية.",
+    "architectureEn": "Modular component architecture with client-side caching and dynamic chart rendering.",
+    "keyFeaturesAr": [
+      "عرض مؤشرات السيولة، العائد الاستثماري، ونمو الإيرادات برسوم بيانية تفاعلية.",
+      "فلاتر زمنية وجغرافية فورية تتيح تصفية البيانات بضغطة زر.",
+      "تصدير التقارير التنفيذية بصيغ PDF وExcel مهيأة للطباعة."
+    ],
+    "keyFeaturesEn": [
+      "Real-time visualization of cash flows, ROI, and revenue metrics.",
+      "Instant multi-dimensional time and regional slice-and-dice filters.",
+      "Automated executive export pipelines for presentation-grade PDF and Excel summaries."
+    ],
+    "myContributionsAr": [
+      "هندسة وتطوير الواجهات التفاعلية بـ React.js وTypeScript.",
+      "تكامل مكتبات الرسوم البيانية ومعالجة البيانات على جانب العميل بسرعة استجابة عالية."
+    ],
+    "myContributionsEn": [
+      "Architected modular dashboard components in React and TypeScript.",
+      "Implemented high-performance client-side aggregation reducing render lag."
+    ],
+    "outcomesAr": [
+      "تسريع اتخاذ القرارات الإدارية للمؤسسة بنسبة 60% عبر رؤية فورية لبيانات الأداء."
+    ],
+    "outcomesEn": [
+      "Enabled executive stakeholders to make data-backed operational decisions 60% faster."
+    ],
+    "galleryImages": [
+      "/assets/images/projects/bi-dashboard.jpg",
+      "/assets/images/projects/bi-dashboard-card.jpg"
+    ],
+    "techStack": [
+      "React.js",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "githubUrl": null,
+    "liveDemoUrl": null,
+    "behanceUrl": null,
+    "coverImage": "/assets/images/projects/bi-dashboard.jpg",
+    "order": 3
+  },
+  {
     "id": "frappe-library-management",
     "slug": "frappe-library-management",
     "titleAr": "نظام إدارة المكتبات المركزي (Frappe Library System)",
@@ -248,7 +246,7 @@
     "titleAr": "المكتبة الرقمية الإلكترونية (Electronic Library System)",
     "titleEn": "Electronic Digital Library System",
     "category": "backend",
-    "isFeatured": true,
+    "isFeatured": false,
     "summaryAr": "تطبيق ويب متكامل بـ Django لإدارة المحتوى الأكاديمي والرقمي، يوفر محرك بحث فوري وتصنيف متعدد المستويات ونظام تقييمات للكتب ومستودع تحميل رقمي آمن.",
     "summaryEn": "Full-stack Django digital repository featuring instant full-text search, multi-tier subject categorization, user ratings, and secure authenticated file streaming.",
     "challengeAr": "تنظيم كم هائل من الوثائق والكتب الرقمية وضمان سرعة الاستعلام والتحميل الآمن للمستخدمين المسجلين فقط.",

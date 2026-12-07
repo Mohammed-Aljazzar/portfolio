@@ -549,20 +549,21 @@ export default async function ProjectDetailPage({ params }: Props) {
           5. BOTTOM PAGINATION BAR (Prev / Next with Index)
              Matches "Previous project Shams Flowers | 02 / 06 | Next project Z Agency"
          ══════════════════════════════════════════════ */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 py-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 py-6 sm:py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center sm:gap-6">
           {/* Previous Project */}
           <div className="flex-1 min-w-0">
             {prevProject ? (
               <Link
                 href={`/${language}/projects/${prevProject.slug || prevProject.id}`}
-                className="group inline-flex flex-col gap-1 text-start"
+                className="group flex h-full min-w-0 flex-col justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-3 text-start shadow-xs transition-colors hover:border-teal-300 hover:bg-teal-50/50 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-teal-800 dark:hover:bg-teal-950/20 sm:inline-flex sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
               >
                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-400 font-medium group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                  <BackArrow className="w-3.5 h-3.5" />
-                  <span>{language === "ar" ? "المشروع السابق" : "Previous project"}</span>
+                  <BackArrow className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">{language === "ar" ? "السابق" : "Previous"}</span>
+                  <span className="hidden sm:inline">{language === "ar" ? "المشروع السابق" : "Previous project"}</span>
                 </span>
-                <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                <span className="text-xs sm:text-sm font-semibold leading-snug text-slate-800 dark:text-slate-200 line-clamp-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
                   {language === "ar" ? prevProject.titleAr : prevProject.titleEn}
                 </span>
               </Link>
@@ -571,8 +572,8 @@ export default async function ProjectDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* Project Index (e.g. 02 / 12) */}
-          <div className="shrink-0 text-xs font-mono text-slate-400 font-medium px-4">
+          {/* Project Index is its own row on mobile so it never compresses the two navigation cards. */}
+          <div className="order-first col-span-2 justify-self-center rounded-full border border-slate-200/80 bg-white px-3 py-1 text-[11px] font-mono font-medium text-slate-400 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:order-none sm:col-span-1 sm:px-4">
             {currentIndex.toString().padStart(2, "0")} / {totalProjects.toString().padStart(2, "0")}
           </div>
 
@@ -581,13 +582,14 @@ export default async function ProjectDetailPage({ params }: Props) {
             {nextProject ? (
               <Link
                 href={`/${language}/projects/${nextProject.slug || nextProject.id}`}
-                className="group inline-flex flex-col items-end gap-1 text-end"
+                className="group flex h-full min-w-0 flex-col justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-3 text-end shadow-xs transition-colors hover:border-teal-300 hover:bg-teal-50/50 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-teal-800 dark:hover:bg-teal-950/20 sm:inline-flex sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
               >
                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-400 font-medium group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                  <span>{language === "ar" ? "المشروع التالي" : "Next project"}</span>
-                  <Arrow className="w-3.5 h-3.5" />
+                  <span className="sm:hidden">{language === "ar" ? "التالي" : "Next"}</span>
+                  <span className="hidden sm:inline">{language === "ar" ? "المشروع التالي" : "Next project"}</span>
+                  <Arrow className="w-3.5 h-3.5 shrink-0" />
                 </span>
-                <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                <span className="text-xs sm:text-sm font-semibold leading-snug text-slate-800 dark:text-slate-200 line-clamp-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
                   {language === "ar" ? nextProject.titleAr : nextProject.titleEn}
                 </span>
               </Link>

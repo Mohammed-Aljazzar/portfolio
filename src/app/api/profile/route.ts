@@ -78,6 +78,7 @@ export function getSavedProfile() {
         ...initialData.config,
         ...liveStats,
         heroChannels: ["whatsapp", "linkedin", "github"],
+        footerChannels: ["github", "linkedin", "whatsapp", "behance", "instagram", "facebook", "x"],
         certifications: initialData.certifications,
         socialLinks: {
           whatsapp: initialSocial.whatsapp || "https://wa.me/970598048284",
@@ -103,6 +104,9 @@ export function getSavedProfile() {
       heroChannels: Array.isArray(saved.heroChannels)
         ? saved.heroChannels
         : ["whatsapp", "linkedin", "github"],
+      footerChannels: Array.isArray(saved.footerChannels)
+        ? saved.footerChannels
+        : ["github", "linkedin", "whatsapp", "behance", "instagram", "facebook", "x"],
       certifications: Array.isArray(saved.certifications)
         ? saved.certifications
         : initialData.certifications,
@@ -115,6 +119,7 @@ export function getSavedProfile() {
       ...initialData.config,
       ...liveStats,
       heroChannels: ["whatsapp", "linkedin", "github"],
+      footerChannels: ["github", "linkedin", "whatsapp", "behance", "instagram", "facebook", "x"],
       certifications: initialData.certifications
     };
   }
@@ -157,6 +162,7 @@ export async function POST(req: NextRequest) {
         ...(body.socialLinks || {})
       },
       heroChannels: Array.isArray(body.heroChannels) ? body.heroChannels : current.heroChannels,
+      footerChannels: Array.isArray(body.footerChannels) ? body.footerChannels : current.footerChannels,
       certifications: Array.isArray(body.certifications) ? body.certifications : current.certifications,
       // Keep auto-computed stats authoritative
       ...liveStats

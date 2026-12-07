@@ -44,6 +44,7 @@ export default function ContactPage() {
     subject: "",
     requestType: "erp",
     message: "",
+    website: "",
   });
 
   const emailAddress = config.email || "m.i.aljazzar19@gmail.com";
@@ -70,7 +71,7 @@ export default function ContactPage() {
       if (res.ok && data?.success) {
         setSubmitted(true);
         setSubmittedId(data?.data?.id || null);
-        setFormData({ name: "", email: "", phone: "", subject: "", requestType: "erp", message: "" });
+        setFormData({ name: "", email: "", phone: "", subject: "", requestType: "erp", message: "", website: "" });
       } else {
         setErrorMsg(
           data?.error ||
@@ -537,6 +538,8 @@ export default function ContactPage() {
                       <input
                         type="text"
                         required
+                        minLength={2}
+                        maxLength={100}
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder={t.contactPage.namePlaceholder}
@@ -551,6 +554,7 @@ export default function ContactPage() {
                       <input
                         type="email"
                         required
+                        maxLength={254}
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder={t.contactPage.emailPlaceholder}
@@ -567,6 +571,8 @@ export default function ContactPage() {
                       </label>
                       <input
                         type="tel"
+                        maxLength={32}
+                        pattern="[+()0-9.\\s-]{7,32}"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+970 59 000 0000"
@@ -601,6 +607,7 @@ export default function ContactPage() {
                     </label>
                     <input
                       type="text"
+                      maxLength={160}
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                       placeholder={
@@ -620,12 +627,30 @@ export default function ContactPage() {
                     <textarea
                       required
                       rows={5}
+                      minLength={10}
+                      maxLength={4000}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder={t.contactPage.messagePlaceholder}
                       className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-xs sm:text-sm transition-all resize-y"
                     />
+                    <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                      <span>{language === "ar" ? "10 أحرف على الأقل" : "At least 10 characters"}</span>
+                      <span dir="ltr">{formData.message.length}/4000</span>
+                    </div>
                   </div>
+
+                  {/* Bot trap: visually and semantically hidden from real visitors. */}
+                  <input
+                    type="text"
+                    name="website"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
 
                   {/* Submit Button */}
                   <div className="pt-2">

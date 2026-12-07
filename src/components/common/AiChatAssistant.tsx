@@ -73,8 +73,6 @@ export default function AiChatAssistant() {
     setIsLoading(true);
 
     try {
-      const savedGroqKey = typeof window !== "undefined" ? localStorage.getItem("groq_api_key_v1") || "" : "";
-      
       // Pass clean conversational history (last 4 messages)
       const historyPayload = messages
         .filter((m) => m.id !== "welcome-msg")
@@ -90,8 +88,7 @@ export default function AiChatAssistant() {
         body: JSON.stringify({
           message: textToSend,
           lang: currentLang,
-          history: historyPayload,
-          groqApiKey: savedGroqKey || undefined
+          history: historyPayload
         })
       });
 
@@ -157,10 +154,15 @@ export default function AiChatAssistant() {
       const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/);
       if (linkMatch) {
         const [, label, url] = linkMatch;
+        const safeUrl = url.trim();
+        // Model responses must never turn an untrusted protocol into a clickable link.
+        if (!/^(https?:\/\/|\/)/i.test(safeUrl)) {
+          return <span key={idx}>{label}</span>;
+        }
         return (
           <a
             key={idx}
-            href={url}
+            href={safeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-teal-600 dark:text-teal-400 font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity"
@@ -250,7 +252,7 @@ export default function AiChatAssistant() {
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 </h3>
                 <p className="text-[11px] text-teal-100/90 leading-tight">
-                  {isAr ? "قاعدة معرفة المهندس محمد الجزار" : "Eng. Mohammed Aljazzar's Bio"}
+                  {isAr ? "إجابات موثقة من بيانات الموقع العامة" : "Grounded in public portfolio data"}
                 </p>
               </div>
             </div>
@@ -277,6 +279,11 @@ export default function AiChatAssistant() {
 
           {/* Messages Body */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs">
+            <div className="rounded-xl border border-teal-100 bg-teal-50/70 px-3 py-2 text-[10.5px] leading-relaxed text-teal-800 dark:border-teal-900/70 dark:bg-teal-950/30 dark:text-teal-200">
+              {isAr
+                ? "الخصوصية أولاً: أجيب من المعلومات العامة المنشورة في الموقع فقط. لا ترسل كلمات مرور أو مفاتيح أو بيانات شخصية حساسة."
+                : "Privacy first: I answer only from public portfolio information. Please do not send passwords, keys, or sensitive personal data."}
+            </div>
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -379,11 +386,12 @@ export default function AiChatAssistant() {
               onChange={(e) => setInputMessage(e.target.value)}
               placeholder={
                 isAr
-                  ? "اكتب سؤالك هنا (مثال: ما هي خبرتك في أودو؟)..."
-                  : "Type your query here..."
+                  ? "اسأل عن المشاريع أو الخبرات أو التدريب..."
+                  : "Ask about projects, experience, or training..."
               }
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-teal-500 placeholder:text-slate-400 transition-all"
               disabled={isLoading}
+              maxLength={450}
             />
             <button
               type="submit"

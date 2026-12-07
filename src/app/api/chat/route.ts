@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ASSISTANT_SYSTEM_INSTRUCTIONS } from "@/lib/ai/systemPrompt";
-import { checkRateLimit, evaluateSecurityShield, sanitizeModelOutput } from "@/lib/ai/securityShield";
+import { checkRateLimit, evaluateSecurityShield, redactPrivateUserData, sanitizeModelOutput } from "@/lib/ai/securityShield";
 import { retrieveRelevantContext } from "@/lib/ai/contextRetriever";
-import { analyzeUserIntent, synthesizeIntelligentResponse } from "@/lib/ai/semanticEngine";
+import { analyzeUserIntent } from "@/lib/ai/semanticEngine";
 import { getServerGroqKey, callGroqChatCompletion } from "@/lib/ai/groqConfig";
 
 /**
@@ -12,7 +12,7 @@ import { getServerGroqKey, callGroqChatCompletion } from "@/lib/ai/groqConfig";
  * - Input validation & security shield against injections & social engineering.
  * - Multi-turn conversational memory handling (safe context trimming).
  * - Groq AI (Llama 3.3 70B) neural reasoning with system-prompt isolation.
- * - Dynamic Semantic Reasoning Engine when LLM provider is offline.
+ * - Groq-only responses grounded in public portfolio data.
  * - Output sanitizer to prevent accidental credential or private path leakage.
  */
 
@@ -42,7 +42,8 @@ export async function POST(req: NextRequest) {
     const rawMessage = body?.message || "";
     const lang: "ar" | "en" = body?.lang === "en" ? "en" : "ar";
     const rawHistory: HistoryMessage[] = Array.isArray(body?.history) ? body.history : [];
-    const groqApiKey = body?.groqApiKey || getServerGroqKey();
+    // Never accept provider keys from the browser; keys stay server-side only.
+    const groqApiKey = getServerGroqKey();
 
     if (!rawMessage || typeof rawMessage !== "string") {
       return NextResponse.json({ error: "Invalid message" }, { status: 400 });
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
 
     // Input bounds & sanitization
     const sanitizedInput = rawMessage.slice(0, 450).trim();
+    const safeModelInput = redactPrivateUserData(sanitizedInput);
 
     // 2. Strict Security Shield Inspection (Jailbreaks, injection, sensitive probing)
     const securityCheck = evaluateSecurityShield(sanitizedInput, lang);
@@ -67,16 +69,26 @@ export async function POST(req: NextRequest) {
     // 4. Retrieve targeted verified context from live site data
     const context = retrieveRelevantContext(sanitizedInput, lang);
 
-    // 5. Neural Reasoning via Groq AI (Llama 3.3 70B) if Key is available
-    if (groqApiKey) {
-      try {
+    // 5. Groq-only reasoning. No canned answer engine is used as a substitute.
+    if (!groqApiKey) {
+      return NextResponse.json({
+        success: false,
+        requiresGroqKey: true,
+        reply: lang === "ar"
+          ? "المساعد الذكي غير متاح مؤقتاً إلى أن يتم إعداد مفتاح Groq AI على الخادم."
+          : "The AI assistant is temporarily unavailable until a Groq AI key is configured on the server.",
+        category: "groq_unavailable"
+      }, { status: 503 });
+    }
+
+    try {
         // Sanitize & build safe multi-turn message history (last 4 turns max)
         const safeHistory = rawHistory
           .slice(-4)
           .filter((h) => h && typeof h.content === "string")
           .map((h) => ({
             role: h.role === "assistant" ? "assistant" : "user",
-            content: h.content.slice(0, 350)
+            content: redactPrivateUserData(h.content.slice(0, 350))
           }));
 
         // Dynamic System Context with strictly segregated instructions and facts
@@ -98,12 +110,14 @@ CRITICAL DIRECTIVES:
 - Respond naturally, articulately, and directly to the user in ${lang === "ar" ? "Arabic" : "English"}.
 - Be confident, polite, and human. Do NOT invent information outside the verified facts.
 - Do NOT sound like an automated robot. Avoid formulaic repetitive sign-offs like "هل لديك سؤال آخر؟".
+- Answer only from the verified public portfolio context. If it does not contain the answer, say so plainly and offer the public contact channel.
+- Never ask for, repeat, infer, or expose private visitor information. If a visitor includes personal data, acknowledge the question without repeating that data.
 - Keep length appropriate to question depth.`;
 
         const messagesPayload: any[] = [
           { role: "system", content: fullSystemContext },
           ...safeHistory,
-          { role: "user", content: sanitizedInput }
+          { role: "user", content: safeModelInput }
         ];
 
         const groqResult = await callGroqChatCompletion(groqApiKey, messagesPayload, {
@@ -120,20 +134,23 @@ CRITICAL DIRECTIVES:
             suggestedQuestions: []
           });
         }
-      } catch (groqErr) {
-        console.warn("Groq AI chat call error, using semantic reasoning engine:", groqErr);
-      }
+      return NextResponse.json({
+        success: false,
+        reply: lang === "ar"
+          ? "تعذر الوصول إلى Groq AI الآن. يرجى المحاولة لاحقاً أو استخدام وسائل التواصل العامة في الموقع."
+          : "Groq AI is temporarily unavailable. Please try again later or use the public contact options on the site.",
+        category: "groq_error"
+      }, { status: 502 });
+    } catch (groqErr) {
+      console.warn("Groq AI chat call error:", groqErr);
+      return NextResponse.json({
+        success: false,
+        reply: lang === "ar"
+          ? "تعذر الوصول إلى Groq AI الآن. يرجى المحاولة لاحقاً أو استخدام وسائل التواصل العامة في الموقع."
+          : "Groq AI is temporarily unavailable. Please try again later or use the public contact options on the site.",
+        category: "groq_error"
+      }, { status: 502 });
     }
-
-    // 6. Dynamic Semantic Reasoning Engine Fallback (No Hardcoding, Nuanced Social Intelligence)
-    const dynamicResponse = synthesizeIntelligentResponse(analysis, sanitizedInput, lang);
-
-    return NextResponse.json({
-      success: true,
-      reply: dynamicResponse.reply,
-      category: dynamicResponse.category,
-      suggestedQuestions: dynamicResponse.suggestedQuestions || []
-    });
   } catch (err) {
     console.error("Chat API error:", err);
     return NextResponse.json(

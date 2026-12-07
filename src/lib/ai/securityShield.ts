@@ -136,3 +136,15 @@ export function sanitizeModelOutput(text: string): string {
 
   return sanitized;
 }
+
+/**
+ * The chat is intentionally stateless. Still, visitors may paste private data
+ * into a question, so redact common high-risk identifiers before anything is
+ * sent to an external AI provider or retained in conversational context.
+ */
+export function redactPrivateUserData(text: string): string {
+  return text
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[REDACTED_EMAIL]")
+    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, "[REDACTED_PHONE]")
+    .replace(/\b(?:\d[ -]*?){13,19}\b/g, "[REDACTED_CARD]");
+}

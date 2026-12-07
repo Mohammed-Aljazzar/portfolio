@@ -9,6 +9,8 @@ import {
   sendEmailMessage,
   buildContactNotificationEmail,
 } from "@/lib/email/emailConfig";
+import { checkRateLimit } from "@/lib/ai/securityShield";
+import { isAdminAuthorized, unauthorizedAdminResponse } from "@/lib/adminSession";
 
 const DATA_FILE_PATH = path.join(process.cwd(), "src/data/contactData.json");
 
@@ -20,6 +22,14 @@ const REQUEST_TYPE_LABELS: Record<string, { ar: string; en: string }> = {
   consulting: { ar: "استشارة تقنية أو تعاقد عن بُعد", en: "Technical Consulting & Remote Contract" },
   other: { ar: "موضوع عام / استفسار آخر", en: "General Inquiry" },
 };
+
+const MAX_LENGTHS = {
+  name: 100,
+  email: 254,
+  phone: 32,
+  subject: 160,
+  message: 4000,
+} as const;
 
 function readMessages(): ContactMessageItem[] {
   try {
@@ -49,7 +59,8 @@ function resolveTypeLabel(typeKey: string, lang?: string): string {
   return lang === "en" ? entry.en : entry.ar;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!isAdminAuthorized(request)) return unauthorizedAdminResponse();
   const messages = readMessages();
   const profile = getSavedProfile();
   const emailSettings = getServerEmailSettings();
@@ -71,18 +82,41 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+    const rateCheck = checkRateLimit(`contact:${clientIp}`, 5, 60_000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { success: false, error: "تم إرسال عدد كبير من الطلبات. يرجى الانتظار قليلاً ثم المحاولة مجدداً." },
+        { status: 429, headers: { "Retry-After": String(rateCheck.retryAfter || 60) } }
+      );
+    }
+
     const body = await request.json();
-    const name = String(body?.name || "").trim();
-    const email = String(body?.email || "").trim();
-    const phone = String(body?.phone || "").trim();
-    const requestType = String(body?.requestType || "other").trim();
-    const rawSubject = String(body?.subject || "").trim();
-    const message = String(body?.message || "").trim();
+    // Honeypot: real visitors never fill this hidden field.
+    if (String(body?.website || "").trim()) {
+      return NextResponse.json({ success: false, error: "تعذر إرسال الطلب." }, { status: 400 });
+    }
+
+    const normalize = (value: unknown, max: number) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+    const name = normalize(body?.name, MAX_LENGTHS.name);
+    const email = normalize(body?.email, MAX_LENGTHS.email).toLowerCase();
+    const phone = normalize(body?.phone, MAX_LENGTHS.phone);
+    const rawRequestType = normalize(body?.requestType, 30);
+    const requestType = rawRequestType in REQUEST_TYPE_LABELS ? rawRequestType : "other";
+    const rawSubject = normalize(body?.subject, MAX_LENGTHS.subject);
+    const message = String(body?.message || "").trim().slice(0, MAX_LENGTHS.message);
     const lang = body?.lang === "en" ? "en" : "ar";
 
     if (!name || !email || !message) {
       return NextResponse.json(
         { success: false, error: "يرجى تعبئة الاسم والبريد الإلكتروني وتفاصيل الرسالة." },
+        { status: 400 }
+      );
+    }
+
+    if (name.length < 2 || message.length < 10) {
+      return NextResponse.json(
+        { success: false, error: "يرجى كتابة اسم صحيح ورسالة توضح طلبك (10 أحرف على الأقل)." },
         { status: 400 }
       );
     }
@@ -94,9 +128,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (phone && !/^[+()\d\s.-]{7,32}$/.test(phone)) {
+      return NextResponse.json(
+        { success: false, error: "صيغة رقم الهاتف غير صحيحة." },
+        { status: 400 }
+      );
+    }
+
     const requestTypeLabel = resolveTypeLabel(requestType, "ar");
     const newItem: ContactMessageItem = {
-      id: `req-${Date.now()}`,
+      id: `req-${crypto.randomUUID()}`,
       name,
       email,
       ...(phone ? { phone } : {}),
@@ -109,7 +150,12 @@ export async function POST(request: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    // Send email notification to owner inbox
+    // Store the request first so a temporary mail failure never loses a visitor's message.
+    const existing = readMessages();
+    const updated = [newItem, ...existing];
+    writeMessages(updated);
+
+    // Then send the optional notification to the owner inbox.
     const profile = getSavedProfile();
     const emailSettings = getServerEmailSettings();
     const recipient = emailSettings.notifyEmail || profile?.email || "m.i.aljazzar19@gmail.com";
@@ -127,9 +173,6 @@ export async function POST(request: NextRequest) {
     if (emailResult.error) {
       newItem.emailError = emailResult.error;
     }
-
-    const existing = readMessages();
-    const updated = [newItem, ...existing];
     writeMessages(updated);
 
     return NextResponse.json({
@@ -150,6 +193,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    if (!isAdminAuthorized(request)) return unauthorizedAdminResponse();
     const body = await request.json();
     const id = String(body?.id || "").trim();
     if (!id) {
@@ -174,14 +218,16 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json({ success: false, error: "يرجى كتابة نص الرد أولاً." }, { status: 400 });
       }
 
+      const emailSettings = getServerEmailSettings();
       const sendRes = await sendEmailMessage({
         to: target.email,
+        replyTo: emailSettings.notifyEmail || emailSettings.smtpUser || "m.i.aljazzar19@gmail.com",
         subject: replySubject,
-        text: `مرحباً ${target.name},\n\n${replyMessage}\n\n---\nمع تحيات،\nم. محمد الجزار`,
+        text: `مرحباً ${target.name},\n\n${replyMessage}\n\n---\nمع تحيات،\nم. محمد الجزار\nm.i.aljazzar19@gmail.com`,
         html: `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.8;color:#0f172a;padding:20px;">
           <p>مرحباً <strong>${target.name}</strong>،</p>
           <div style="white-space:pre-line;background:#f8fafc;border:1px solid #e2e8f0;padding:16px;border-radius:12px;">${replyMessage.replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</div>
-          <p style="margin-top:16px;color:#475569;font-size:13px;">مع خالص التحيات،<br/><strong>م. محمد الجزار</strong></p>
+          <p style="margin-top:16px;color:#475569;font-size:13px;">مع خالص التحيات،<br/><strong>م. محمد الجزار</strong><br/><span dir="ltr">m.i.aljazzar19@gmail.com</span></p>
         </div>`,
       });
 
@@ -227,6 +273,7 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    if (!isAdminAuthorized(request)) return unauthorizedAdminResponse();
     const idFromQuery = request.nextUrl.searchParams.get("id");
     let id = idFromQuery ? idFromQuery.trim() : "";
     if (!id) {

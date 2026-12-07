@@ -22,8 +22,8 @@
     "UI/UX Product Designer & Figma Design Systems",
     "Technical Mentor to 1,500+ Next-Gen Developers"
   ],
-  "availabilityStatusAr": "متاح للعمل والتعاقد",
-  "availabilityStatusEn": "Available for Work & Contracts",
+  "availabilityStatusAr": "متاح للعمل",
+  "availabilityStatusEn": "Available for Work",
   "isAvailable": true,
   "email": "m.i.aljazzar19@gmail.com",
   "phone": "+970 59 804 8284",
@@ -31,7 +31,7 @@
   "locationEn": "Gaza, Palestine (Available for Remote Work Globally)",
   "cvUrlAr": "/assets/cv/Mohammed_Aljazzar_CV_AR.pdf",
   "cvUrlEn": "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf",
-  "avatarUrl": "/api/media/assets/images/75208fc3-9c9b-49f2-935a-0767125a93f4_1796123801173.png",
+  "avatarUrl": "/api/media/assets/images/75208fc3-9c9b-49f2-935a-0767125a93f4_1796640106487.png",
   "yearsOfExperience": 5,
   "completedProjects": 12,
   "trainingProgramsCount": 6,
@@ -154,5 +154,11 @@
       "categoryKey": "web"
     }
   ],
-  "aboutAvatarUrl": ""
+  "aboutAvatarUrl": "",
+  "footerChannels": [
+    "linkedin",
+    "instagram",
+    "facebook",
+    "x"
+  ]
 }

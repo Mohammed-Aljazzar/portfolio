@@ -94,6 +94,7 @@ export default function AdminDashboardPage() {
   const [config, setConfig] = useState<any>({
     ...initialData.config,
     heroChannels: ["whatsapp", "linkedin", "github"],
+    footerChannels: ["github", "linkedin", "whatsapp", "behance", "instagram", "facebook", "x"],
     certifications: initialData.certifications,
     socialLinks: {
       whatsapp: "https://wa.me/970598048284",
@@ -414,12 +415,12 @@ export default function AdminDashboardPage() {
     notifyEmail: "m.i.aljazzar19@gmail.com",
     smtpHost: "smtp.gmail.com",
     smtpPort: 465,
-    smtpUser: "",
+    smtpUser: "m.i.aljazzar19@gmail.com",
     smtpPass: "",
     maskedSmtpPass: "",
     resendApiKey: "",
     maskedResendKey: "",
-    fromEmail: ""
+    fromEmail: "m.i.aljazzar19@gmail.com"
   });
   const [isSavingEmailSettings, setIsSavingEmailSettings] = useState(false);
   const [isTestingEmail, setIsTestingEmail] = useState(false);
@@ -455,10 +456,10 @@ export default function AdminDashboardPage() {
           notifyEmail: data.data.notifyEmail || "m.i.aljazzar19@gmail.com",
           smtpHost: data.data.smtpHost || "smtp.gmail.com",
           smtpPort: Number(data.data.smtpPort || 465),
-          smtpUser: data.data.smtpUser || "",
+          smtpUser: data.data.smtpUser || "m.i.aljazzar19@gmail.com",
           maskedSmtpPass: data.data.maskedSmtpPass || "",
           maskedResendKey: data.data.maskedResendKey || "",
-          fromEmail: data.data.fromEmail || "",
+          fromEmail: data.data.fromEmail || "m.i.aljazzar19@gmail.com",
           smtpPass: "",
           resendApiKey: ""
         }));
@@ -469,10 +470,10 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    const session = sessionStorage.getItem("admin_auth_v2");
-    if (session === "true") {
-      setIsAuthenticated(true);
-    }
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => setIsAuthenticated(Boolean(data?.authenticated)))
+      .catch(() => setIsAuthenticated(false));
 
     loadContactMessages();
     loadEmailSettings();
@@ -619,21 +620,30 @@ export default function AdminDashboardPage() {
     triggerToast(direction === "up" ? "تم تقديم ترتيب الصورة بالمعرض! ⬆" : "تم تنزيل ترتيب الصورة بالمعرض! ⬇");
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginEmail === "admin@aljazzar.dev" && loginPassword === "admin123") {
+    try {
+      const res = await fetch("/api/admin/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+      if (!res.ok) {
+        setLoginError(true);
+        return;
+      }
       setIsAuthenticated(true);
-      sessionStorage.setItem("admin_auth_v2", "true");
       setLoginError(false);
+      await Promise.all([loadContactMessages(), loadEmailSettings()]);
       triggerToast("تم تسجيل الدخول بنجاح! مرحباً بك م. محمد");
-    } else {
+    } catch {
       setLoginError(true);
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/admin/session", { method: "DELETE" }).catch(() => {});
     setIsAuthenticated(false);
-    sessionStorage.removeItem("admin_auth_v2");
   };
 
   // Groq AI API Key for exclusive LLM translation
@@ -741,29 +751,30 @@ export default function AdminDashboardPage() {
     }, 550);
   };
 
-  // AI & Automated Translation Engine Simulator
-  const handleAutoTranslateField = async (fieldKey: string, sourceText: string, targetLang: "en" | "ar") => {
+  // Strict Groq AI Translation trigger for Profile Studio
+  const handleAutoTranslateField = async (fieldKey: string, sourceText: string, _targetLang: "en" | "ar") => {
     setTranslatingKey(fieldKey);
-    const translated = await translateWithAPI(sourceText);
+    try {
+      const translated = await translateWithAPI(sourceText);
+      if (!translated) {
+        triggerToast("تعذرت الترجمة عبر Groq AI. تأكد من تفعيل مفتاح Groq API.", "error");
+        return;
+      }
 
-    if (fieldKey === "bio") {
-      setConfig((prev: any) => ({
-        ...prev,
-        bioEn: translated
-      }));
-    } else if (fieldKey === "title") {
-      setConfig((prev: any) => ({
-        ...prev,
-        titleEn: translated
-      }));
-    } else if (fieldKey === "name") {
-      setConfig((prev: any) => ({
-        ...prev,
-        nameEn: translated
-      }));
+      let updatedConfig = config;
+      if (fieldKey === "bio") {
+        updatedConfig = { ...config, bioEn: translated };
+      } else if (fieldKey === "title") {
+        updatedConfig = { ...config, titleEn: translated };
+      } else if (fieldKey === "name") {
+        updatedConfig = { ...config, nameEn: translated };
+      }
+      setConfig(updatedConfig);
+      await persistProfileData(updatedConfig);
+      triggerToast(`تمت الترجمة عبر Groq AI لحقل (${fieldKey}) بنجاح!`);
+    } finally {
+      setTranslatingKey(null);
     }
-    setTranslatingKey(null);
-    triggerToast(`تمت الترجمة التلقائية لحقل (${fieldKey}) بنجاح!`);
   };
 
   // Save profile updates to persistent backend
@@ -1034,7 +1045,7 @@ export default function AdminDashboardPage() {
     { id: "experience", label: "الخبرات والمسار المهني", icon: Briefcase, badge: experiences.length },
     { id: "ai_knowledge", label: "المساعد الذكي وقاعدة المعرفة", icon: Bot, highlight: true },
     { id: "contact_requests", label: "صندوق الرسائل والطلبات", icon: Inbox, badge: messages.filter((m) => m.status === "unread").length },
-    { id: "auto_translate", label: "الترجمة التلقائية الذكية", icon: Languages },
+    { id: "auto_translate", label: "الترجمة عبر Groq AI", icon: Languages },
     { id: "site_settings", label: "إعدادات الموقع المتقدمة", icon: Settings },
   ];
 
@@ -1122,12 +1133,12 @@ export default function AdminDashboardPage() {
           1. ENTERPRISE SIDEBAR (No scrolling required, permanent tabs)
          ───────────────────────────────────────────────────────────── */}
       <aside
-        className={`bg-slate-900/95 border-b lg:border-b-0 lg:border-l border-slate-800 flex flex-col shrink-0 transition-all duration-300 z-30 ${
+        className={`sticky top-0 bg-slate-900/95 border-b lg:border-b-0 lg:border-l border-slate-800 flex flex-col shrink-0 transition-all duration-300 z-30 shadow-[0_10px_30px_rgba(2,6,23,0.28)] lg:h-screen ${
           sidebarCollapsed ? "lg:w-20" : "lg:w-72"
         }`}
       >
         {/* Brand / Logo Header */}
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-4 py-3 sm:p-5 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3 overflow-hidden">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-800 flex items-center justify-center text-white shrink-0 shadow-md shadow-teal-500/20">
               <Shield className="w-5 h-5" />
@@ -1137,7 +1148,7 @@ export default function AdminDashboardPage() {
                 <h2 className="font-extrabold text-sm text-white tracking-tight leading-tight truncate">
                   {config.nameAr}
                 </h2>
-                <span className="text-[10px] text-teal-400 font-mono block">SSH Admin Control v2.5</span>
+                <span className="hidden sm:block text-[10px] text-teal-400 font-mono">SSH Admin Control v2.5</span>
               </div>
             )}
           </div>
@@ -1152,7 +1163,10 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Navigation Menu */}
-        <nav className="p-3 space-y-1.5 flex-1 overflow-y-auto">
+        <nav
+          aria-label="أقسام لوحة التحكم"
+          className="p-2.5 sm:p-3 flex gap-2 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-px-2 no-scrollbar lg:flex-1 lg:flex-col lg:space-y-1.5 lg:gap-0 lg:overflow-x-hidden lg:overflow-y-auto lg:snap-none"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentSection === item.id;
@@ -1160,20 +1174,21 @@ export default function AdminDashboardPage() {
               <button
                 key={item.id}
                 onClick={() => setCurrentSection(item.id as NavSection)}
-                className={`w-full flex items-center justify-between p-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                aria-current={isActive ? "page" : undefined}
+                className={`relative shrink-0 snap-start w-[calc((100vw-3.5rem)/3)] min-w-[86px] max-w-[120px] min-h-[68px] sm:w-[132px] sm:max-w-none md:w-[152px] lg:w-full lg:min-h-0 flex flex-col items-center justify-center gap-1.5 p-2.5 sm:p-3 lg:flex-row lg:justify-between lg:gap-0 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                   isActive
                     ? "bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg shadow-teal-500/20 border border-teal-400/30"
                     : "text-slate-400 hover:text-white hover:bg-slate-800/80"
                 }`}
               >
-                <div className="flex items-center gap-3 truncate">
+                <div className="flex min-w-0 flex-col items-center gap-1 lg:flex-row lg:gap-3">
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : item.highlight ? "text-teal-400" : "text-slate-400"}`} />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  {!sidebarCollapsed && <span className="line-clamp-2 text-center leading-tight lg:line-clamp-1 lg:text-right">{item.label}</span>}
                 </div>
 
                 {!sidebarCollapsed && item.badge !== undefined && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    className={`absolute left-2 top-2 px-1.5 py-0.5 lg:static lg:px-2 rounded-full text-[10px] font-mono font-bold ${
                       isActive ? "bg-white text-teal-900" : "bg-slate-800 text-slate-300 border border-slate-700"
                     }`}
                   >
@@ -1186,22 +1201,22 @@ export default function AdminDashboardPage() {
         </nav>
 
         {/* Bottom Actions */}
-        <div className="p-4 border-t border-slate-800 space-y-2">
+        <div className="p-2.5 sm:p-4 border-t border-slate-800 flex gap-2 lg:block lg:space-y-2">
           <Link
             href="/ar"
             target="_blank"
-            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition-colors"
+            className="min-w-0 flex-1 lg:w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-            {!sidebarCollapsed && <span>معاينة الموقع الحي</span>}
+            {!sidebarCollapsed && <><span className="sm:hidden">معاينة</span><span className="hidden sm:inline">معاينة الموقع الحي</span></>}
           </Link>
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-colors cursor-pointer"
+            className="min-w-0 flex-1 lg:w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold border border-red-500/20 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
-            {!sidebarCollapsed && <span>تسجيل الخروج</span>}
+            {!sidebarCollapsed && <><span className="sm:hidden">خروج</span><span className="hidden sm:inline">تسجيل الخروج</span></>}
           </button>
         </div>
       </aside>
@@ -1209,20 +1224,20 @@ export default function AdminDashboardPage() {
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN CONTENT AREA
          ───────────────────────────────────────────────────────────── */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="w-full flex-1 flex flex-col min-w-0 overflow-y-auto">
         {/* Top Header */}
-        <header className="p-4 sm:p-6 bg-slate-900/60 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-md sticky top-0 z-20">
-          <div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-              <span>{navItems.find((n) => n.id === currentSection)?.label}</span>
+        <header className="p-4 sm:p-6 bg-slate-900/60 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 backdrop-blur-md lg:sticky lg:top-0 z-20">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <span className="truncate">{navItems.find((n) => n.id === currentSection)?.label}</span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="hidden sm:block text-xs text-slate-400 mt-0.5">
               تحكم ديناميكي فوري، تدريب الذكاء الاصطناعي، ومزامنة البيانات في الوقت الفعلي
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
             <button
               onClick={async () => {
                 await persistProfileData(config);
@@ -1230,7 +1245,7 @@ export default function AdminDashboardPage() {
                 await persistExperienceData(experiences);
                 triggerToast("تم حفظ ونشر كافة التغييرات في قاعدة البيانات وبالموقع بنجاح! ✓");
               }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-lg shadow-teal-600/25 transition-all cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-lg shadow-teal-600/25 transition-all cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>حفظ ونشر التعديلات الحالية</span>
@@ -1239,7 +1254,7 @@ export default function AdminDashboardPage() {
         </header>
 
         {/* Content Container */}
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+        <div className="w-full max-w-[1600px] mx-auto min-w-0 p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
           {/* ══════════════════════════════════════════
               SECTION 1: OVERVIEW DASHBOARD
              ══════════════════════════════════════════ */}
@@ -1323,9 +1338,9 @@ export default function AdminDashboardPage() {
                     className="p-5 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/80 text-start space-y-2 transition-all cursor-pointer group"
                   >
                     <Languages className="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" />
-                    <div className="font-bold text-sm text-white">الترجمة التلقائية الفورية</div>
+                    <div className="font-bold text-sm text-white">الترجمة عبر Groq AI</div>
                     <div className="text-xs text-slate-400 leading-relaxed">
-                      مزامنة المحتوى بين اللغتين الإنجليزية والعربية آلياً وبدقة لغوية متقدمة.
+                      مزامنة وترجمة المحتوى العربي إلى الإنجليزية حصرياً عبر Groq AI.
                     </div>
                   </button>
                 </div>
@@ -1347,6 +1362,10 @@ export default function AdminDashboardPage() {
               ? config.heroChannels
               : ["whatsapp", "linkedin", "github"];
 
+            const activeFooterChannels: string[] = Array.isArray(config.footerChannels)
+              ? config.footerChannels
+              : ["github", "linkedin", "whatsapp", "behance", "instagram", "facebook", "x"];
+
             const certsList: any[] = Array.isArray(config.certifications)
               ? config.certifications
               : initialData.certifications;
@@ -1362,12 +1381,13 @@ export default function AdminDashboardPage() {
               { key: "email", label: "البريد الإلكتروني (Email)", placeholder: "m.i.aljazzar19@gmail.com", color: "text-teal-400", isEmail: true }
             ];
 
-            const toggleHeroChannel = async (channelKey: string) => {
-              const exists = activeHeroChannels.includes(channelKey);
-              const updatedHeroChannels = exists
-                ? activeHeroChannels.filter((k) => k !== channelKey)
-                : [...activeHeroChannels, channelKey];
-              const updatedConfig = { ...config, heroChannels: updatedHeroChannels };
+            const toggleChannelSlot = async (slot: "heroChannels" | "footerChannels", channelKey: string) => {
+              const currentList = slot === "heroChannels" ? activeHeroChannels : activeFooterChannels;
+              const exists = currentList.includes(channelKey);
+              const updatedList = exists
+                ? currentList.filter((k) => k !== channelKey)
+                : [...currentList, channelKey];
+              const updatedConfig = { ...config, [slot]: updatedList };
               setConfig(updatedConfig);
               await persistProfileData(updatedConfig);
             };
@@ -1729,26 +1749,32 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
 
-                  {/* 3. Communication Channels + Customizing Hero Channels */}
+                  {/* 3. Communication Channels + Customizing Hero & Footer Channels */}
                   <div className="space-y-4 pt-5 border-t border-slate-800">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <h3 className="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
-                          <span>قنوات التواصل وتخصيص القنوات الظاهرة بالهيرو في الرئيسية</span>
+                          <span>قنوات التواصل وتخصيص الظهور بالهيرو والفوتر</span>
                         </h3>
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          أضف روابطك في جميع القنوات، وحدد القنوات التي ترغب بظهورها في قسم الهيرو بالصفحة الرئيسية (مثلاً 3 قنوات مخصصة).
+                          أضف روابطك في جميع القنوات، وحدد أي القنوات تظهر في قسم الهيرو بالرئيسية وأيها تظهر في قسم الشبكات المهنية بالفوتر.
                         </p>
                       </div>
-                      <span className="px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-mono font-bold w-fit">
-                        المخصصة بالهيرو: {activeHeroChannels.length} قنوات
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2 w-fit">
+                        <span className="px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-mono font-bold">
+                          بالهيرو: {activeHeroChannels.length}
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-mono font-bold">
+                          بالفوتر: {activeFooterChannels.length}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       {channelConfigs.map((ch) => {
                         const isInHero = activeHeroChannels.includes(ch.key);
+                        const isInFooter = activeFooterChannels.includes(ch.key);
                         const fieldValue = ch.isEmail
                           ? (config.email || "")
                           : ch.key === "whatsapp"
@@ -1759,25 +1785,39 @@ export default function AdminDashboardPage() {
                           <div
                             key={ch.key}
                             className={`p-3.5 rounded-2xl border space-y-2.5 transition-all ${
-                              isInHero
-                                ? "bg-slate-850 border-teal-500/50 shadow-sm"
+                              isInHero || isInFooter
+                                ? "bg-slate-850 border-teal-500/40 shadow-sm"
                                 : "bg-slate-850/60 border-slate-800"
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className={`text-xs font-bold ${ch.color}`}>{ch.label}</span>
-                              <button
-                                type="button"
-                                onClick={() => toggleHeroChannel(ch.key)}
-                                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                                  isInHero
-                                    ? "bg-teal-500/20 text-teal-300 border-teal-500/40"
-                                    : "bg-slate-800 text-slate-400 border-slate-700 hover:text-white"
-                                }`}
-                                title="تخصيص ظهور هذه القناة في الهيرو بالرئيسية"
-                              >
-                                {isInHero ? "★ بالهيرو" : "إظهار بالهيرو"}
-                              </button>
+                            <div className="space-y-1.5">
+                              <div className={`text-xs font-bold ${ch.color}`}>{ch.label}</div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleChannelSlot("heroChannels", ch.key)}
+                                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
+                                    isInHero
+                                      ? "bg-teal-500/20 text-teal-300 border-teal-500/40"
+                                      : "bg-slate-800 text-slate-400 border-slate-700 hover:text-white"
+                                  }`}
+                                  title="تخصيص ظهور هذه القناة في الهيرو بالرئيسية"
+                                >
+                                  {isInHero ? "★ بالهيرو" : "+ بالهيرو"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleChannelSlot("footerChannels", ch.key)}
+                                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
+                                    isInFooter
+                                      ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/40"
+                                      : "bg-slate-800 text-slate-400 border-slate-700 hover:text-white"
+                                  }`}
+                                  title="تخصيص ظهور هذه القناة في الفوتر"
+                                >
+                                  {isInFooter ? "★ بالفوتر" : "+ بالفوتر"}
+                                </button>
+                              </div>
                             </div>
 
                             <input
@@ -5904,11 +5944,16 @@ export default function AdminDashboardPage() {
                 const res = await fetch("/api/settings/email", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ action: "test", testTo: emailSettings.notifyEmail })
+                  body: JSON.stringify({
+                    ...emailSettings,
+                    action: "test",
+                    testTo: emailSettings.notifyEmail
+                  })
                 });
                 const data = await res.json();
                 if (res.ok && data?.success) {
                   triggerToast(data.message || "تم إرسال رسالة الاختبار بنجاح ✓");
+                  await loadEmailSettings();
                 } else {
                   triggerToast(data?.error || "فشل إرسال رسالة الاختبار", "error");
                 }
@@ -6005,6 +6050,23 @@ export default function AdminDashboardPage() {
 
                       {emailSettings.provider === "smtp" ? (
                         <>
+                          <div className="md:col-span-2 p-3.5 rounded-xl bg-teal-950/30 border border-teal-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="space-y-1 text-[11px] text-slate-300 leading-relaxed">
+                              <div className="font-bold text-teal-300">خطوة تفعيل الإرسال والاستقبال لحساب Gmail (m.i.aljazzar19@gmail.com):</div>
+                              <div>1) فعّل التحقق بخطوتين في حساب Google ثم أنشئ <strong>App Password</strong> (16 حرفاً) والصقه في الحقل بالأسفل.</div>
+                              <div>2) اضغط مباشرة <strong>&quot;اختبار إرسال إشعار بريد&quot;</strong> ليتم الحفظ والتحقق فوراً.</div>
+                            </div>
+                            <a
+                              href="https://myaccount.google.com/apppasswords"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shrink-0 w-fit"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>إنشاء App Password</span>
+                            </a>
+                          </div>
+
                           <div className="space-y-1.5">
                             <label className="text-xs font-bold text-slate-300">خادم SMTP والمنفذ</label>
                             <div className="flex gap-2">
@@ -6126,8 +6188,8 @@ export default function AdminDashboardPage() {
                       const forwardBody = buildQuoteBody(msg);
 
                       const mailtoReplyHref = `mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent(replyMailSubject)}&body=${encodeURIComponent(replyMailBody)}`;
-                      const gmailReplyHref = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(msg.email)}&su=${encodeURIComponent(replyMailSubject)}&body=${encodeURIComponent(replyMailBody)}`;
-                      const gmailForwardHref = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(emailSettings.notifyEmail || config.email || "m.i.aljazzar19@gmail.com")}&su=${encodeURIComponent(forwardSubject)}&body=${encodeURIComponent(forwardBody)}`;
+                      const gmailReplyHref = `https://mail.google.com/mail/?view=cm&authuser=${encodeURIComponent(emailSettings.smtpUser || "m.i.aljazzar19@gmail.com")}&to=${encodeURIComponent(msg.email)}&su=${encodeURIComponent(replyMailSubject)}&body=${encodeURIComponent(replyMailBody)}`;
+                      const gmailForwardHref = `https://mail.google.com/mail/?view=cm&authuser=${encodeURIComponent(emailSettings.smtpUser || "m.i.aljazzar19@gmail.com")}&to=${encodeURIComponent(emailSettings.notifyEmail || config.email || "m.i.aljazzar19@gmail.com")}&su=${encodeURIComponent(forwardSubject)}&body=${encodeURIComponent(forwardBody)}`;
 
                       const formattedDate = msg.createdAt
                         ? new Date(msg.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
@@ -6388,7 +6450,7 @@ export default function AdminDashboardPage() {
           })()}
 
           {/* ══════════════════════════════════════════
-              SECTION 8: AUTO-TRANSLATE STUDIO
+              SECTION 8: GROQ AI TRANSLATION STUDIO
              ══════════════════════════════════════════ */}
           {currentSection === "auto_translate" && (
             <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-6">
@@ -6396,15 +6458,15 @@ export default function AdminDashboardPage() {
                 <div>
                   <h2 className="text-base font-bold text-white flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-indigo-400" />
-                    <span>استوديو الترجمة التلقائية الذكية المتقدمة (Powered by Groq AI)</span>
+                    <span>استوديو الترجمة الحصرية عبر Groq AI</span>
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    توليد ترجمات إنجليزية احترافية لكامل الموقع ومزامنتها فورياً باستخدام Groq AI و Llama 3
+                    جميع ترجمات الموقع ومحتوى لوحة التحكم تعمل حصرياً عبر نماذج Groq AI دون أي قواميس أو محركات أخرى.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-mono font-bold">
                   <Languages className="w-4 h-4" />
-                  <span>Groq AI + Neural Engine</span>
+                  <span>Groq AI Only ✓</span>
                 </div>
               </div>
 
@@ -6413,14 +6475,14 @@ export default function AdminDashboardPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-indigo-300 font-bold text-xs">
                     <Bot className="w-4 h-4" />
-                    <span>مفتاح Groq API لتسريع وتفوق الترجمة بالذكاء الاصطناعي (Groq API Key)</span>
+                    <span>مفتاح Groq API للترجمة عبر Groq AI (Groq API Key)</span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
                     {groqKey || groqServerConfigured ? "مفتاح Groq AI نشط ✓" : "غير مفعل — يتطلب مفتاح"}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  أدخل مفتاحك الخاص من Groq Cloud (<code className="text-indigo-300">gsk_...</code>) لتشغيل الترجمة التلقائية حصرياً عبر Groq AI (Llama 3.3 70B) بدون أي محركات تقليدية. يتم حفظ المفتاح بأمان في الخادم والمتصفح.
+                  أدخل مفتاحك الخاص من Groq Cloud (<code className="text-indigo-300">gsk_...</code>) لتشغيل الترجمة عبر Groq AI فقط في جميع أنحاء التطبيق بدون أي محركات بديلة. يتم حفظ المفتاح بأمان في الخادم والمتصفح.
                 </p>
                 <div className="flex gap-2">
                   <input
@@ -6443,7 +6505,7 @@ export default function AdminDashboardPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl bg-slate-850 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">ترجمة النبذة الشخصية للمهندس بالـ AI</span>
+                    <span className="font-bold text-sm text-white">ترجمة النبذة الشخصية عبر Groq AI</span>
                     <button
                       onClick={() => handleAutoTranslateField("bio", config.bioAr, "en")}
                       disabled={translatingKey === "bio"}
@@ -6454,13 +6516,13 @@ export default function AdminDashboardPage() {
                     </button>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    مزامنة وترجمة النصوص الإنجليزية مع النصوص العربية في ملف التهيئة الرئيسي تلقائياً بأعلى دقة لغوية.
+                    ترجمة ومزامنة النصوص الإنجليزية مع النصوص العربية في الملف الشخصي حصرياً عبر Groq AI.
                   </p>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-850 border border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">ترجمة المسميات والمسارات التقنية بالـ AI</span>
+                    <span className="font-bold text-sm text-white">ترجمة المسميات والمسارات عبر Groq AI</span>
                     <button
                       onClick={() => handleAutoTranslateField("title", config.titleAr, "en")}
                       disabled={translatingKey === "title"}
@@ -6471,7 +6533,7 @@ export default function AdminDashboardPage() {
                     </button>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    توليد مسميات مهنية معتمدة دولياً لمسارات الـ ERP وتطوير الويب وUI/UX.
+                    توليد مسميات مهنية معتمدة لمسارات الـ ERP وتطوير الويب وUI/UX عبر Groq AI فقط.
                   </p>
                 </div>
               </div>

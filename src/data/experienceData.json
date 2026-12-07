@@ -5,8 +5,8 @@
     "roleEn": "Founder & CEO",
     "companyAr": "شركة بيديا للحلول الرقمية (Pidea)",
     "companyEn": "Pidea Digital Solutions",
-    "locationAr": "فلسطين & عن بُعد (هجين) ",
-    "locationEn": "Palestine & Remote (Hybrid) Grandfather",
+    "locationAr": "فلسطين & عن بُعد (هجين)",
+    "locationEn": "Palestine & Remote (Hybrid)",
     "type": "hybrid",
     "startDate": "سبتمبر 2025",
     "endDate": "الآن",
@@ -24,12 +24,11 @@
       "إدارة ملفات الحوكمة والهوية المؤسسية وصياغة الرسالة والأهداف الاستراتيجية لتحويل الأفكار والاحتياجات إلى حلول برمجية مستدامة قابلة للتوسع."
     ],
     "highlightsEn": [
-      "Steering strategic vision and corporate growth as Founder & CEO of Pidea Digital Solutions, leading regional partnerships and technical scaling.",
-      "Architecting core product roadmaps and full-stack web platforms utilizing Python, Django, Next.js, React, and TypeScript.",
-      "Engineering enterprise ERP workflows, administrative/financial process automation, and high-performance RESTful APIs.",
-      "Developing official digital platforms, academy portals, consultation scheduling systems, and executive dashboards.",
-      "Overseeing corporate governance, brand identity, and scalable software solutions aligned with international standards.",
-      "Mohammed Aljazzar was able to architect and design the knowledge base."
+      "Spearheading corporate vision and executive leadership as Founder & CEO; driving business development, institutional partnerships, and regional tech networking.",
+      "Directing end-to-end software engineering and digital product architecture using Python, Django, JavaScript/TypeScript, Next.js, and React.",
+      "Engineering custom enterprise ERP solutions, workflow automation engines, and distributed database schemas via high-throughput RESTful APIs.",
+      "Designing, deploying, and maintaining Pidea's corporate portal, academy hub, consultation engine, and unified administrative CMS dashboards.",
+      "Formulating strategic company milestones, technical roadmaps, and scalable business governance frameworks."
     ],
     "techStack": [
       "Python",
@@ -44,8 +43,7 @@
       "Leadership & CEO",
       "Business Strategy"
     ],
-    "order": 1,
-    "isHidden": false
+    "order": 1
   },
   {
     "id": "exp-aoun",
@@ -134,8 +132,7 @@
       "Freelancer",
       "Upwork"
     ],
-    "order": 3,
-    "isHidden": false
+    "order": 3
   },
   {
     "id": "exp-ismart",
@@ -178,6 +175,41 @@
     "order": 4
   },
   {
+    "id": "exp-skillup-recruitment",
+    "roleAr": "مسؤول توظيف واختيار الكفاءات التقنية (Recruitment Officer)",
+    "roleEn": "Technical Recruitment Officer",
+    "companyAr": "شركة SkillUp",
+    "companyEn": "SkillUp Company",
+    "locationAr": "فلسطين",
+    "locationEn": "Palestine",
+    "type": "hybrid",
+    "startDate": "يوليو 2025",
+    "endDate": "أكتوبر 2025",
+    "startDateAr": "يوليو 2025",
+    "startDateEn": "July 2025",
+    "endDateAr": "أكتوبر 2025",
+    "endDateEn": "October 2025",
+    "isCurrent": false,
+    "category": "operations",
+    "highlightsAr": [
+      "تقييم المؤهلات البرمجية والتقنية للمتقدمين للمسارات التدريبية والوظائف الشاغرة.",
+      "إجراء المقابلات التقنية الأولية وفحص المهارات العملية والمشاريع السابقة.",
+      "المساهمة في بناء معايير تقييم الكفاءات ومطابقة المهارات مع متطلبات سوق العمل."
+    ],
+    "highlightsEn": [
+      "Screening and assessing technical software qualifications of candidates and applicants.",
+      "Conducting preliminary technical interviews, code reviews, and project portfolio evaluations.",
+      "Formulating structured assessment matrices aligned with tech industry standards."
+    ],
+    "techStack": [
+      "Technical Evaluation",
+      "Code Review",
+      "Talent Assessment",
+      "Interviewing"
+    ],
+    "order": 5
+  },
+  {
     "id": "exp-pidea-marketing",
     "roleAr": "مسؤول التسويق الرقمي وإدارة علاقات العملاء (Digital Marketing & CRM Specialist)",
     "roleEn": "Digital Marketing & CRM Specialist",
@@ -215,40 +247,5 @@
       "Customer Success"
     ],
     "order": 6
-  },
-  {
-    "id": "exp-skillup-recruitment",
-    "roleAr": "مسؤول توظيف واختيار الكفاءات التقنية (Recruitment Officer)",
-    "roleEn": "Technical Recruitment Officer",
-    "companyAr": "شركة SkillUp",
-    "companyEn": "SkillUp Company",
-    "locationAr": "فلسطين",
-    "locationEn": "Palestine",
-    "type": "hybrid",
-    "startDate": "يوليو 2025",
-    "endDate": "أكتوبر 2025",
-    "startDateAr": "يوليو 2025",
-    "startDateEn": "July 2025",
-    "endDateAr": "أكتوبر 2025",
-    "endDateEn": "October 2025",
-    "isCurrent": false,
-    "category": "operations",
-    "highlightsAr": [
-      "تقييم المؤهلات البرمجية والتقنية للمتقدمين للمسارات التدريبية والوظائف الشاغرة.",
-      "إجراء المقابلات التقنية الأولية وفحص المهارات العملية والمشاريع السابقة.",
-      "المساهمة في بناء معايير تقييم الكفاءات ومطابقة المهارات مع متطلبات سوق العمل."
-    ],
-    "highlightsEn": [
-      "Screening and assessing technical software qualifications of candidates and applicants.",
-      "Conducting preliminary technical interviews, code reviews, and project portfolio evaluations.",
-      "Formulating structured assessment matrices aligned with tech industry standards."
-    ],
-    "techStack": [
-      "Technical Evaluation",
-      "Code Review",
-      "Talent Assessment",
-      "Interviewing"
-    ],
-    "order": 5
   }
 ]

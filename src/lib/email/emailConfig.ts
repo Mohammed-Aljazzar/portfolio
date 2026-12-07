@@ -32,8 +32,8 @@ export function getServerEmailSettings(): EmailSettings {
     notifyEmail: (fileData.notifyEmail || process.env.NOTIFY_EMAIL || "m.i.aljazzar19@gmail.com").trim(),
     smtpHost: (fileData.smtpHost || process.env.SMTP_HOST || "smtp.gmail.com").trim(),
     smtpPort: Number(fileData.smtpPort || process.env.SMTP_PORT || 465),
-    smtpUser: (fileData.smtpUser || process.env.SMTP_USER || "").trim(),
-    smtpPass: (fileData.smtpPass || process.env.SMTP_PASS || "").trim(),
+    smtpUser: (fileData.smtpUser || process.env.SMTP_USER || "m.i.aljazzar19@gmail.com").trim(),
+    smtpPass: (fileData.smtpPass || process.env.SMTP_PASS || "").replace(/\s+/g, "").trim(),
     resendApiKey: (fileData.resendApiKey || process.env.RESEND_API_KEY || "").trim(),
     fromEmail: (fileData.fromEmail || process.env.EMAIL_FROM || "").trim(),
     updatedAt: fileData.updatedAt,
@@ -45,6 +45,7 @@ export function saveServerEmailSettings(next: Partial<EmailSettings>): EmailSett
   const merged: EmailSettings = {
     ...current,
     ...next,
+    ...(typeof next.smtpPass === "string" ? { smtpPass: next.smtpPass.replace(/\s+/g, "").trim() } : {}),
     smtpPort: Number(next.smtpPort ?? current.smtpPort) || 465,
     updatedAt: new Date().toISOString(),
   };
@@ -115,20 +116,21 @@ export async function sendEmailMessage(params: {
 
   // SMTP via Nodemailer
   try {
+    const cleanPass = settings.smtpPass.replace(/\s+/g, "").trim();
     const transporter = nodemailer.createTransport({
       host: settings.smtpHost || "smtp.gmail.com",
       port: settings.smtpPort || 465,
       secure: (settings.smtpPort || 465) === 465,
       auth: {
         user: settings.smtpUser,
-        pass: settings.smtpPass,
+        pass: cleanPass,
       },
     });
 
     await transporter.sendMail({
-      from: settings.fromEmail || `"Mohammed Aljazzar Portfolio" <${settings.smtpUser}>`,
+      from: settings.fromEmail || `"Mohammed Aljazzar" <${settings.smtpUser}>`,
       to: params.to,
-      replyTo: params.replyTo,
+      replyTo: params.replyTo || settings.notifyEmail || settings.smtpUser,
       subject: params.subject,
       text: params.text,
       html: params.html,
@@ -136,7 +138,12 @@ export async function sendEmailMessage(params: {
 
     return { status: "sent" };
   } catch (err: any) {
-    return { status: "failed", error: err?.message || "SMTP delivery failed" };
+    const rawMsg = String(err?.message || "SMTP delivery failed");
+    const friendlyError =
+      rawMsg.includes("535") || rawMsg.includes("Invalid login") || rawMsg.includes("Username and Password not accepted")
+        ? "فشل تسجيل الدخول إلى Gmail: يرجى استخدام كلمة مرور التطبيقات (App Password من 16 حرفاً) وليس كلمة مرور الحساب العادية."
+        : rawMsg;
+    return { status: "failed", error: friendlyError };
   }
 }
 
