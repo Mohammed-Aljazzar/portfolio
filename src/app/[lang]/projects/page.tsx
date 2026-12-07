@@ -27,7 +27,10 @@ export default function ProjectsPage() {
   const [projectsList, setProjectsList] = useState<any[]>(initialData.projects);
 
   useEffect(() => {
-    fetch("/api/projects")
+    fetch("/api/projects", {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" }
+    })
       .then((res) => res.json())
       .then((res) => {
         if (res?.success && Array.isArray(res.data)) {

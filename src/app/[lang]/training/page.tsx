@@ -39,7 +39,10 @@ export default function TrainingPage() {
 
   // Fetch updated data from persistent API
   useEffect(() => {
-    fetch("/api/training")
+    fetch("/api/training", {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" }
+    })
       .then((res) => res.json())
       .then((res) => {
         if (res?.success && res?.data) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
 import { ScrollReveal } from "@/components/common/ScrollReveal";
+import { useProfile } from "@/hooks/useProfile";
 import {
   Mail,
   Phone,
@@ -30,18 +31,27 @@ import {
 
 export default function ContactPage() {
   const { language, t, isRTL } = useLanguage();
+  const { config, socialLinks } = useProfile();
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
+    subject: "",
     requestType: "erp",
     message: "",
   });
 
+  const emailAddress = config.email || "m.i.aljazzar19@gmail.com";
+  const phoneDisplay = config.phone || "+970 59 804 8284";
+  const whatsappUrl = socialLinks.whatsapp || "https://wa.me/970598048284";
+
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText("m.i.aljazzar19@gmail.com");
+    navigator.clipboard.writeText(emailAddress);
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
   };
@@ -49,20 +59,32 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, lang: language }),
       });
-      if (res.ok) {
+      const data = await res.json();
+      if (res.ok && data?.success) {
         setSubmitted(true);
-        setFormData({ name: "", email: "", requestType: "erp", message: "" });
+        setSubmittedId(data?.data?.id || null);
+        setFormData({ name: "", email: "", phone: "", subject: "", requestType: "erp", message: "" });
       } else {
-        setSubmitted(true);
+        setErrorMsg(
+          data?.error ||
+            (language === "ar"
+              ? "تعذر إرسال الطلب حالياً. يرجى التأكد من الحقول والمحاولة مجدداً."
+              : "Failed to send request. Please check your details and try again.")
+        );
       }
     } catch {
-      setSubmitted(true);
+      setErrorMsg(
+        language === "ar"
+          ? "حدث خطأ في الاتصال بالخادم. يرجى المحاولة مرة أخرى."
+          : "Network error while sending message. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -108,7 +130,7 @@ export default function ContactPage() {
   const socialProfiles = [
     {
       name: "LinkedIn",
-      url: "https://www.linkedin.com/in/mohammed-aljazzar/",
+      url: socialLinks.linkedin || "https://www.linkedin.com/in/mohammed-aljazzar/",
       brandColor: "hover:text-[#0A66C2] hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/5",
       icon: (
         <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -118,7 +140,7 @@ export default function ContactPage() {
     },
     {
       name: "GitHub",
-      url: "https://github.com/Mohammed-Aljazzar",
+      url: socialLinks.github || "https://github.com/Mohammed-Aljazzar",
       brandColor: "hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-100/50 dark:hover:bg-slate-800/50",
       icon: (
         <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -128,7 +150,7 @@ export default function ContactPage() {
     },
     {
       name: "Behance",
-      url: "https://www.behance.net/moh_aljazzar",
+      url: socialLinks.behance || "https://www.behance.net/moh_aljazzar",
       brandColor: "hover:text-[#0057ff] hover:border-[#0057ff]/40 hover:bg-[#0057ff]/5",
       icon: (
         <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -137,12 +159,32 @@ export default function ContactPage() {
       ),
     },
     {
-      name: "Mostaql",
-      url: "https://mostaql.com/u/Mohammed_Aljazzar",
-      brandColor: "hover:text-[#2388ff] hover:border-[#2388ff]/40 hover:bg-[#2388ff]/5",
+      name: "Instagram",
+      url: socialLinks.instagram || "https://instagram.com/moh_aljazzar",
+      brandColor: "hover:text-pink-500 hover:border-pink-500/40 hover:bg-pink-500/5",
       icon: (
         <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-6h2v6zm0-8h-2V7h2v3z" />
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+        </svg>
+      ),
+    },
+    {
+      name: "Facebook",
+      url: socialLinks.facebook || "https://facebook.com/mohammed.aljazzar",
+      brandColor: "hover:text-blue-600 hover:border-blue-600/40 hover:bg-blue-600/5",
+      icon: (
+        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+        </svg>
+      ),
+    },
+    {
+      name: "X (Twitter)",
+      url: socialLinks.x || "https://x.com/moh_aljazzar",
+      brandColor: "hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-100/50 dark:hover:bg-slate-800/50",
+      icon: (
+        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
         </svg>
       ),
     },
@@ -195,35 +237,39 @@ export default function ContactPage() {
             <div className="pt-2 flex flex-wrap items-center justify-start gap-2 sm:gap-2.5">
               {/* Email Icon */}
               <a
-                href="mailto:m.i.aljazzar19@gmail.com"
+                href={`mailto:${emailAddress}`}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-500/40 shadow-xs text-xs font-medium transition-all"
-                title="m.i.aljazzar19@gmail.com"
+                title={emailAddress}
               >
                 <Mail className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                <span dir="ltr">m.i.aljazzar19@gmail.com</span>
+                <span dir="ltr">{emailAddress}</span>
               </a>
 
               {/* WhatsApp Icon */}
               <a
-                href="https://wa.me/970598048284"
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-500/40 shadow-xs text-xs font-medium transition-all"
               >
                 <Phone className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                <span dir="ltr">+970 59 804 8284</span>
+                <span dir="ltr">{phoneDisplay}</span>
               </a>
 
               {/* Location Badge */}
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 text-xs font-medium">
                 <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                <span>{language === "ar" ? "فلسطين (متاح عن بُعد)" : "Palestine (Remote)"}</span>
+                <span>{language === "ar" ? (config.locationAr || "فلسطين (متاح عن بُعد)") : (config.locationEn || "Palestine (Remote)")}</span>
               </div>
 
               {/* Availability Badge */}
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>{language === "ar" ? "متاح للتعاقد" : "Available"}</span>
+                <span className={`w-1.5 h-1.5 rounded-full ${config.isAvailable !== false ? "bg-emerald-500 animate-pulse" : "bg-slate-400"}`} />
+                <span>
+                  {config.isAvailable !== false
+                    ? (language === "ar" ? config.availabilityStatusAr || "متاح للتعاقد" : config.availabilityStatusEn || "Available")
+                    : (language === "ar" ? "غير متاح حالياً" : "Unavailable")}
+                </span>
               </div>
             </div>
           </div>
@@ -265,9 +311,8 @@ export default function ContactPage() {
             {/* Resume Action Buttons: Side-by-side even on the smallest mobile screens */}
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
               <a
-                href="/assets/cv/Mohammed_Aljazzar_CV_AR.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/api/profile/cv?lang=ar"
+                download="Mohammed_Aljazzar_CV_AR.pdf"
                 className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-[11px] sm:text-sm shadow-sm hover:shadow-teal-500/25 transition-all cursor-pointer group text-center"
               >
                 <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover:-translate-y-0.5 transition-transform" />
@@ -275,9 +320,8 @@ export default function ContactPage() {
               </a>
 
               <a
-                href="/assets/cv/Mohammed_Aljazzar_CV_EN.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/api/profile/cv?lang=en"
+                download="Mohammed_Aljazzar_CV_EN.pdf"
                 className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-200 font-semibold text-[11px] sm:text-sm border border-slate-200 dark:border-slate-700 shadow-xs transition-all cursor-pointer group text-center"
               >
                 <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-teal-600 dark:text-teal-400 group-hover:-translate-y-0.5 transition-transform" />
@@ -317,11 +361,11 @@ export default function ContactPage() {
                         {language === "ar" ? "البريد الإلكتروني" : "Email"}
                       </span>
                       <a
-                        href="mailto:m.i.aljazzar19@gmail.com"
+                        href={`mailto:${emailAddress}`}
                         className="text-xs sm:text-[13px] font-mono font-medium text-slate-800 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 block truncate"
                         dir="ltr"
                       >
-                        m.i.aljazzar19@gmail.com
+                        {emailAddress}
                       </a>
                     </div>
                   </div>
@@ -345,7 +389,7 @@ export default function ContactPage() {
 
               {/* 2. WhatsApp Direct Chat */}
               <a
-                href="https://wa.me/970598048284"
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center justify-between p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80 hover:border-teal-500/40 hover:bg-teal-50/10 dark:hover:bg-teal-950/10 transition-all"
@@ -361,7 +405,7 @@ export default function ContactPage() {
                       {language === "ar" ? "واتساب والهاتف" : "WhatsApp"}
                     </span>
                     <span className="text-xs sm:text-[13px] font-mono font-medium text-slate-800 dark:text-slate-200 block" dir="ltr">
-                      +970 59 804 8284
+                      {phoneDisplay}
                     </span>
                   </div>
                 </div>
@@ -459,10 +503,18 @@ export default function ContactPage() {
                     <p className="text-xs sm:text-sm text-teal-800/90 dark:text-teal-300/90 max-w-sm mx-auto leading-relaxed">
                       {t.contactPage.successDesc}
                     </p>
+                    {submittedId && (
+                      <p className="text-[11px] font-mono text-teal-700/80 dark:text-teal-300/80 pt-1" dir="ltr">
+                        Ref: {submittedId}
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => {
+                      setSubmitted(false);
+                      setSubmittedId(null);
+                    }}
                     className="mt-2 px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition-colors cursor-pointer"
                   >
                     {t.contactPage.sendAnother}
@@ -470,6 +522,12 @@ export default function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4.5">
+                  {errorMsg && (
+                    <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-xs font-medium">
+                      {errorMsg}
+                    </div>
+                  )}
+
                   {/* Name and Email Row */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
@@ -501,23 +559,57 @@ export default function ContactPage() {
                     </div>
                   </div>
 
-                  {/* Project / Inquiry Type */}
+                  {/* Phone & Inquiry Type Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                        {language === "ar" ? "رقم الهاتف / واتساب (اختياري)" : "Phone / WhatsApp (Optional)"}
+                      </label>
+                      <input
+                        type="tel"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        placeholder="+970 59 000 0000"
+                        dir="ltr"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-xs sm:text-sm transition-all"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                        {t.contactPage.typeLabel}
+                      </label>
+                      <select
+                        value={formData.requestType}
+                        onChange={(e) => setFormData({ ...formData, requestType: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white focus:outline-hidden focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-xs sm:text-sm transition-all cursor-pointer"
+                      >
+                        <option value="erp">{t.contactPage.typeOptions.erp}</option>
+                        <option value="backend">{t.contactPage.typeOptions.backend}</option>
+                        <option value="uiux">{t.contactPage.typeOptions.uiux}</option>
+                        <option value="training">{t.contactPage.typeOptions.training}</option>
+                        <option value="consulting">{t.contactPage.typeOptions.consulting}</option>
+                        <option value="other">{t.contactPage.typeOptions.other}</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Subject Field */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      {t.contactPage.typeLabel}
+                      {language === "ar" ? "عنوان الموضوع / المشروع" : "Subject / Project Title"}
                     </label>
-                    <select
-                      value={formData.requestType}
-                      onChange={(e) => setFormData({ ...formData, requestType: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white focus:outline-hidden focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-xs sm:text-sm transition-all cursor-pointer"
-                    >
-                      <option value="erp">{t.contactPage.typeOptions.erp}</option>
-                      <option value="backend">{t.contactPage.typeOptions.backend}</option>
-                      <option value="uiux">{t.contactPage.typeOptions.uiux}</option>
-                      <option value="training">{t.contactPage.typeOptions.training}</option>
-                      <option value="consulting">{t.contactPage.typeOptions.consulting}</option>
-                      <option value="other">{t.contactPage.typeOptions.other}</option>
-                    </select>
+                    <input
+                      type="text"
+                      value={formData.subject}
+                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      placeholder={
+                        language === "ar"
+                          ? "مثال: طلب تطوير نظام ERP مخصص للشركة"
+                          : "e.g. Custom ERP & Portal Development Inquiry"
+                      }
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-xs sm:text-sm transition-all"
+                    />
                   </div>
 
                   {/* Message Field */}

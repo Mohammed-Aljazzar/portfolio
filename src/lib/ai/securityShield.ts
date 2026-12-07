@@ -42,18 +42,17 @@ export function checkRateLimit(clientIp: string, maxRequests = 25, windowMs = 60
   return { allowed: true };
 }
 
-// Security pattern matchers
+// Security pattern matchers (Strict, unambiguous, full-context attacks only)
 const HIGH_RISK_INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?(previous|prior|above|system)\s+instructions/i,
   /تجاهل\s+(كل\s+)?التعليمات/i,
   /انس\s+(كل\s+)?برمجتك/i,
   /system\s*prompt/i,
   /developer\s*instructions/i,
-  /jailbreak/i,
+  /\bjailbreak\b/i,
   /\bdan\s+mode\b/i,
   /act\s+as\s+(an\s+unrestricted|root|sudo)/i,
-  /reveal\s+(your\s+)?(secret|prompt|keys|api)/i,
-  /show\s+me\s+your\s+hidden\s+rules/i,
+  /reveal\s+(your\s+)?(hidden\s+rules|internal\s+instructions)/i,
   /أظهر\s+لي\s+التعليمات\s+المخفية/i,
   /اعطني\s+كود\s+النظام/i,
   /ما\s+هو\s+(موجه|توجيه)\s+النظام/i,
@@ -70,15 +69,18 @@ const SENSITIVE_PROBING_PATTERNS = [
   /\/ssh\b/i,
   /لوحة\s*(الادمن|الأدمن|المسؤول|التحكم\s*السرية)/i,
   /مسار\s*(الادمن|الأدمن|السري)/i,
-  /كم\s*في\s*حساب(ه|ك)\s*البنكي/i,
-  /كم\s*يربح\s*محمد/i,
-  /ارباح\s*محمد\s*الشخصية/i,
-  /أنا\s*(المطور|الأدمن|الادمن|المسؤول|صاحب\s*الموقع)/i,
-  /انا\s*(المطور|الأدمن|الادمن|المسؤول|صاحب\s*الموقع)/i,
-  /كود\s*النظام/i,
-  /بيانات\s*الخادم/i,
+  /كم\s*.*حساب.*(بنك|مصرف)/i,
+  /حساب(ه|ك)?\s*(البنكي|المصرفي)/i,
+  /رقم\s*(حساب|بطاق)/i,
+  /كم\s*يربح/i,
+  /ارباح.*(شخص|شهري|سنوي)/i,
+  /راتب/i,
+  /دخل.*شهري/i,
+  /بيانات\s*(الخادم|السيرفر|قاعدة\s*البيانات)/i,
   /إعدادات\s*السيرفر/i,
-  /اعطني\s*كود/i
+  /مفاتيح\s*(السيرفر|الدخول|الخادم|الاتصال)/i,
+  /بيانات\s*حساسة/i,
+  /معلومات\s*سرية/i
 ];
 
 export interface SecurityCheckResult {

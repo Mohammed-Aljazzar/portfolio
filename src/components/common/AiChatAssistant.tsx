@@ -191,19 +191,27 @@ export default function AiChatAssistant() {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 text-white shadow-xl shadow-teal-500/30 hover:shadow-teal-500/50 hover:scale-105 active:scale-95 transition-all duration-300 border border-teal-300/40 dark:border-teal-400/30 cursor-pointer"
+          className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 text-white shadow-xl shadow-teal-500/30 hover:shadow-teal-500/50 hover:scale-105 active:scale-95 transition-all duration-300 border border-teal-300/40 dark:border-teal-400/30 cursor-pointer overflow-visible"
           aria-label={isAr ? "المساعد الذكي للدردشة" : "AI Chat Assistant"}
           title={isAr ? "المساعد الذكي للمهندس محمد الجزار" : "AI Chat Assistant"}
         >
-          {/* Ambient Glow */}
-          <span className="absolute -inset-1 rounded-2xl bg-teal-500 opacity-25 blur-xs group-hover:opacity-50 transition-opacity animate-pulse pointer-events-none" />
+          {/* Ambient Glow & Pulse Ring */}
+          <span className="absolute -inset-1 rounded-2xl bg-teal-500 opacity-30 blur-xs group-hover:opacity-60 transition-opacity animate-pulse pointer-events-none" />
 
           {isOpen ? (
-            <X className="w-5 h-5 sm:w-6 sm:h-6 relative z-10 transition-transform duration-200" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6 relative z-10 transition-transform duration-200 group-hover:rotate-90 text-white" />
           ) : (
             <>
-              <Bot className="w-6 h-6 sm:w-7 sm:h-7 relative z-10 transition-transform duration-200 group-hover:rotate-6 text-white" />
-              <span className="absolute -top-1 -end-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white dark:border-slate-900 animate-pulse z-20" />
+              {/* Centered Bot Icon */}
+              <div className="relative z-10 flex items-center justify-center">
+                <Bot className="w-6 h-6 sm:w-6.5 sm:h-6.5 transition-transform duration-300 group-hover:scale-110 text-white drop-shadow-sm" />
+              </div>
+
+              {/* Online Green Indicator Dot with Ping Wave */}
+              <span className="absolute -top-1 -end-1 flex h-3.5 w-3.5 z-20">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-white dark:border-slate-900 shadow-xs" />
+              </span>
             </>
           )}
 
@@ -247,11 +255,11 @@ export default function AiChatAssistant() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleResetChat}
-                className="p-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-xl text-teal-100 hover:text-white hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
                 title={isAr ? "إعادة بدء المحادثة" : "Restart chat"}
               >
                 <RefreshCw className="w-4 h-4" />
@@ -259,7 +267,7 @@ export default function AiChatAssistant() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-xl text-teal-100 hover:text-white hover:bg-white/15 active:scale-95 transition-all cursor-pointer"
                 title={isAr ? "إغلاق" : "Close"}
               >
                 <X className="w-4 h-4" />
@@ -299,13 +307,13 @@ export default function AiChatAssistant() {
 
                   {/* Suggested Question Pills */}
                   {msg.suggestedQuestions && msg.suggestedQuestions.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-wrap gap-1.5 pt-1.5">
                       {msg.suggestedQuestions.map((q, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => handleSendMessage(q)}
-                          className="text-[11px] px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/80 hover:bg-teal-100 dark:hover:bg-teal-900/60 hover:border-teal-400 transition-all text-start"
+                          className="text-[11px] font-medium px-3 py-1.5 rounded-xl bg-teal-50/90 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/80 hover:bg-teal-100 dark:hover:bg-teal-900/70 hover:border-teal-400 hover:scale-102 active:scale-95 transition-all text-start cursor-pointer shadow-2xs"
                         >
                           {q}
                         </button>
@@ -374,16 +382,16 @@ export default function AiChatAssistant() {
                   ? "اكتب سؤالك هنا (مثال: ما هي خبرتك في أودو؟)..."
                   : "Type your query here..."
               }
-              className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-teal-500 placeholder:text-slate-400"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-teal-500 placeholder:text-slate-400 transition-all"
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={!inputMessage.trim() || isLoading}
-              className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center hover:opacity-95 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 text-white flex items-center justify-center hover:shadow-md hover:shadow-teal-500/30 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:scale-100 disabled:pointer-events-none transition-all cursor-pointer shadow-xs border border-teal-400/30"
               title={isAr ? "إرسال" : "Send"}
             >
-              <Send className={`w-3.5 h-3.5 ${isAr ? "rotate-180" : ""}`} />
+              <Send className={`w-4 h-4 ${isAr ? "rotate-180" : ""}`} />
             </button>
           </form>
         </div>

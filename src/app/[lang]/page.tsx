@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { initialData } from "@/lib/initialData";
+import { useProfile } from "@/hooks/useProfile";
 import { Project } from "@/lib/types";
 import { ScrollReveal, StaggerContainer, StaggerItem, AnimatedCounter } from "@/components/common/ScrollReveal";
 import { TypewriterText } from "@/components/common/TypewriterText";
@@ -43,7 +44,7 @@ export default function HomePage() {
   const [activeSkillTab, setActiveSkillTab] = useState<"erp" | "backend" | "frontend" | "uiux">("erp");
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [selectedProject, setSelectedProject] = useState<any | null>(null);
-  const [featuredIndex, setFeaturedIndex] = useState<number>(2);
+  const [featuredIndex, setFeaturedIndex] = useState<number>(0);
 
   // Drag-to-scroll & swipe state for Skill Tabs on mobile & tablet
   const skillTabsRef = useRef<HTMLDivElement>(null);
@@ -81,98 +82,116 @@ export default function HomePage() {
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   const Chevron = isRTL ? ChevronLeft : ChevronRight;
 
-  const config = initialData.config;
+  const { config, socialLinks: socialLinksMap, heroChannels } = useProfile();
+  const [liveProjects, setLiveProjects] = useState<any[]>(initialData.projects);
+
+  useEffect(() => {
+    // Fetch dynamic projects data (to respect isFeatured selection in Hero & Showcase)
+    fetch("/api/projects", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data?.data)) {
+          setLiveProjects(data.data);
+        }
+      })
+      .catch((err) => console.log("Using initial projects data"));
+  }, []);
+
   const pillars = initialData.pillars;
   const skills = initialData.skills;
 
-  const showcaseProjects = [
-    {
-      id: "smart-service-management",
-      slug: "smart-service-management",
-      category: "أنظمة ERP وأتمتة",
-      categoryEn: "ERP & Automation",
-      categoryBadge: "ERP",
-      categoryKey: "erp",
-      year: "2024",
-      featuredBadge: "FEATURED ERP • 01",
-      titleAr: "نظام إدارة الخدمات الذكي",
-      titleEn: "Smart Service Management System",
-      descAr: "نظام متكامل لإدارة أوامر العمل، الصيانة، الفوترة وقطع الغيار مبني على Frappe و ERPNext.",
-      descEn: "Integrated service management platform for work orders, maintenance, billing, and parts built on Frappe & ERPNext.",
-      tags: ["Frappe Framework", "ERPNext", "Python", "JavaScript", "MariaDB", "REST APIs"],
-      role: "Lead ERP Architect",
-      coreStack: "Frappe • ERPNext • Python • MariaDB",
-      image: "/assets/images/projects/erp-smart-service.jpg",
-      liveUrl: "https://github.com/Mohammed-Aljazzar/Smart-Service-Management-By-Frappe",
-      githubUrl: "https://github.com/Mohammed-Aljazzar/Smart-Service-Management-By-Frappe",
-    },
-    {
-      id: "masar-partner-platform",
-      slug: "masar-partner-platform",
-      category: "تطوير فرونت إند وويب",
-      categoryEn: "Frontend & Web Apps",
-      categoryBadge: "FRONTEND",
-      categoryKey: "frontend",
-      year: "2024",
-      featuredBadge: "FEATURED FRONTEND • 02",
-      titleAr: "منصة شركة بيديا المتكاملة (Pidea)",
-      titleEn: "Pidea Integrated Digital Platform",
-      descAr: "البوابة الرقمية الرسمية ونظام إدارة الخدمات لشركة بيديا للحلول الرقمية بتجربة استخدام حديثة وسريعة.",
-      descEn: "Official digital gateway and service management platform for Pidea Digital Solutions with modern, fast user experience.",
-      tags: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "REST APIs"],
-      role: "Frontend & UI Lead",
-      coreStack: "Next.js • TypeScript • Tailwind CSS • Python",
-      image: "/assets/images/projects/masar-platform.jpg",
-      liveUrl: "https://github.com/Mohammed-Aljazzar/masar_partner",
-      githubUrl: "https://github.com/Mohammed-Aljazzar/masar_partner",
-    },
-    {
-      id: "bi-dashboard-reporting",
-      slug: "bi-dashboard-reporting",
-      category: "تطوير واجهات وتجربة UI/UX",
-      categoryEn: "Frontend & UI/UX Analytics",
-      categoryBadge: "FRONTEND",
-      categoryKey: "frontend",
-      year: "2023",
-      featuredBadge: "FEATURED FRONTEND • 03",
-      titleAr: "لوحة تحكم ذكاء الأعمال والتقارير",
-      titleEn: "BI Analytics & Reporting Dashboard",
-      descAr: "واجهة تحليل بيانات فورية لعرض مؤشرات الأداء المالي والتشغيلي بدقة تفاعلية.",
-      descEn: "Real-time analytics dashboard presenting corporate financial and operational KPIs with interactive precision.",
-      tags: ["React.js", "TypeScript", "Tailwind CSS", "Recharts", "Analytics"],
-      role: "Frontend Engineer",
-      coreStack: "React.js • TypeScript • Tailwind CSS • Charts",
-      image: "/assets/images/projects/bi-dashboard.jpg",
-      liveUrl: "https://mohammed-aljazzar.vercel.app",
-      githubUrl: "https://github.com/Mohammed-Aljazzar",
-    },
-  ];
+  // Filter projects marked with isFeatured (up to 3 for the showcase, fallback to default if none)
+  const featuredOnly = liveProjects.filter((p: any) => p.isFeatured && !p.isHidden);
+  const dynamicFeaturedList = featuredOnly.length > 0 ? featuredOnly.slice(0, 3) : liveProjects.filter((p: any) => !p.isHidden).slice(0, 3);
 
-  const activeFeatured = showcaseProjects[featuredIndex] || showcaseProjects[2];
+  useEffect(() => {
+    if (featuredIndex >= dynamicFeaturedList.length && dynamicFeaturedList.length > 0) {
+      setFeaturedIndex(0);
+    }
+  }, [dynamicFeaturedList.length, featuredIndex]);
+
+  const showcaseProjects = dynamicFeaturedList.map((p: any, idx: number) => {
+    const categoryBadge = p.category === "erp" ? "ERP" : p.category === "backend" ? "BACKEND" : p.category === "frontend" ? "FRONTEND" : "UI/UX";
+    const categoryNameAr = p.category === "erp" ? "أنظمة ERP وأتمتة" : p.category === "backend" ? "أنظمة سحابية وخلفية" : p.category === "frontend" ? "تطوير فرونت إند وويب" : "تصميم واجهات وتجربة UI/UX";
+    const categoryNameEn = p.category === "erp" ? "ERP & Automation" : p.category === "backend" ? "Cloud & Backend" : p.category === "frontend" ? "Frontend & Web Apps" : "UI/UX & Product Design";
+    const tagsArr = Array.isArray(p.techStack) ? p.techStack : (typeof p.techStack === "string" ? p.techStack.split(",").map((s: string) => s.trim()) : []);
+
+    return {
+      id: p.id || p.slug,
+      slug: p.slug || p.id,
+      category: p.projectTypeAr || categoryNameAr,
+      categoryEn: p.projectTypeEn || categoryNameEn,
+      categoryBadge,
+      categoryKey: p.category,
+      year: p.year || "2024",
+      featuredBadge: `FEATURED ${categoryBadge} • 0${idx + 1}`,
+      titleAr: p.titleAr,
+      titleEn: p.titleEn,
+      descAr: p.summaryAr,
+      descEn: p.summaryEn,
+      tags: tagsArr,
+      role: (language === "ar" ? p.roleAr : p.roleEn) || (p.category === "erp" ? "Lead ERP Architect" : "Lead Engineer"),
+      coreStack: tagsArr.slice(0, 4).join(" • ") || "Full-Stack",
+      image: p.coverImage || "/assets/images/projects/erp-smart-service.jpg",
+      liveUrl: p.liveDemoUrl || p.githubUrl,
+      githubUrl: p.githubUrl,
+    };
+  });
+
+  const activeFeatured = showcaseProjects[featuredIndex] || showcaseProjects[0] || {
+    id: "smart-service-management",
+    slug: "smart-service-management",
+    category: "أنظمة ERP وأتمتة",
+    categoryEn: "ERP & Automation",
+    categoryBadge: "ERP",
+    categoryKey: "erp",
+    year: "2024",
+    featuredBadge: "FEATURED ERP • 01",
+    titleAr: "نظام إدارة الخدمات الذكي",
+    titleEn: "Smart Service Management System",
+    descAr: "نظام متكامل لإدارة أوامر العمل، الصيانة، الفوترة وقطع الغيار مبني على Frappe و ERPNext.",
+    descEn: "Integrated service management platform for work orders, maintenance, billing, and parts built on Frappe & ERPNext.",
+    tags: ["Frappe Framework", "ERPNext", "Python", "JavaScript", "MariaDB", "REST APIs"],
+    role: "Lead ERP Architect",
+    coreStack: "Frappe • ERPNext • Python • MariaDB",
+    image: "/assets/images/projects/erp-smart-service.jpg",
+    liveUrl: "https://github.com/Mohammed-Aljazzar/Smart-Service-Management-By-Frappe",
+    githubUrl: "https://github.com/Mohammed-Aljazzar/Smart-Service-Management-By-Frappe",
+  };
+
   const filteredShowcaseProjects = activeCategory === "all"
     ? showcaseProjects
     : showcaseProjects.filter((p) => p.categoryKey === activeCategory);
 
-  const featuredProject = (initialData.projects.find((p) => p.isFeatured) || initialData.projects[0]) as any;
-  const selectedProjects = initialData.projects
-    .filter((p) => activeCategory === "all" || p.category === activeCategory)
+  const featuredProject = (liveProjects.find((p: any) => p.isFeatured) || liveProjects[0]) as any;
+  const selectedProjects = liveProjects
+    .filter((p: any) => (activeCategory === "all" || p.category === activeCategory) && !p.isHidden)
     .slice(0, 6) as any[];
 
-  const typewriterPhrases = language === "ar" ? [
-    "مهندس أنظمة ERP معتمد رسمياً من Odoo S.A.",
-    "مطور تطبيقات Frappe Framework و ERPNext المؤسسية",
-    "مهندس واجهات خلفية بـ Python و Django و REST APIs",
-    "مهندس فرونت إند وتطبيقات Next.js و React الحديثة",
-    "مصمم واجهات وتجربة المستخدم (UI/UX) في فيجما",
-    "مدرب تقني وموجه لأكثر من 1,500 مهندس ومطور",
-  ] : [
-    "Official Odoo S.A. Certified ERP Developer",
-    "Frappe Framework & ERPNext Enterprise Specialist",
-    "Python, Django & High-Throughput RESTful APIs",
-    "Modern Next.js & React Full-Stack Engineer",
-    "UI/UX Product Designer & Figma Design Systems",
-    "Technical Mentor to 1,500+ Next-Gen Developers",
-  ];
+  // Dynamic Typewriter phrases from profileData or fallback
+  const customHeroTitlesAr = Array.isArray(config.heroTitlesAr) && config.heroTitlesAr.length > 0
+    ? config.heroTitlesAr
+    : [
+        "مهندس أنظمة ERP معتمد رسمياً من Odoo S.A.",
+        "مطور تطبيقات Frappe Framework و ERPNext المؤسسية",
+        "مهندس واجهات خلفية بـ Python و Django و REST APIs",
+        "مهندس فرونت إند وتطبيقات Next.js و React الحديثة",
+        "مصمم واجهات وتجربة المستخدم (UI/UX) في فيجما",
+        "مدرب تقني وموجه لأكثر من 1,500 مهندس ومطور",
+      ];
+
+  const customHeroTitlesEn = Array.isArray(config.heroTitlesEn) && config.heroTitlesEn.length > 0
+    ? config.heroTitlesEn
+    : [
+        "Official Odoo S.A. Certified ERP Developer",
+        "Frappe Framework & ERPNext Enterprise Specialist",
+        "Python, Django & High-Throughput RESTful APIs",
+        "Modern Next.js & React Full-Stack Engineer",
+        "UI/UX Product Designer & Figma Design Systems",
+        "Technical Mentor to 1,500+ Next-Gen Developers",
+      ];
+
+  const typewriterPhrases = language === "ar" ? customHeroTitlesAr : customHeroTitlesEn;
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(config.email || "m.i.aljazzar19@gmail.com");
@@ -411,21 +430,31 @@ export default function HomePage() {
               <motion.div variants={heroItem} className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
                 <motion.div
                   whileHover={{ scale: 1.02 }}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50/90 dark:bg-teal-950/70 border border-teal-200/80 dark:border-teal-800 text-teal-800 dark:text-teal-300 text-xs font-semibold shadow-xs backdrop-blur-md"
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold shadow-xs backdrop-blur-md ${
+                    config.isAvailable !== false
+                      ? "bg-teal-50/90 dark:bg-teal-950/70 border-teal-200/80 dark:border-teal-800 text-teal-800 dark:text-teal-300"
+                      : "bg-slate-100/90 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                  }`}
                 >
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-500" />
+                    {config.isAvailable !== false && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
+                    )}
+                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${config.isAvailable !== false ? "bg-teal-500" : "bg-slate-400"}`} />
                   </span>
-                  <span>{language === "ar" ? config.availabilityStatusAr : config.availabilityStatusEn}</span>
+                  <span>
+                    {config.isAvailable !== false
+                      ? (language === "ar" ? config.availabilityStatusAr || "متاح للعمل والتعاقد" : config.availabilityStatusEn || "Available for Work")
+                      : (language === "ar" ? "غير متاح حالياً" : "Currently Unavailable")}
+                  </span>
                 </motion.div>
 
                 <motion.div
                   whileHover={{ scale: 1.02 }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-semibold backdrop-blur-md"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-semibold backdrop-blur-md max-w-full"
                 >
-                  <Cpu className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                  <span>{language === "ar" ? "مهندس برمجيات وأنظمة ERP" : "Software & ERP Systems Engineer"}</span>
+                  <Cpu className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <span className="truncate">{language === "ar" ? (config.titleAr || "مهندس برمجيات وأنظمة ERP") : (config.titleEn || "Software & ERP Systems Engineer")}</span>
                 </motion.div>
               </motion.div>
 
@@ -467,102 +496,132 @@ export default function HomePage() {
                   <Arrow className="w-4 h-4 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
                 </Link>
 
-                {/* 2. Secondary Button: Download CV */}
+                {/* 2. Secondary Button: Direct Download CV */}
                 <a
-                  href={language === "ar" ? config.cvUrlAr || "/assets/cv/Mohammed_Aljazzar_CV_AR.pdf" : config.cvUrlEn || "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf"}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`/api/profile/cv?lang=${language}`}
+                  download={language === "ar" ? "Mohammed_Aljazzar_CV_AR.pdf" : "Mohammed_Aljazzar_CV_EN.pdf"}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/90 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 border border-slate-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm transition-all duration-300 shadow-xs group"
                 >
-                  <Download className="w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform" />
+                  <Download className="w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform group-hover:translate-y-0.5" />
                   <span>{language === "ar" ? "تحميل السيرة الذاتية" : "Download Resume (CV)"}</span>
                 </a>
               </motion.div>
 
-              {/* Direct Quick Contact & Social Channels (Email, LinkedIn, WhatsApp, GitHub, X) */}
+              {/* Direct Quick Contact & Social Channels (WhatsApp, LinkedIn, Instagram, Facebook, X, Behance, GitHub, Email) */}
               <motion.div variants={heroItem} className="pt-2 sm:pt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4">
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
                   {language === "ar" ? "قنوات التواصل المباشر:" : "Direct Channels:"}
                 </span>
 
-                <div className="flex items-center gap-2.5 sm:gap-2">
-                  {/* 1. Email */}
-                  <a
-                    href="mailto:m.i.aljazzar19@gmail.com"
-                    className="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-500/50 hover:bg-teal-50/50 dark:hover:bg-teal-950/40 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 group"
-                    title="m.i.aljazzar19@gmail.com"
-                    aria-label="Email"
-                  >
-                    <Mail className="w-5 h-5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:scale-110" />
-                    <span className="absolute -top-8.5 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 px-2 py-0.5 text-[10px] font-mono font-medium rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md whitespace-nowrap z-30">
-                      Email
-                    </span>
-                  </a>
-
-                  {/* 2. LinkedIn */}
-                  <a
-                    href="https://www.linkedin.com/in/mohammed-aljazzar/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-[#0A66C2] hover:border-[#0A66C2]/50 hover:bg-[#0A66C2]/10 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 group"
-                    title="LinkedIn"
-                    aria-label="LinkedIn"
-                  >
-                    <Linkedin className="w-5 h-5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:scale-110" />
-                    <span className="absolute -top-8.5 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 px-2 py-0.5 text-[10px] font-mono font-medium rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md whitespace-nowrap z-30">
-                      LinkedIn
-                    </span>
-                  </a>
-
-                  {/* 3. WhatsApp */}
-                  <a
-                    href="https://wa.me/970598048284"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-500/50 hover:bg-teal-500/10 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 group"
-                    title="+970 59 804 8284"
-                    aria-label="WhatsApp"
-                  >
-                    <svg className="w-5 h-5 sm:w-4 sm:h-4 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
-                      <path d="M17.472 14.382c-.301-.15-1.782-.879-2.058-.98-.276-.1-.476-.15-.677.15-.2.3-.777.98-.952 1.18-.176.2-.351.226-.652.076-.301-.15-1.27-.468-2.42-1.493-.895-.798-1.5-1.784-1.675-2.084-.176-.3-.019-.462.132-.612.136-.135.301-.35.452-.526.15-.175.2-.3.301-.5.1-.2.05-.375-.025-.526-.075-.15-.677-1.632-.927-2.235-.243-.587-.49-.508-.677-.518-.175-.008-.376-.01-.577-.01-.2 0-.526.075-.802.375-.276.3-1.053 1.03-1.053 2.511 0 1.48 1.078 2.91 1.228 3.111.15.2 2.122 3.24 5.14 4.544.718.31 1.278.496 1.716.635.722.23 1.378.197 1.897.12.578-.088 1.782-.728 2.033-1.431.25-.703.25-1.306.175-1.431-.075-.125-.276-.2-.577-.35zM12.04 2C6.505 2 2.02 6.485 2.02 12.02c0 1.91.537 3.69 1.47 5.215L2.04 22l4.908-1.412a10.007 10.007 0 0 0 5.092 1.432c5.535 0 10.02-4.485 10.02-10.02C22.06 6.485 17.575 2 12.04 2zm0 18.258a8.214 8.214 0 0 1-4.22-1.163l-.303-.18-3.136.903.9-3.056-.197-.314a8.22 8.22 0 0 1-1.264-4.428c0-4.542 3.696-8.238 8.22-8.238 4.524 0 8.22 3.696 8.22 8.238 0 4.542-3.696 8.238-8.22 8.238z" />
-                    </svg>
-                    <span className="absolute -top-8.5 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 px-2 py-0.5 text-[10px] font-mono font-medium rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md whitespace-nowrap z-30">
-                      WhatsApp
-                    </span>
-                  </a>
-
-                  {/* 4. GitHub */}
-                  <a
-                    href="https://github.com/Mohammed-Aljazzar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 group"
-                    title="GitHub"
-                    aria-label="GitHub"
-                  >
-                    <Github className="w-5 h-5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:scale-110" />
-                    <span className="absolute -top-8.5 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 px-2 py-0.5 text-[10px] font-mono font-medium rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md whitespace-nowrap z-30">
-                      GitHub
-                    </span>
-                  </a>
-
-                  {/* 5. X Platform (Twitter) */}
-                  <a
-                    href="https://x.com/moh_aljazzar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 group"
-                    title="X (@moh_aljazzar)"
-                    aria-label="X"
-                  >
-                    <svg className="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                    <span className="absolute -top-8.5 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 px-2 py-0.5 text-[10px] font-mono font-medium rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md whitespace-nowrap z-30">
-                      X (Twitter)
-                    </span>
-                  </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    {
+                      key: "whatsapp",
+                      label: "WhatsApp",
+                      title: config.phone || "WhatsApp",
+                      href: socialLinksMap.whatsapp,
+                      isExternal: true,
+                      hoverCls: "hover:text-emerald-500 dark:hover:text-emerald-400 hover:border-emerald-500/50 hover:bg-emerald-500/10",
+                      icon: <MessageCircle className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />,
+                    },
+                    {
+                      key: "linkedin",
+                      label: "LinkedIn",
+                      title: "LinkedIn",
+                      href: socialLinksMap.linkedin,
+                      isExternal: true,
+                      hoverCls: "hover:text-[#0A66C2] hover:border-[#0A66C2]/50 hover:bg-[#0A66C2]/10",
+                      icon: <Linkedin className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />,
+                    },
+                    {
+                      key: "instagram",
+                      label: "Instagram",
+                      title: "Instagram",
+                      href: socialLinksMap.instagram,
+                      isExternal: true,
+                      hoverCls: "hover:text-pink-500 hover:border-pink-500/50 hover:bg-pink-500/10",
+                      icon: (
+                        <svg className="w-4 h-4 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
+                          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      key: "facebook",
+                      label: "Facebook",
+                      title: "Facebook",
+                      href: socialLinksMap.facebook,
+                      isExternal: true,
+                      hoverCls: "hover:text-blue-600 hover:border-blue-600/50 hover:bg-blue-600/10",
+                      icon: (
+                        <svg className="w-4 h-4 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
+                          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      key: "x",
+                      label: "X (Twitter)",
+                      title: "X (Twitter)",
+                      href: socialLinksMap.x,
+                      isExternal: true,
+                      hoverCls: "hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800",
+                      icon: (
+                        <svg className="w-3.5 h-3.5 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
+                          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      key: "behance",
+                      label: "Behance",
+                      title: "Behance",
+                      href: socialLinksMap.behance,
+                      isExternal: true,
+                      hoverCls: "hover:text-[#0057ff] hover:border-[#0057ff]/50 hover:bg-[#0057ff]/10",
+                      icon: (
+                        <svg className="w-4 h-4 fill-current transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24">
+                          <path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-4.084 0-5.625-3.301-5.625-6.491 0-3.172 1.636-6.509 5.571-6.509 3.583 0 5.177 2.651 5.177 5.768 0 .548-.048.98-.069 1.151h-8.088c.08 1.488.75 3.195 2.871 3.195 1.439 0 2.457-.68 2.846-1.614h2.418zm-5.061-5.466c-.056-1.189-.588-2.316-2.28-2.316-1.691 0-2.316 1.127-2.427 2.316h4.707zm-11.665-6.534h6.059c1.996 0 3.844.757 3.844 3.084 0 1.401-.844 2.399-1.921 2.784 1.484.444 2.222 1.669 2.222 3.262 0 2.531-2.043 3.87-4.148 3.87h-6.056v-13zm3.177 5.161h2.247c1.036 0 1.954-.45 1.954-1.464 0-1.077-.853-1.442-1.899-1.442h-2.302v2.906zm0 5.342h2.519c1.233 0 2.197-.478 2.197-1.637 0-1.184-.964-1.636-2.197-1.636h-2.519v3.273z" />
+                        </svg>
+                      ),
+                    },
+                    {
+                      key: "github",
+                      label: "GitHub",
+                      title: "GitHub",
+                      href: socialLinksMap.github,
+                      isExternal: true,
+                      hoverCls: "hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-800",
+                      icon: <Github className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />,
+                    },
+                    {
+                      key: "email",
+                      label: "Email",
+                      title: config.email || "Email",
+                      href: config.email ? `mailto:${config.email}` : socialLinksMap.email,
+                      isExternal: false,
+                      hoverCls: "hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-500/50 hover:bg-teal-50/50 dark:hover:bg-teal-950/40",
+                      icon: <Mail className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />,
+                    },
+                  ]
+                    .filter((ch) => heroChannels.includes(ch.key) && Boolean(ch.href))
+                    .map((ch) => (
+                      <a
+                        key={ch.key}
+                        href={ch.href}
+                        target={ch.isExternal ? "_blank" : undefined}
+                        rel={ch.isExternal ? "noopener noreferrer" : undefined}
+                        className={`relative flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-200 group ${ch.hoverCls}`}
+                        title={ch.title}
+                        aria-label={ch.label}
+                      >
+                        {ch.icon}
+                        <span className="absolute -top-8.5 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 px-2 py-0.5 text-[10px] font-mono font-medium rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-md whitespace-nowrap z-30">
+                          {ch.label}
+                        </span>
+                      </a>
+                    ))}
                 </div>
               </motion.div>
             </motion.div>
@@ -576,10 +635,11 @@ export default function HomePage() {
                 className="relative w-full max-w-[315px] sm:max-w-[360px] lg:max-w-[420px] xl:max-w-[440px] aspect-[4/5] sm:h-[30rem] lg:h-[33rem] xl:h-[34rem] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group"
               >
                 <Image
-                  src={config.avatarUrl}
+                  src={config.avatarUrl || "/assets/images/mohammed-aljazzar.jpg"}
                   alt={language === "ar" ? config.nameAr : config.nameEn}
                   fill
                   priority
+                  unoptimized
                   className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                   sizes="(max-width: 768px) 100vw, 480px"
                 />
@@ -828,6 +888,7 @@ export default function HomePage() {
                   src={activeFeatured.image}
                   alt={language === "ar" ? activeFeatured.titleAr : activeFeatured.titleEn}
                   fill
+                  unoptimized
                   className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
                   sizes="(max-width: 1200px) 100vw, 600px"
                 />
@@ -869,6 +930,7 @@ export default function HomePage() {
                         src={project.image}
                         alt={language === "ar" ? project.titleAr : project.titleEn}
                         fill
+                        unoptimized
                         className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                         sizes="(max-width: 768px) 100vw, 400px"
                       />
@@ -1350,7 +1412,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto lg:w-full">
                 {/* 1. Primary Action Button (Start Conversation / ابدأ محادثة) */}
                 <a
-                  href="https://wa.me/970598048284"
+                  href={socialLinksMap.whatsapp || "https://wa.me/970598048284"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 text-white font-bold text-sm shadow-md hover:shadow-teal-500/25 transition-all duration-200 group text-center hover:-translate-y-0.5 whitespace-nowrap"
@@ -1361,7 +1423,7 @@ export default function HomePage() {
 
                 {/* 2. Secondary Action Button (Send Email / أرسل بريداً) */}
                 <a
-                  href="mailto:m.i.aljazzar19@gmail.com"
+                  href={`mailto:${config.email || "m.i.aljazzar19@gmail.com"}`}
                   className="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-teal-500 dark:hover:border-teal-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-bold text-sm shadow-2xs hover:shadow-sm transition-all duration-200 group text-center whitespace-nowrap"
                 >
                   <Mail className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors" />

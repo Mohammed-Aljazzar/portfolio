@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { initialData } from "@/lib/initialData";
+import { useProfile } from "@/hooks/useProfile";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/common/ScrollReveal";
 import {
   Sparkles, Layers, Server, Layout, Palette, GraduationCap, Award,
@@ -18,10 +19,9 @@ export default function AboutPage() {
   const [activeTab, setActiveTab] = useState<"erp" | "backend" | "frontend" | "uiux">("erp");
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const config = initialData.config;
+  const { config, socialLinks, certifications: certs } = useProfile();
   const skills = initialData.skills;
   const edu = initialData.education[0];
-  const certs = initialData.certifications;
 
   // Telemetry gauge percentages for skills (aligned with Home page)
   const skillGauges: Record<string, number> = {
@@ -141,10 +141,11 @@ export default function AboutPage() {
           <ScrollReveal className="lg:col-span-5 space-y-6 flex flex-col items-center lg:items-start" direction="left">
             <div className="relative w-full max-w-[315px] sm:max-w-[360px] lg:max-w-[420px] aspect-[4/5] sm:h-[28rem] lg:h-[31rem] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group">
               <Image
-                src={config.avatarUrl}
+                src={config.aboutAvatarUrl || config.avatarUrl || "/assets/images/mohammed-aljazzar.jpg"}
                 alt={language === "ar" ? config.nameAr : config.nameEn}
                 fill
                 priority
+                unoptimized
                 className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 sizes="(max-width: 768px) 100vw, 450px"
               />
@@ -170,8 +171,9 @@ export default function AboutPage() {
                 {t.aboutPage.journeyTitle}
               </h3>
               
+              {/* Bio / Journey Overview */}
               <div className="space-y-4 text-xs sm:text-[14px] text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-                <p>{t.aboutPage.journeyP1}</p>
+                <p>{language === "ar" ? (config.bioAr || t.aboutPage.journeyP1) : (config.bioEn || t.aboutPage.journeyP1)}</p>
                 <p>{t.aboutPage.journeyP2}</p>
                 <p>{t.aboutPage.journeyP3}</p>
               </div>
@@ -180,9 +182,8 @@ export default function AboutPage() {
               <div className="pt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800/80">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <a
-                    href="/assets/cv/Mohammed_Aljazzar_CV_AR.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/api/profile/cv?lang=ar"
+                    download="Mohammed_Aljazzar_CV_AR.pdf"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs hover:shadow-md transition-all group"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -190,9 +191,8 @@ export default function AboutPage() {
                   </a>
 
                   <a
-                    href="/assets/cv/Mohammed_Aljazzar_CV_EN.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/api/profile/cv?lang=en"
+                    download="Mohammed_Aljazzar_CV_EN.pdf"
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 shadow-xs transition-all"
                   >
                     <Download className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
@@ -404,27 +404,64 @@ export default function AboutPage() {
         </ScrollReveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-          {certs.map((cert) => (
-            <div
-              key={cert.id}
-              className="group p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 hover:border-teal-500/30 dark:hover:border-teal-500/30 hover:shadow-sm transition-all duration-200 text-start flex flex-col justify-between gap-3.5"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
-                  <span className="font-semibold text-teal-600 dark:text-teal-400">
-                    {language === "ar" ? cert.issuerAr : cert.issuerEn}
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
-                    {language === "ar" ? cert.dateAr : cert.dateEn}
-                  </span>
+          {certs.map((cert: any) => {
+            const rawUrl = String(cert.credentialUrl || cert.certificateUrl || cert.url || "").trim();
+            const safeUrl =
+              rawUrl && !/^(javascript|data|vbscript):/i.test(rawUrl)
+                ? /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("/")
+                  ? rawUrl
+                  : `https://${rawUrl}`
+                : null;
+
+            const cardContent = (
+              <>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
+                    <span className="font-semibold text-teal-600 dark:text-teal-400">
+                      {language === "ar" ? cert.issuerAr : cert.issuerEn}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                      {language === "ar" ? cert.dateAr : cert.dateEn}
+                    </span>
+                  </div>
+
+                  <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                    {language === "ar" ? cert.titleAr : cert.titleEn}
+                  </h3>
                 </div>
 
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                  {language === "ar" ? cert.titleAr : cert.titleEn}
-                </h3>
+                {safeUrl && (
+                  <div className="flex items-center justify-end gap-1.5 text-[11px] font-medium text-teal-600 dark:text-teal-400 pt-1">
+                    <span>{language === "ar" ? "عرض الشهادة عبر الإنترنت" : "View Credential Online"}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                )}
+              </>
+            );
+
+            if (safeUrl) {
+              return (
+                <a
+                  key={cert.id}
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 hover:border-teal-500/40 dark:hover:border-teal-500/40 hover:shadow-md transition-all duration-200 text-start flex flex-col justify-between gap-3.5 cursor-pointer"
+                >
+                  {cardContent}
+                </a>
+              );
+            }
+
+            return (
+              <div
+                key={cert.id}
+                className="group p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 hover:border-teal-500/30 dark:hover:border-teal-500/30 hover:shadow-sm transition-all duration-200 text-start flex flex-col justify-between gap-3.5"
+              >
+                {cardContent}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -469,7 +506,7 @@ export default function AboutPage() {
             <div className="w-full lg:w-64 shrink-0 flex flex-col items-stretch sm:items-start lg:items-stretch space-y-3">
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto lg:w-full">
                 <a
-                  href="https://wa.me/970598048284"
+                  href={socialLinks.whatsapp || "https://wa.me/970598048284"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 text-white font-bold text-sm shadow-md hover:shadow-teal-500/25 transition-all duration-200 group text-center hover:-translate-y-0.5 whitespace-nowrap"
@@ -479,7 +516,7 @@ export default function AboutPage() {
                 </a>
 
                 <a
-                  href="mailto:m.i.aljazzar19@gmail.com"
+                  href={`mailto:${config.email || "m.i.aljazzar19@gmail.com"}`}
                   className="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-teal-500 dark:hover:border-teal-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-bold text-sm shadow-2xs hover:shadow-sm transition-all duration-200 group text-center whitespace-nowrap"
                 >
                   <Mail className="w-4 h-4 text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors" />

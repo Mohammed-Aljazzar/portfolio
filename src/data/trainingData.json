@@ -5,9 +5,9 @@
     "periodAr": "ديسمبر 2025 – الآن",
     "periodEn": "December 2025 – Present",
     "methodologyAr": "منهجية تدريب قائمة على المشاريع",
-    "methodologyEn": "Project-Based Training Methodology",
+    "methodologyEn": "Project-based training methodology",
     "philosophyAr": "أؤمن بأن التعليم التقني الحقيقي يقوم على التجربة العملية المباشرة وبناء المشاريع الواقعية (Project-Based Learning). لا أكتفي بشرح المفاهيم النظرية، بل أقود المتدربين عبر رحلة تبدأ من كتابة السطر الأول وحتى نشر التطبيقات الجاهزة للإنتاج، مع تزويدهم بالمهارات العملية والجاهزية لدخول سوق العمل والعمل الحر. ",
-    "philosophyEn": "I believe that true technical education is based on hands-on experience and the development of real-world projects (Project-Based Learning). I do not merely explain theoretical concepts; rather, I guide trainees through a journey that begins with writing the first line of code and culminates in deploying production-ready applications, equipping them with practical skills and preparing them to enter the job market and pursue freelancing.",
+    "philosophyEn": "I believe that true technical education is based on direct hands‑on experience and building real‑world projects (Project‑Based Learning). I do not stop at explaining theoretical concepts; I guide trainees through a journey that starts with writing the first line of code and continues to deploying production‑ready applications, equipping them with practical skills and readiness to enter the job market and freelance work.",
     "stats": {
       "programsCount": 6,
       "workshopsCount": 7,
@@ -17,22 +17,28 @@
     },
     "trainerPhotos": [
       {
-        "id": "photo-1",
-        "src": "/assets/images/training/trainer-1.png",
-        "captionAr": "المهندس محمد الجزار — مدرب ومحاضر تقني معتمد",
-        "captionEn": "Eng. Mohammed Aljazzar — Certified Technical Instructor"
+        "id": "photo-1795691468552",
+        "src": "/uploads/training/__________________1795691458960.png",
+        "captionAr": "تقديم ورشة بمجال الذكاء الاصطناعي عن هندسة الأوامر",
+        "captionEn": "Presenting Workshop Bmjal Artificial Intelligence An Hndsa AlAwamr"
       },
       {
-        "id": "photo-2",
-        "src": "/assets/images/training/trainer-2.png",
-        "captionAr": "تقديم الورش التقنية والتدريب العملي المباشر",
-        "captionEn": "Delivering hands-on technical workshops & training"
+        "id": "photo-1796122524400",
+        "src": "/uploads/6acbd978-5f79-47a6-99e5-b790e7464937_1796122482995.png",
+        "captionAr": "ورشة عمل عن السيرة الذاتية وخطاب التقديم للمؤسسات الدولية",
+        "captionEn": ""
       },
       {
-        "id": "photo-3",
-        "src": "/assets/images/training/trainer-3.jpg",
-        "captionAr": "تمكين الكفاءات وتوجيه المتدربين نحو سوق العمل",
-        "captionEn": "Empowering tech talent & career mentorship"
+        "id": "photo-1796123176683",
+        "src": "/api/media/uploads/3afd8169-e0a7-434f-98cf-2721f4a9c096_1796123153023.png",
+        "captionAr": "تقديم ورشة عمل عن مهارات الحاسوب",
+        "captionEn": "Conducting a workshop on computer skills"
+      },
+      {
+        "id": "photo-1796124369228",
+        "src": "/api/media/uploads/a1b89059-19e3-46d9-975a-b1cda88a8245_1796124367100.png",
+        "captionAr": "تقديم دورة صناعة الفيديوهات بالAI",
+        "captionEn": "Offering a course on AI video production"
       }
     ]
   },

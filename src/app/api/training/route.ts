@@ -37,7 +37,16 @@ function getSavedData() {
 
 export async function GET() {
   const data = getSavedData();
-  return NextResponse.json({ success: true, data });
+  return NextResponse.json(
+    { success: true, data },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+        Pragma: "no-cache",
+        Expires: "0"
+      }
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {

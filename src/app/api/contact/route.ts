@@ -1,34 +1,254 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import fs from "fs";
+import path from "path";
+import type { ContactMessageItem } from "@/lib/types";
+import { getSavedProfile } from "@/app/api/profile/route";
+import {
+  getServerEmailSettings,
+  isEmailConfigured,
+  sendEmailMessage,
+  buildContactNotificationEmail,
+} from "@/lib/email/emailConfig";
 
-export async function POST(request: Request) {
+const DATA_FILE_PATH = path.join(process.cwd(), "src/data/contactData.json");
+
+const REQUEST_TYPE_LABELS: Record<string, { ar: string; en: string }> = {
+  erp: { ar: "تطوير أنظمة ERP (Odoo / Frappe / ERPNext)", en: "ERP Systems (Odoo / Frappe / ERPNext)" },
+  backend: { ar: "منصة ويب متكاملة (Full-Stack & APIs)", en: "Full-Stack Web Platform & APIs" },
+  uiux: { ar: "تصميم واجهات وتجربة المستخدم (UI/UX & Figma)", en: "UI/UX Design & Figma" },
+  training: { ar: "برنامج تدريبي أو ورشة عمل تقنية", en: "Technical Training & Workshops" },
+  consulting: { ar: "استشارة تقنية أو تعاقد عن بُعد", en: "Technical Consulting & Remote Contract" },
+  other: { ar: "موضوع عام / استفسار آخر", en: "General Inquiry" },
+};
+
+function readMessages(): ContactMessageItem[] {
+  try {
+    if (!fs.existsSync(DATA_FILE_PATH)) {
+      return [];
+    }
+    const raw = fs.readFileSync(DATA_FILE_PATH, "utf-8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.error("Failed reading contactData.json:", err);
+    return [];
+  }
+}
+
+function writeMessages(messages: ContactMessageItem[]): void {
+  const dir = path.dirname(DATA_FILE_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(messages, null, 2), "utf-8");
+}
+
+function resolveTypeLabel(typeKey: string, lang?: string): string {
+  const entry = REQUEST_TYPE_LABELS[typeKey];
+  if (!entry) return typeKey || REQUEST_TYPE_LABELS.other.ar;
+  return lang === "en" ? entry.en : entry.ar;
+}
+
+export async function GET() {
+  const messages = readMessages();
+  const profile = getSavedProfile();
+  const emailSettings = getServerEmailSettings();
+
+  return NextResponse.json(
+    {
+      success: true,
+      data: messages,
+      emailConfigured: isEmailConfigured(emailSettings),
+      targetEmail: emailSettings.notifyEmail || profile?.email || "m.i.aljazzar19@gmail.com",
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      },
+    }
+  );
+}
+
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, email, requestType, message } = body;
+    const name = String(body?.name || "").trim();
+    const email = String(body?.email || "").trim();
+    const phone = String(body?.phone || "").trim();
+    const requestType = String(body?.requestType || "other").trim();
+    const rawSubject = String(body?.subject || "").trim();
+    const message = String(body?.message || "").trim();
+    const lang = body?.lang === "en" ? "en" : "ar";
 
     if (!name || !email || !message) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { success: false, error: "يرجى تعبئة الاسم والبريد الإلكتروني وتفاصيل الرسالة." },
         { status: 400 }
       );
     }
 
-    // In-memory or database recording
-    console.log("New contact submission received:", {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { success: false, error: "صيغة البريد الإلكتروني غير صحيحة." },
+        { status: 400 }
+      );
+    }
+
+    const requestTypeLabel = resolveTypeLabel(requestType, "ar");
+    const newItem: ContactMessageItem = {
+      id: `req-${Date.now()}`,
       name,
       email,
+      ...(phone ? { phone } : {}),
+      subject: rawSubject || requestTypeLabel,
       requestType,
+      requestTypeLabel,
       message,
-      timestamp: new Date().toISOString(),
+      lang,
+      status: "unread",
+      createdAt: new Date().toISOString(),
+    };
+
+    // Send email notification to owner inbox
+    const profile = getSavedProfile();
+    const emailSettings = getServerEmailSettings();
+    const recipient = emailSettings.notifyEmail || profile?.email || "m.i.aljazzar19@gmail.com";
+    const emailPayload = buildContactNotificationEmail(newItem);
+
+    const emailResult = await sendEmailMessage({
+      to: recipient,
+      replyTo: email,
+      subject: emailPayload.subject,
+      text: emailPayload.text,
+      html: emailPayload.html,
     });
+
+    newItem.emailStatus = emailResult.status;
+    if (emailResult.error) {
+      newItem.emailError = emailResult.error;
+    }
+
+    const existing = readMessages();
+    const updated = [newItem, ...existing];
+    writeMessages(updated);
 
     return NextResponse.json({
       success: true,
-      message: "Message received successfully",
+      message: "تم استلام طلبك وحفظه بنجاح",
+      data: newItem,
+      emailStatus: emailResult.status,
+      emailError: emailResult.error,
     });
   } catch (err) {
+    console.error("Failed to process contact submission:", err);
     return NextResponse.json(
-      { error: "Failed to process message" },
+      { success: false, error: "حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى." },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const id = String(body?.id || "").trim();
+    if (!id) {
+      return NextResponse.json({ success: false, error: "Missing message id" }, { status: 400 });
+    }
+
+    const messages = readMessages();
+    const idx = messages.findIndex((m) => m.id === id);
+    if (idx === -1) {
+      return NextResponse.json({ success: false, error: "Message not found" }, { status: 404 });
+    }
+
+    const target = messages[idx];
+
+    // Reply via email directly from dashboard
+    if (body?.action === "reply") {
+      const replyMessage = String(body?.replyMessage || "").trim();
+      const replySubject =
+        String(body?.replySubject || "").trim() || `رد بخصوص: ${target.subject || target.requestTypeLabel || "استفسارك"}`;
+
+      if (!replyMessage) {
+        return NextResponse.json({ success: false, error: "يرجى كتابة نص الرد أولاً." }, { status: 400 });
+      }
+
+      const sendRes = await sendEmailMessage({
+        to: target.email,
+        subject: replySubject,
+        text: `مرحباً ${target.name},\n\n${replyMessage}\n\n---\nمع تحيات،\nم. محمد الجزار`,
+        html: `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.8;color:#0f172a;padding:20px;">
+          <p>مرحباً <strong>${target.name}</strong>،</p>
+          <div style="white-space:pre-line;background:#f8fafc;border:1px solid #e2e8f0;padding:16px;border-radius:12px;">${replyMessage.replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</div>
+          <p style="margin-top:16px;color:#475569;font-size:13px;">مع خالص التحيات،<br/><strong>م. محمد الجزار</strong></p>
+        </div>`,
+      });
+
+      if (sendRes.status !== "sent") {
+        return NextResponse.json(
+          {
+            success: false,
+            emailStatus: sendRes.status,
+            error: sendRes.error || "تعذر إرسال الرد عبر الخادم. يمكنك الرد عبر البريد الإلكتروني مباشرة.",
+          },
+          { status: 400 }
+        );
+      }
+
+      messages[idx] = {
+        ...target,
+        status: "replied",
+        adminReply: replyMessage,
+        repliedAt: new Date().toISOString(),
+      };
+      writeMessages(messages);
+      return NextResponse.json({ success: true, data: messages[idx] });
+    }
+
+    // Standard status update ("unread" | "read" | "replied")
+    const nextStatus = body?.status;
+    if (nextStatus === "unread" || nextStatus === "read" || nextStatus === "replied") {
+      messages[idx] = {
+        ...target,
+        status: nextStatus,
+        ...(nextStatus === "replied" && !target.repliedAt ? { repliedAt: new Date().toISOString() } : {}),
+      };
+      writeMessages(messages);
+      return NextResponse.json({ success: true, data: messages[idx] });
+    }
+
+    return NextResponse.json({ success: false, error: "Invalid update payload" }, { status: 400 });
+  } catch (err) {
+    console.error("Failed updating contact message:", err);
+    return NextResponse.json({ success: false, error: "Failed to update message" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const idFromQuery = request.nextUrl.searchParams.get("id");
+    let id = idFromQuery ? idFromQuery.trim() : "";
+    if (!id) {
+      try {
+        const body = await request.json();
+        id = String(body?.id || "").trim();
+      } catch {
+        // ignore empty body
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json({ success: false, error: "Missing message id" }, { status: 400 });
+    }
+
+    const messages = readMessages();
+    const filtered = messages.filter((m) => m.id !== id);
+    writeMessages(filtered);
+
+    return NextResponse.json({ success: true, data: filtered });
+  } catch (err) {
+    console.error("Failed deleting contact message:", err);
+    return NextResponse.json({ success: false, error: "Failed to delete message" }, { status: 500 });
   }
 }

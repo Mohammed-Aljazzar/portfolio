@@ -9,6 +9,8 @@ export interface SiteConfig {
   titleEn: string;
   bioAr: string;
   bioEn: string;
+  heroTitlesAr?: string[];
+  heroTitlesEn?: string[];
   availabilityStatusAr: string;
   availabilityStatusEn: string;
   isAvailable: boolean;
@@ -19,12 +21,16 @@ export interface SiteConfig {
   cvUrlAr: string;
   cvUrlEn: string;
   avatarUrl: string;
+  aboutAvatarUrl?: string;
   yearsOfExperience: number;
   completedProjects: number;
   trainingProgramsCount: number;
   workshopsCount: number;
   traineesCount: number;
   trainingHours: number;
+  socialLinks?: Record<string, string>;
+  heroChannels?: string[];
+  certifications?: CertificationItem[];
 }
 
 export interface Pillar {
@@ -186,8 +192,10 @@ export interface CertificationItem {
   issuerEn: string;
   dateAr: string;
   dateEn: string;
+  credentialUrl?: string;
   badge?: string;
-  categoryKey?: "erp_ai" | "web" | "uiux" | "mentorship";
+  categoryKey?: "erp_ai" | "web" | "uiux" | "mentorship" | string;
+  isHidden?: boolean;
 }
 
 export interface SocialLinkItem {
@@ -203,8 +211,16 @@ export interface ContactMessageItem {
   id: string;
   name: string;
   email: string;
+  phone?: string;
+  subject?: string;
   requestType: string;
+  requestTypeLabel?: string;
   message: string;
+  lang?: string;
   status: "unread" | "read" | "replied";
+  emailStatus?: "sent" | "failed" | "not_configured";
+  emailError?: string;
+  adminReply?: string;
+  repliedAt?: string;
   createdAt: string;
 }

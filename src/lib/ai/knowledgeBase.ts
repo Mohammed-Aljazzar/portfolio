@@ -152,6 +152,7 @@ function readDataJson(filename: string, fallback: any) {
 
 // Dynamic Data Fetchers - fully hydrated with live site files
 export function getLiveSiteData() {
+  const profileJson: any = readDataJson("profileData.json", initialData.config);
   const projects = readDataJson("projectsData.json", initialData.projects);
   const experiences = readDataJson("experienceData.json", initialData.engineeringExperiences);
   const trainingData = readDataJson("trainingData.json", {
@@ -169,6 +170,8 @@ export function getLiveSiteData() {
   const overview = trainingData.trainingOverview || initialData.trainingOverview;
 
   const getSocialUrl = (platform: string, fallbackUrl: string) => {
+    const mapUrl = profileJson?.socialLinks?.[platform.toLowerCase()];
+    if (mapUrl) return mapUrl;
     const found = initialData.socialLinks.find((s) => s.platform.toLowerCase() === platform.toLowerCase());
     return found?.url || fallbackUrl;
   };
@@ -179,28 +182,33 @@ export function getLiveSiteData() {
 
   return {
     profile: {
-      nameAr: initialData.config.nameAr || "محمد الجزار",
-      nameEn: initialData.config.nameEn || "Mohammed Aljazzar",
-      titleAr: initialData.config.titleAr || "مهندس برمجيات Full-Stack ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني",
-      titleEn: initialData.config.titleEn || "Full-Stack Software Engineer, ERP Developer, UI/UX Designer & Tech Trainer",
-      experienceYears: initialData.config.yearsOfExperience || 5,
-      locationAr: "غزة، فلسطين (متاح للعمل والتعاقد عن بُعد عالمياً)",
-      locationEn: "Gaza, Palestine (Available for Remote Work Globally)",
-      phone: "+970 59 804 8284",
-      email: initialData.config.email || "m.i.aljazzar19@gmail.com",
-      whatsappLink: "https://wa.me/970598048284",
+      nameAr: profileJson?.nameAr || initialData.config.nameAr || "محمد الجزار",
+      nameEn: profileJson?.nameEn || initialData.config.nameEn || "Mohammed Aljazzar",
+      titleAr: profileJson?.titleAr || initialData.config.titleAr || "مهندس برمجيات Full-Stack ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني",
+      titleEn: profileJson?.titleEn || initialData.config.titleEn || "Full-Stack Software Engineer, ERP Developer, UI/UX Designer & Tech Trainer",
+      experienceYears: profileJson?.yearsOfExperience ?? initialData.config.yearsOfExperience ?? 5,
+      locationAr: profileJson?.locationAr || "غزة، فلسطين (متاح للعمل والتعاقد عن بُعد عالمياً)",
+      locationEn: profileJson?.locationEn || "Gaza, Palestine (Available for Remote Work Globally)",
+      phone: profileJson?.phone || "+970 59 804 8284",
+      email: profileJson?.email || initialData.config.email || "m.i.aljazzar19@gmail.com",
+      whatsappLink: getSocialUrl("whatsapp", "https://wa.me/970598048284"),
       linkedin: getSocialUrl("linkedin", "https://www.linkedin.com/in/mohammed-aljazzar/"),
       github: getSocialUrl("github", "https://github.com/Mohammed-Aljazzar"),
       behance: getSocialUrl("behance", "https://behance.net/moh_aljazzar"),
-      cvUrlAr: "/assets/cv/Mohammed_Aljazzar_CV_AR.pdf",
-      cvUrlEn: "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf",
-      isAvailable: initialData.config.isAvailable !== false,
-      bioAr: initialData.config.bioAr,
-      bioEn: initialData.config.bioEn,
+      instagram: getSocialUrl("instagram", "https://instagram.com/moh_aljazzar"),
+      facebook: getSocialUrl("facebook", "https://facebook.com/mohammed.aljazzar"),
+      x: getSocialUrl("x", "https://x.com/moh_aljazzar"),
+      cvUrlAr: profileJson?.cvUrlAr || "/assets/cv/Mohammed_Aljazzar_CV_AR.pdf",
+      cvUrlEn: profileJson?.cvUrlEn || "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf",
+      isAvailable: profileJson?.isAvailable !== false,
+      bioAr: profileJson?.bioAr || initialData.config.bioAr,
+      bioEn: profileJson?.bioEn || initialData.config.bioEn,
+      heroTitlesAr: profileJson?.heroTitlesAr,
+      heroTitlesEn: profileJson?.heroTitlesEn,
       stats: {
-        completedProjects: activeProjects.length || initialData.config.completedProjects || 18,
-        trainingProgramsCount: activePrograms.length || initialData.config.trainingProgramsCount || 14,
-        workshopsCount: activeWorkshops.length || initialData.config.workshopsCount || 28,
+        completedProjects: activeProjects.length || profileJson?.completedProjects || initialData.config.completedProjects || 18,
+        trainingProgramsCount: activePrograms.length || profileJson?.trainingProgramsCount || initialData.config.trainingProgramsCount || 14,
+        workshopsCount: activeWorkshops.length || profileJson?.workshopsCount || initialData.config.workshopsCount || 28,
         traineesCount: calculatedTrainees > 0 ? calculatedTrainees : 650,
         trainingHours: overview?.stats?.trainingHours || 480
       }
@@ -213,7 +221,7 @@ export function getLiveSiteData() {
     partners: activePartners,
     trainingOverview: overview,
     education: initialData.education,
-    certifications: initialData.certifications,
+    certifications: (Array.isArray(profileJson?.certifications) ? profileJson.certifications : initialData.certifications).filter((c: any) => !c.isHidden),
     skills: initialData.skills
   };
 }

@@ -4,9 +4,11 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, MessageCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProfile } from "@/hooks/useProfile";
 
 export const FloatingActions: React.FC = () => {
   const { language, isRTL } = useLanguage();
+  const { socialLinks } = useProfile();
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -35,7 +37,8 @@ export const FloatingActions: React.FC = () => {
       : "Hello Eng. Mohammed Aljazzar, I visited your portfolio and would like to discuss a project / technical consultation."
   );
 
-  const whatsappUrl = `https://wa.me/970598048284?text=${whatsappMessage}`;
+  const baseWhatsapp = (socialLinks.whatsapp || "https://wa.me/970598048284").split("?")[0];
+  const whatsappUrl = `${baseWhatsapp}?text=${whatsappMessage}`;
 
   return (
     <div

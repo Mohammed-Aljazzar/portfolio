@@ -17,25 +17,25 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   className = "",
   delay = 0,
   direction = "up",
-  duration = 0.65,
+  duration = 0.5,
   once = true,
 }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once, margin: "-60px" });
+  const isInView = useInView(ref, { once, margin: "0px" });
 
   const directionOffset = {
-    up: { y: 30, opacity: 0, filter: "blur(3px)" },
-    down: { y: -30, opacity: 0, filter: "blur(3px)" },
-    left: { x: 30, opacity: 0, filter: "blur(3px)" },
-    right: { x: -30, opacity: 0, filter: "blur(3px)" },
-    none: { opacity: 0, filter: "blur(3px)" },
+    up: { y: 20, opacity: 0 },
+    down: { y: -20, opacity: 0 },
+    left: { x: 20, opacity: 0 },
+    right: { x: -20, opacity: 0 },
+    none: { opacity: 0 },
   };
 
   return (
     <motion.div
       ref={ref}
       initial={directionOffset[direction]}
-      animate={isInView ? { opacity: 1, x: 0, y: 0, filter: "blur(0px)" } : {}}
+      animate={isInView ? { opacity: 1, x: 0, y: 0 } : {}}
       transition={{
         duration,
         delay,
@@ -61,7 +61,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   staggerDelay = 0.08,
 }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const isInView = useInView(ref, { once: true, margin: "0px" });
 
   return (
     <motion.div

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { MonogramLogo } from "@/components/common/MonogramLogo";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useProfile } from "@/hooks/useProfile";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sun,
@@ -25,6 +26,7 @@ export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const { language, toggleLanguage, t, isRTL } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const { config } = useProfile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cvDropdownOpen, setCvDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -68,7 +70,7 @@ export const Navbar: React.FC = () => {
             <MonogramLogo size={36} />
             <div className="flex flex-col">
               <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                {language === "ar" ? "محمد الجزار" : "Mohammed Aljazzar"}
+                {language === "ar" ? (config.nameAr || "محمد الجزار") : (config.nameEn || "Mohammed Aljazzar")}
               </span>
               <span className="text-[10px] font-mono tracking-wider text-teal-600 dark:text-teal-400 font-medium">
                 Software &amp; ERP Engineer
@@ -231,18 +233,16 @@ export const Navbar: React.FC = () => {
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
                 <a
-                  href="/assets/cv/Mohammed_Aljazzar_CV_AR.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/api/profile/cv?lang=ar"
+                  download="Mohammed_Aljazzar_CV_AR.pdf"
                   className="flex items-center justify-between px-4 py-2 text-xs font-semibold rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300"
                 >
                   <span>{t.nav.cvArabic}</span>
                   <Download className="w-3.5 h-3.5" />
                 </a>
                 <a
-                  href="/assets/cv/Mohammed_Aljazzar_CV_EN.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/api/profile/cv?lang=en"
+                  download="Mohammed_Aljazzar_CV_EN.pdf"
                   className="flex items-center justify-between px-4 py-2 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300"
                 >
                   <span>{t.nav.cvEnglish}</span>

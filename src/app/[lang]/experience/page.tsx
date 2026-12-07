@@ -20,7 +20,10 @@ export default function ExperiencePage() {
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
-    fetch("/api/experience")
+    fetch("/api/experience", {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" }
+    })
       .then((res) => res.json())
       .then((res) => {
         if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
@@ -168,7 +171,10 @@ export default function ExperiencePage() {
                     {t.experiencePage.keyAchievements}
                   </h4>
                   <ul className="space-y-2.5 text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                    {(language === "ar" ? exp.highlightsAr : exp.highlightsEn).map((item, idx) => (
+                    {((language === "ar"
+                      ? (exp.highlightsAr && exp.highlightsAr.length > 0 ? exp.highlightsAr : exp.highlightsEn)
+                      : (exp.highlightsEn && exp.highlightsEn.length > 0 ? exp.highlightsEn : exp.highlightsAr)
+                    ) || []).map((item, idx) => (
                       <li key={idx} className="flex items-start gap-3">
                         <CheckCircle2 className="w-4 h-4 text-teal-500 shrink-0 mt-0.5" />
                         <span className="leading-relaxed">{item}</span>
@@ -260,7 +266,10 @@ export default function ExperiencePage() {
                   </div>
 
                   <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                    {(language === "ar" ? exp.highlightsAr : exp.highlightsEn).map((item, idx) => (
+                    {((language === "ar"
+                      ? (exp.highlightsAr && exp.highlightsAr.length > 0 ? exp.highlightsAr : exp.highlightsEn)
+                      : (exp.highlightsEn && exp.highlightsEn.length > 0 ? exp.highlightsEn : exp.highlightsAr)
+                    ) || []).map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-teal-500 shrink-0 mt-0.5" />
                         <span>{item}</span>

@@ -1,0 +1,158 @@
+{
+  "id": 1,
+  "nameAr": "محمد الجزار",
+  "nameEn": "Mohammed Aljazzar",
+  "titleAr": "مهندس برمجيات Full-Stack ومطور أنظمة ERP ومصمم UI/UX ومدرب تقني",
+  "titleEn": "Full-Stack Software Engineer, ERP Developer, UI/UX Designer & Tech Trainer",
+  "bioAr": "مهندس برمجيات يمتلك خبرة تمتد لـ 5 سنوات في بناء وتخصيص أنظمة الأعمال والأتمتة باستخدام Odoo (معتمد رسمياً من Odoo S.A.) وERPNext / Frappe، وتطوير الباك إند بـ Python & Django، والفرونت إند بـ React.js & Next.js، وتصميم تجارب المستخدم الرقمية بـ Figma. أجمع بين الرؤية الهندسية المعمارية وتجربة المستخدم السلسة، إلى جانب شغفي بنقل المعرفة والتدريب التقني التطبيقي.",
+  "bioEn": "Software engineer with 5 years of hands-on experience architecting business automation and ERP systems using Odoo (Officially Certified by Odoo S.A.) and ERPNext / Frappe Framework, robust backend engineering with Python & Django, modern frontend with React.js & Next.js, and human-centered UI/UX design with Figma. Dedicated to delivering high-impact technical systems and empowering learners through project-based technical training.",
+  "heroTitlesAr": [
+    "مهندس أنظمة ERP معتمد رسمياً من Odoo S.A.",
+    "مطور تطبيقات Frappe Framework و ERPNext المؤسسية",
+    "مهندس واجهات خلفية بـ Python و Django و REST APIs",
+    "مهندس فرونت إند وتطبيقات Next.js و React الحديثة",
+    "مصمم واجهات وتجربة المستخدم (UI/UX) في فيجما",
+    "مدرب تقني وموجه لأكثر من 1,500 مهندس ومطور"
+  ],
+  "heroTitlesEn": [
+    "Official Odoo S.A. Certified ERP Developer",
+    "Frappe Framework & ERPNext Enterprise Specialist",
+    "Python, Django & High-Throughput RESTful APIs",
+    "Modern Next.js & React Full-Stack Engineer",
+    "UI/UX Product Designer & Figma Design Systems",
+    "Technical Mentor to 1,500+ Next-Gen Developers"
+  ],
+  "availabilityStatusAr": "متاح للعمل والتعاقد",
+  "availabilityStatusEn": "Available for Work & Contracts",
+  "isAvailable": true,
+  "email": "m.i.aljazzar19@gmail.com",
+  "phone": "+970 59 804 8284",
+  "locationAr": "غزة، فلسطين (متاح للعمل عن بُعد عالمياً)",
+  "locationEn": "Gaza, Palestine (Available for Remote Work Globally)",
+  "cvUrlAr": "/assets/cv/Mohammed_Aljazzar_CV_AR.pdf",
+  "cvUrlEn": "/assets/cv/Mohammed_Aljazzar_CV_EN.pdf",
+  "avatarUrl": "/api/media/assets/images/75208fc3-9c9b-49f2-935a-0767125a93f4_1796123801173.png",
+  "yearsOfExperience": 5,
+  "completedProjects": 12,
+  "trainingProgramsCount": 6,
+  "workshopsCount": 7,
+  "traineesCount": 645,
+  "trainingHours": 480,
+  "socialLinks": {
+    "whatsapp": "https://wa.me/970598048284",
+    "linkedin": "https://www.linkedin.com/in/mohammed-aljazzar/",
+    "instagram": "https://instagram.com/moh_aljazzar",
+    "facebook": "https://facebook.com/mohammed.aljazzar",
+    "x": "https://x.com/moh_aljazzar",
+    "behance": "https://behance.net/moh_aljazzar",
+    "github": "https://github.com/Mohammed-Aljazzar",
+    "email": "mailto:m.i.aljazzar19@gmail.com"
+  },
+  "heroChannels": [
+    "whatsapp",
+    "linkedin",
+    "github"
+  ],
+  "certifications": [
+    {
+      "id": "cert-odoo",
+      "titleAr": "الشهادة الرسمية المعتمدة من شركة أودو (Official Odoo Certification)",
+      "titleEn": "Official Odoo Certified Developer",
+      "issuerAr": "شركة Odoo S.A. العالمية",
+      "issuerEn": "Odoo S.A.",
+      "dateAr": "أغسطس 2023",
+      "dateEn": "August 2023",
+      "badge": "Certified Odoo",
+      "categoryKey": "erp_ai"
+    },
+    {
+      "id": "cert-avatar-ai",
+      "titleAr": "من UI/UX إلى بناء التطبيقات بالذكاء الاصطناعي (From UI/UX to AI App Development)",
+      "titleEn": "From UI/UX to AI-Powered Application Development",
+      "issuerAr": "شركة Avatar",
+      "issuerEn": "Avatar Technologies",
+      "dateAr": "أكتوبر 2026",
+      "dateEn": "October 2026",
+      "badge": "Avatar Tech",
+      "categoryKey": "erp_ai"
+    },
+    {
+      "id": "cert-firasah-swiss",
+      "titleAr": "شهادة خبرة كمدرب تقني وذكاء اصطناعي",
+      "titleEn": "Technical & AI Trainer Experience Certificate",
+      "issuerAr": "جمعية فراسة السويسرية",
+      "issuerEn": "Firasah Swiss Association",
+      "dateAr": "نوفمبر 2026",
+      "dateEn": "November 2026",
+      "badge": "Firasah Swiss",
+      "categoryKey": "mentorship"
+    },
+    {
+      "id": "cert-uiux-gsg",
+      "titleAr": "دبلومة تصميم تجربة وواجهة المستخدم المتقدم (Advanced UI/UX Design Diploma)",
+      "titleEn": "Advanced UI/UX Design Professional Diploma",
+      "issuerAr": "Gaza Sky Geeks",
+      "issuerEn": "Gaza Sky Geeks",
+      "dateAr": "مايو – نوفمبر 2025",
+      "dateEn": "May – November 2025",
+      "badge": "Gaza Sky Geeks",
+      "categoryKey": "uiux"
+    },
+    {
+      "id": "cert-skillup-tot",
+      "titleAr": "شهادة إعداد وتأهيل مدرب دولي محترف (TOT)",
+      "titleEn": "Certified International Trainer (TOT)",
+      "issuerAr": "شركة SkillUp",
+      "issuerEn": "SkillUp",
+      "dateAr": "2025",
+      "dateEn": "2025",
+      "badge": "SkillUp",
+      "categoryKey": "mentorship"
+    },
+    {
+      "id": "cert-mcm-recommendation",
+      "titleAr": "شهادة توصية دولية وتقدير مهني",
+      "titleEn": "International Professional Recommendation Certificate",
+      "issuerAr": "شركة MCM الدولية",
+      "issuerEn": "MCM Global",
+      "dateAr": "2026",
+      "dateEn": "2026",
+      "badge": "MCM Global",
+      "categoryKey": "mentorship"
+    },
+    {
+      "id": "cert-django-gsg",
+      "titleAr": "برنامج تطوير تطبيقات الويب بـ جانغو (Django Web Development)",
+      "titleEn": "Django Web Development Program",
+      "issuerAr": "Gaza Sky Geeks",
+      "issuerEn": "Gaza Sky Geeks",
+      "dateAr": "أكتوبر 2022 – فبراير 2023",
+      "dateEn": "October 2022 – February 2023",
+      "badge": "Gaza Sky Geeks",
+      "categoryKey": "web"
+    },
+    {
+      "id": "cert-python-gsg",
+      "titleAr": "برنامج البرمجة بلغة بايثون (Python Programming)",
+      "titleEn": "Python Programming Specialization",
+      "issuerAr": "Gaza Sky Geeks",
+      "issuerEn": "Gaza Sky Geeks",
+      "dateAr": "أبريل 2022",
+      "dateEn": "April 2022",
+      "badge": "Gaza Sky Geeks",
+      "categoryKey": "web"
+    },
+    {
+      "id": "cert-visionplus-frontend",
+      "titleAr": "برنامج تطوير واجهات المستخدم الفرونت إند (Frontend Development)",
+      "titleEn": "Frontend Web Development Program",
+      "issuerAr": "شركة فيجن بلس (Vision Plus)",
+      "issuerEn": "Vision Plus",
+      "dateAr": "2021",
+      "dateEn": "2021",
+      "badge": "Vision Plus",
+      "categoryKey": "web"
+    }
+  ],
+  "aboutAvatarUrl": ""
+}
