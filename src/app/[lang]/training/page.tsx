@@ -531,11 +531,11 @@ export default function TrainingPage() {
           <div className="animate-marquee-scroll flex w-max items-center">
             {/* Two identical groups make the final frame exactly equal to the first. */}
             {[0, 1].map((copy) => (
-              <div key={copy} className="flex shrink-0 items-center gap-5 pe-5" aria-hidden={copy === 1}>
+              <div key={copy} className="flex shrink-0 items-center gap-0" aria-hidden={copy === 1}>
                 {carouselPhotos.map((photo: any, i: number) => (
                   <div
                     key={`${copy}-${photo.id || photo.src || i}`}
-                    className="group w-64 shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900 sm:w-80"
+                    className="group w-64 shrink-0 overflow-hidden bg-white transition-transform duration-300 hover:z-10 hover:scale-[1.015] dark:bg-slate-900 sm:w-80"
                   >
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <Image
