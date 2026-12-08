@@ -5,6 +5,7 @@ function getConnectionString(): string | null {
     process.env.DATABASE_URL ||
     process.env.STORAGE_URL ||
     process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
     process.env.NEON_DATABASE_URL ||
     null
   );
@@ -41,28 +42,38 @@ async function ensureSchema(): Promise<void> {
   await schemaPromise;
 }
 
-export async function readProfileSettings(): Promise<Record<string, unknown> | null> {
+export async function readSettings<T>(key: string): Promise<T | null> {
   await ensureSchema();
   const sql = getSql();
-  const rows = await sql`SELECT value_json FROM portfolio_settings WHERE setting_key = 'profile' LIMIT 1`;
+  const rows = await sql`SELECT value_json FROM portfolio_settings WHERE setting_key = ${key} LIMIT 1`;
   const value = rows[0]?.value_json;
   if (typeof value !== "string") return null;
   try {
-    const parsed = JSON.parse(value);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+    return JSON.parse(value) as T;
   } catch {
     return null;
   }
 }
 
-export async function saveProfileSettings(value: Record<string, unknown>): Promise<void> {
+export async function saveSettings<T>(key: string, value: T): Promise<void> {
   await ensureSchema();
   const sql = getSql();
   await sql`
     INSERT INTO portfolio_settings (setting_key, value_json, updated_at)
-    VALUES ('profile', ${JSON.stringify(value)}, NOW())
+    VALUES (${key}, ${JSON.stringify(value)}, NOW())
     ON CONFLICT (setting_key) DO UPDATE SET
       value_json = EXCLUDED.value_json,
       updated_at = NOW()
   `;
+}
+
+export async function readProfileSettings(): Promise<Record<string, unknown> | null> {
+  const value = await readSettings<unknown>("profile");
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export async function saveProfileSettings(value: Record<string, unknown>): Promise<void> {
+  await saveSettings("profile", value);
 }

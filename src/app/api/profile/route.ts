@@ -131,7 +131,7 @@ export function getSavedProfile() {
   }
 }
 
-async function getPersistedProfile() {
+export async function getPersistedProfile() {
   const fallback = getSavedProfile();
   if (!isProfileDatabaseConfigured()) return fallback;
 
@@ -192,6 +192,16 @@ export async function POST(req: NextRequest) {
 
     if (isProfileDatabaseConfigured()) {
       await saveProfileSettings(updated);
+    } else if (process.env.VERCEL) {
+      // Vercel's filesystem is read-only/ephemeral. Reporting success here would
+      // make dashboard changes appear to work until the next request or deploy.
+      return NextResponse.json(
+        {
+          success: false,
+          error: "قاعدة البيانات غير متصلة. أضف رابط Neon إلى متغيرات بيئة الإنتاج ثم أعد النشر."
+        },
+        { status: 503 }
+      );
     } else {
       const dir = path.dirname(DATA_FILE_PATH);
       if (!fs.existsSync(dir)) {

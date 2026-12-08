@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { initialData } from "@/lib/initialData";
+import { isProfileDatabaseConfigured, readSettings, saveSettings } from "@/lib/profile/profileStore";
+import { isAdminAuthorized, unauthorizedAdminResponse } from "@/lib/adminSession";
 
 const DATA_FILE_PATH = path.join(process.cwd(), "src/data/trainingData.json");
 
@@ -36,7 +38,16 @@ function getSavedData() {
 }
 
 export async function GET() {
-  const data = getSavedData();
+  const fallback = getSavedData();
+  let data = fallback;
+  if (isProfileDatabaseConfigured()) {
+    try {
+      const saved = await readSettings<unknown>("training");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) data = saved as typeof fallback;
+    } catch (error) {
+      console.error("Error reading persisted training data:", error);
+    }
+  }
   return NextResponse.json(
     { success: true, data },
     {
@@ -50,9 +61,16 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAdminAuthorized(req)) return unauthorizedAdminResponse();
+
   try {
     const body = await req.json();
-    const currentData = getSavedData();
+    const localFallback = getSavedData();
+    let currentData = localFallback;
+    if (isProfileDatabaseConfigured()) {
+      const saved = await readSettings<unknown>("training");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) currentData = saved as typeof localFallback;
+    }
 
     const updatedData = {
       trainingOverview: body.trainingOverview || currentData.trainingOverview,
@@ -61,12 +79,20 @@ export async function POST(req: NextRequest) {
       workshops: body.workshops || currentData.workshops
     };
 
-    const dir = path.dirname(DATA_FILE_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+    if (isProfileDatabaseConfigured()) {
+      await saveSettings("training", updatedData);
+    } else if (process.env.VERCEL) {
+      return NextResponse.json(
+        { success: false, error: "قاعدة البيانات غير متصلة. لا يمكن حفظ التعديلات بشكل دائم." },
+        { status: 503 }
+      );
+    } else {
+      const dir = path.dirname(DATA_FILE_PATH);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(updatedData, null, 2), "utf-8");
     }
-
-    fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(updatedData, null, 2), "utf-8");
 
     return NextResponse.json({
       success: true,

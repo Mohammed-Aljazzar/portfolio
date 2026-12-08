@@ -569,10 +569,14 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) {
         triggerToast("تم حفظ ونشر التعديلات فورياً على صفحة التدريب بالموقع! ✓");
+        return true;
       }
+      triggerToast(data?.error || "تعذر حفظ بيانات التدريب بشكل دائم.", "error");
+      return false;
     } catch (err) {
       console.error("Save error:", err);
-      triggerToast("حدث خطأ أثناء حفظ البيانات على الخادم");
+      triggerToast("حدث خطأ أثناء حفظ البيانات على الخادم", "error");
+      return false;
     }
   };
 
@@ -841,10 +845,14 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) {
         triggerToast("تم حفظ ونشر تعديلات المشاريع فورياً على الموقع! ✓");
+        return true;
       }
+      triggerToast(data?.error || "تعذر حفظ بيانات المشاريع بشكل دائم.", "error");
+      return false;
     } catch (err) {
       console.error("Save projects error:", err);
-      triggerToast("حدث خطأ أثناء حفظ بيانات المشاريع");
+      triggerToast("حدث خطأ أثناء حفظ بيانات المشاريع", "error");
+      return false;
     }
   };
 
@@ -859,10 +867,14 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) {
         triggerToast("تم حفظ ونشر تعديلات الخبرات فورياً على صفحة المسار المهني! ✓");
+        return true;
       }
+      triggerToast(data?.error || "تعذر حفظ بيانات الخبرات بشكل دائم.", "error");
+      return false;
     } catch (err) {
       console.error("Save experience error:", err);
-      triggerToast("حدث خطأ أثناء حفظ بيانات الخبرات");
+      triggerToast("حدث خطأ أثناء حفظ بيانات الخبرات", "error");
+      return false;
     }
   };
 

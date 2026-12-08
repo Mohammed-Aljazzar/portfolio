@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import { getSavedProfile } from "@/app/api/profile/route";
+import { getPersistedProfile } from "@/app/api/profile/route";
 
 export async function GET(req: NextRequest) {
   try {
     const langParam = req.nextUrl.searchParams.get("lang");
     const lang = langParam === "en" ? "en" : "ar";
-    const profile = getSavedProfile();
+    // Use the same durable source as the dashboard and public profile API.
+    // Reading the local JSON here would keep serving an old CV after a Blob upload.
+    const profile = await getPersistedProfile();
 
     const rawUrl =
       lang === "ar"

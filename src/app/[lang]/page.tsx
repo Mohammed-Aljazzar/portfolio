@@ -45,6 +45,7 @@ export default function HomePage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [selectedProject, setSelectedProject] = useState<any | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState<number>(0);
+  const [cvMenuOpen, setCvMenuOpen] = useState(false);
 
   // Drag-to-scroll & swipe state for Skill Tabs on mobile & tablet
   const skillTabsRef = useRef<HTMLDivElement>(null);
@@ -496,15 +497,54 @@ export default function HomePage() {
                   <Arrow className="w-4 h-4 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" />
                 </Link>
 
-                {/* 2. Secondary Button: Direct Download CV */}
-                <a
-                  href={`/api/profile/cv?lang=${language}`}
-                  download={language === "ar" ? "Mohammed_Aljazzar_CV_AR.pdf" : "Mohammed_Aljazzar_CV_EN.pdf"}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/90 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 border border-slate-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm transition-all duration-300 shadow-xs group"
-                >
-                  <Download className="w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform group-hover:translate-y-0.5" />
-                  <span>{language === "ar" ? "تحميل السيرة الذاتية" : "Download Resume (CV)"}</span>
-                </a>
+                {/* 2. CV download picker — visitors explicitly choose Arabic or English. */}
+                <div className="relative w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setCvMenuOpen((open) => !open)}
+                    aria-expanded={cvMenuOpen}
+                    aria-haspopup="menu"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/90 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 border border-slate-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm transition-all duration-300 shadow-xs group"
+                  >
+                    <Download className="w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform group-hover:translate-y-0.5" />
+                    <span>{language === "ar" ? "تحميل السيرة الذاتية" : "Download Resume (CV)"}</span>
+                    <ChevronRight className={`w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform ${cvMenuOpen ? "rotate-90" : ""} ${isRTL ? "rotate-180" : ""}`} />
+                  </button>
+
+                  <AnimatePresence>
+                    {cvMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.16 }}
+                        role="menu"
+                        className="absolute z-30 mt-2 w-full min-w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-start shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                      >
+                        <a
+                          href="/api/profile/cv?lang=ar"
+                          download="Mohammed_Aljazzar_CV_AR.pdf"
+                          role="menuitem"
+                          onClick={() => setCvMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-500/10 dark:hover:text-teal-300"
+                        >
+                          <Download className="h-4 w-4 shrink-0" />
+                          {language === "ar" ? "تنزيل السيرة الذاتية — العربية" : "Download CV — Arabic"}
+                        </a>
+                        <a
+                          href="/api/profile/cv?lang=en"
+                          download="Mohammed_Aljazzar_CV_EN.pdf"
+                          role="menuitem"
+                          onClick={() => setCvMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-500/10 dark:hover:text-teal-300"
+                        >
+                          <Download className="h-4 w-4 shrink-0" />
+                          {language === "ar" ? "تنزيل السيرة الذاتية — English" : "Download CV — English"}
+                        </a>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </motion.div>
 
               {/* Direct Quick Contact & Social Channels (WhatsApp, LinkedIn, Instagram, Facebook, X, Behance, GitHub, Email) */}
