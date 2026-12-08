@@ -19,7 +19,7 @@ export default function AboutPage() {
   const [activeTab, setActiveTab] = useState<"erp" | "backend" | "frontend" | "uiux">("erp");
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const { config, socialLinks, certifications: certs } = useProfile();
+  const { config, socialLinks, certifications: certs, isLoaded: isProfileLoaded } = useProfile();
   const skills = initialData.skills;
   const edu = initialData.education[0];
 
@@ -90,6 +90,16 @@ export default function AboutPage() {
     { id: "frontend", label: language === "ar" ? "الفرونت إند والويب" : "Frontend & Web Apps", icon: <Layout className="w-4 h-4 shrink-0" /> },
     { id: "uiux", label: language === "ar" ? "تصميم واجهات وتجربة UI/UX" : "UI/UX & Product Design", icon: <Palette className="w-4 h-4 shrink-0" /> },
   ];
+
+  // Wait for the profile stored in Neon/Blob before rendering the portrait.
+  // This prevents the bundled legacy image from flashing on refresh.
+  if (!isProfileLoaded) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading profile">
+        <div className="h-[34rem] animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-900" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-24">
