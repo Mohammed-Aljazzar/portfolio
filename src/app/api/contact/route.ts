@@ -11,6 +11,12 @@ import {
 } from "@/lib/email/emailConfig";
 import { checkRateLimit } from "@/lib/ai/securityShield";
 import { isAdminAuthorized, unauthorizedAdminResponse } from "@/lib/adminSession";
+import {
+  deleteContactMessage,
+  isContactDatabaseConfigured,
+  listContactMessages,
+  saveContactMessage,
+} from "@/lib/contact/contactStore";
 
 const DATA_FILE_PATH = path.join(process.cwd(), "src/data/contactData.json");
 
@@ -31,7 +37,7 @@ const MAX_LENGTHS = {
   message: 4000,
 } as const;
 
-function readMessages(): ContactMessageItem[] {
+function readLocalMessages(): ContactMessageItem[] {
   try {
     if (!fs.existsSync(DATA_FILE_PATH)) {
       return [];
@@ -45,7 +51,7 @@ function readMessages(): ContactMessageItem[] {
   }
 }
 
-function writeMessages(messages: ContactMessageItem[]): void {
+function writeLocalMessages(messages: ContactMessageItem[]): void {
   const dir = path.dirname(DATA_FILE_PATH);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -58,9 +64,20 @@ function writeMessages(messages: ContactMessageItem[]): void {
  * request must still reach the owner inbox when the optional local inbox
  * mirror cannot be updated.
  */
-function tryWriteMessages(messages: ContactMessageItem[]): boolean {
+async function readMessages(): Promise<ContactMessageItem[]> {
+  if (isContactDatabaseConfigured()) {
+    return listContactMessages();
+  }
+  return readLocalMessages();
+}
+
+async function tryWriteMessages(messages: ContactMessageItem[]): Promise<boolean> {
   try {
-    writeMessages(messages);
+    if (isContactDatabaseConfigured()) {
+      await Promise.all(messages.map((message) => saveContactMessage(message)));
+    } else {
+      writeLocalMessages(messages);
+    }
     return true;
   } catch (err) {
     console.error("Failed saving contact message locally:", err);
@@ -76,7 +93,7 @@ function resolveTypeLabel(typeKey: string, lang?: string): string {
 
 export async function GET(request: NextRequest) {
   if (!isAdminAuthorized(request)) return unauthorizedAdminResponse();
-  const messages = readMessages();
+  const messages = await readMessages();
   const profile = getSavedProfile();
   const emailSettings = getServerEmailSettings();
 
@@ -166,9 +183,9 @@ export async function POST(request: NextRequest) {
     };
 
     // Store the request first so a temporary mail failure never loses a visitor's message.
-    const existing = readMessages();
+    const existing = await readMessages();
     const updated = [newItem, ...existing];
-    const savedToLocalInbox = tryWriteMessages(updated);
+    const savedToLocalInbox = await tryWriteMessages(updated);
 
     // Then send the optional notification to the owner inbox.
     const profile = getSavedProfile();
@@ -188,7 +205,7 @@ export async function POST(request: NextRequest) {
     if (emailResult.error) {
       newItem.emailError = emailResult.error;
     }
-    tryWriteMessages(updated);
+    await tryWriteMessages(updated);
 
     // On serverless hosting a failed local write cannot be treated as durable
     // storage. If email also fails, tell the visitor clearly instead of
@@ -230,7 +247,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Missing message id" }, { status: 400 });
     }
 
-    const messages = readMessages();
+    const messages = await readMessages();
     const idx = messages.findIndex((m) => m.id === id);
     if (idx === -1) {
       return NextResponse.json({ success: false, error: "Message not found" }, { status: 404 });
@@ -278,7 +295,9 @@ export async function PATCH(request: NextRequest) {
         adminReply: replyMessage,
         repliedAt: new Date().toISOString(),
       };
-      writeMessages(messages);
+      if (!(await tryWriteMessages(messages))) {
+        return NextResponse.json({ success: false, error: "Failed to save reply status" }, { status: 500 });
+      }
       return NextResponse.json({ success: true, data: messages[idx] });
     }
 
@@ -290,7 +309,9 @@ export async function PATCH(request: NextRequest) {
         status: nextStatus,
         ...(nextStatus === "replied" && !target.repliedAt ? { repliedAt: new Date().toISOString() } : {}),
       };
-      writeMessages(messages);
+      if (!(await tryWriteMessages(messages))) {
+        return NextResponse.json({ success: false, error: "Failed to save message status" }, { status: 500 });
+      }
       return NextResponse.json({ success: true, data: messages[idx] });
     }
 
@@ -319,9 +340,13 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Missing message id" }, { status: 400 });
     }
 
-    const messages = readMessages();
+    const messages = await readMessages();
     const filtered = messages.filter((m) => m.id !== id);
-    writeMessages(filtered);
+    if (isContactDatabaseConfigured()) {
+      await deleteContactMessage(id);
+    } else {
+      writeLocalMessages(filtered);
+    }
 
     return NextResponse.json({ success: true, data: filtered });
   } catch (err) {

@@ -12,6 +12,7 @@
     "prisma:seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@prisma/client": "^5.22.0",
     "@types/nodemailer": "^8.0.2",
     "bcryptjs": "^2.4.3",
