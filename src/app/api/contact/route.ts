@@ -190,6 +190,20 @@ export async function POST(request: NextRequest) {
     }
     tryWriteMessages(updated);
 
+    // On serverless hosting a failed local write cannot be treated as durable
+    // storage. If email also fails, tell the visitor clearly instead of
+    // claiming that their request was received.
+    if (!savedToLocalInbox && emailResult.status !== "sent") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: emailResult.error || "تعذر تسليم طلبك عبر البريد حالياً. يرجى المحاولة لاحقاً.",
+          emailStatus: emailResult.status,
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       message: "تم استلام طلبك وحفظه بنجاح",
