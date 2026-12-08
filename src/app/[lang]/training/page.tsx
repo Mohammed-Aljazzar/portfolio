@@ -570,13 +570,14 @@ export default function TrainingPage() {
 
         {/* Infinite Continuous Auto-Scrolling Carousel (بدون ضباب على الأطراف) */}
         <div className="relative w-full overflow-hidden py-2">
-          <div ref={marqueeTrackRef} className="training-marquee-track">
+          <div ref={marqueeTrackRef} dir="ltr" className="training-marquee-track">
             {/* Two identical groups make the final frame exactly equal to the first. */}
             {[0, 1].map((copy) => (
               <div ref={copy === 0 ? marqueeGroupRef : undefined} key={copy} className="flex shrink-0 items-center gap-0" aria-hidden={copy === 1}>
                 {marqueePhotos.map((photo: any, i: number) => (
                   <div
                     key={`${copy}-${photo.id || photo.src || i}`}
+                    dir={language === "ar" ? "rtl" : "ltr"}
                     className="group -me-px w-64 shrink-0 overflow-hidden bg-white dark:bg-slate-900 sm:w-80"
                   >
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
