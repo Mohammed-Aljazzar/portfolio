@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
@@ -38,6 +38,8 @@ export default function TrainingPage() {
   const [programs, setPrograms] = useState<any[]>(initialData.trainingPrograms);
   const [workshops, setWorkshops] = useState<any[]>(initialData.workshops);
   const [isTrainingLoaded, setIsTrainingLoaded] = useState(false);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
+  const marqueeGroupRef = useRef<HTMLDivElement>(null);
 
   // Fetch updated data from persistent API
   useEffect(() => {
@@ -98,6 +100,40 @@ export default function TrainingPage() {
     { length: Math.max(1, Math.ceil(16 / carouselPhotos.length)) },
     () => carouselPhotos
   ).flat();
+
+  useEffect(() => {
+    const track = marqueeTrackRef.current;
+    const group = marqueeGroupRef.current;
+    if (!track || !group || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frameId = 0;
+    let lastTime = performance.now();
+    let offset = 0;
+    const pixelsPerSecond = 34;
+
+    const animate = (now: number) => {
+      const groupWidth = group.getBoundingClientRect().width;
+      if (groupWidth > 0) {
+        offset = (offset + ((now - lastTime) * pixelsPerSecond) / 1000) % groupWidth;
+        track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      }
+      lastTime = now;
+      frameId = requestAnimationFrame(animate);
+    };
+
+    const restart = () => {
+      offset = 0;
+      track.style.transform = "translate3d(0, 0, 0)";
+    };
+    const observer = new ResizeObserver(restart);
+    observer.observe(group);
+    frameId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
+  }, [marqueePhotos.length]);
   const getPartnerIcon = (nameAr: string) => {
     if (nameAr.includes("بيديا") || nameAr.includes("Pidea")) {
       return (
@@ -534,10 +570,10 @@ export default function TrainingPage() {
 
         {/* Infinite Continuous Auto-Scrolling Carousel (بدون ضباب على الأطراف) */}
         <div className="relative w-full overflow-hidden py-2">
-          <div className="animate-marquee-scroll flex w-max items-center">
+          <div ref={marqueeTrackRef} className="training-marquee-track">
             {/* Two identical groups make the final frame exactly equal to the first. */}
             {[0, 1].map((copy) => (
-              <div key={copy} className="flex shrink-0 items-center gap-0" aria-hidden={copy === 1}>
+              <div ref={copy === 0 ? marqueeGroupRef : undefined} key={copy} className="flex shrink-0 items-center gap-0" aria-hidden={copy === 1}>
                 {marqueePhotos.map((photo: any, i: number) => (
                   <div
                     key={`${copy}-${photo.id || photo.src || i}`}

@@ -139,28 +139,13 @@ body {
   box-shadow: 0 12px 35px -10px rgba(45, 212, 191, 0.12);
 }
 
-/* Infinite Marquee Animation */
-@keyframes marquee-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    /* The track contains exactly two identical groups. Moving one group width
-       lands on the identical first frame of the next group, with no jump. */
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee-scroll {
+/* The training marquee is moved with requestAnimationFrame in the component.
+   Pixel-based wrapping removes the visible reset caused by percentage animations. */
+.training-marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 32s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
-}
-
-.animate-marquee-scroll:hover {
-  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
