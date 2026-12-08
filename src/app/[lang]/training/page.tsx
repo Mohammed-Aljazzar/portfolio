@@ -92,6 +92,12 @@ export default function TrainingPage() {
           captionEn: "Empowering tech talent and career mentorship",
         },
       ];
+  // Keep each half of the marquee wider than any viewport. With only one or two
+  // uploaded photos, two copies alone leave empty space before the loop repeats.
+  const marqueePhotos = Array.from(
+    { length: Math.max(1, Math.ceil(6 / carouselPhotos.length)) },
+    () => carouselPhotos
+  ).flat();
   const getPartnerIcon = (nameAr: string) => {
     if (nameAr.includes("بيديا") || nameAr.includes("Pidea")) {
       return (
@@ -532,7 +538,7 @@ export default function TrainingPage() {
             {/* Two identical groups make the final frame exactly equal to the first. */}
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0 items-center gap-0" aria-hidden={copy === 1}>
-                {carouselPhotos.map((photo: any, i: number) => (
+                {marqueePhotos.map((photo: any, i: number) => (
                   <div
                     key={`${copy}-${photo.id || photo.src || i}`}
                     className="group w-64 shrink-0 overflow-hidden bg-white transition-transform duration-300 hover:z-10 hover:scale-[1.015] dark:bg-slate-900 sm:w-80"
