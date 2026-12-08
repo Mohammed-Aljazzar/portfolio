@@ -40,6 +40,7 @@ export default function TrainingPage() {
   const [isTrainingLoaded, setIsTrainingLoaded] = useState(false);
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const marqueeGroupRef = useRef<HTMLDivElement>(null);
+  const marqueePausedRef = useRef(false);
 
   // Fetch updated data from persistent API
   useEffect(() => {
@@ -113,7 +114,9 @@ export default function TrainingPage() {
 
     const animate = (now: number) => {
       const groupWidth = group.getBoundingClientRect().width;
-      if (groupWidth > 0) {
+      if (marqueePausedRef.current) {
+        lastTime = now;
+      } else if (groupWidth > 0) {
         offset = (offset + ((now - lastTime) * pixelsPerSecond) / 1000) % groupWidth;
         track.style.transform = `translate3d(${-offset}px, 0, 0)`;
       }
@@ -569,7 +572,12 @@ export default function TrainingPage() {
         </ScrollReveal>
 
         {/* Infinite Continuous Auto-Scrolling Carousel (بدون ضباب على الأطراف) */}
-        <div className="relative w-full overflow-hidden py-2">
+        <div
+          dir="ltr"
+          className="relative w-full overflow-hidden py-2"
+          onMouseEnter={() => { marqueePausedRef.current = true; }}
+          onMouseLeave={() => { marqueePausedRef.current = false; }}
+        >
           <div ref={marqueeTrackRef} dir="ltr" className="training-marquee-track">
             {/* Two identical groups make the final frame exactly equal to the first. */}
             {[0, 1].map((copy) => (
@@ -578,7 +586,7 @@ export default function TrainingPage() {
                   <div
                     key={`${copy}-${photo.id || photo.src || i}`}
                     dir={language === "ar" ? "rtl" : "ltr"}
-                    className="group -me-px w-64 shrink-0 overflow-hidden bg-white dark:bg-slate-900 sm:w-80"
+                    className="group -me-px w-64 shrink-0 overflow-hidden border-y border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 sm:w-80"
                   >
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <Image
@@ -588,16 +596,19 @@ export default function TrainingPage() {
                         sizes="(max-width: 640px) 256px, 320px"
                         className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 flex items-end bg-gradient-to-t from-slate-950/80 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                        <p className="text-xs font-medium leading-snug text-white">
+                      <div className="absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent p-3 pt-10">
+                        <p className="line-clamp-2 text-xs font-bold leading-snug text-white drop-shadow-sm">
                           {language === "ar" ? photo.captionAr : photo.captionEn}
                         </p>
                       </div>
                     </div>
-                    <div className="border-t border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                      <p className="truncate text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                        {language === "ar" ? photo.captionAr : photo.captionEn}
-                      </p>
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+                      <span className="truncate text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        {language === "ar" ? "لقطة من التدريب والمحاضرات" : "Training & workshop moment"}
+                      </span>
+                      <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[9px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
+                        {language === "ar" ? "عرض" : "VIEW"}
+                      </span>
                     </div>
                   </div>
                 ))}
