@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
@@ -275,12 +276,14 @@ export default function TrainingPage() {
           {partners.filter((p) => !p.isHidden).map((partner, idx) => (
             <ScrollReveal key={idx} delay={idx * 0.06}>
               <div className="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-teal-500/40 hover:shadow-md transition-all flex items-center gap-4 group">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/80 p-2.5 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform overflow-hidden">
+                <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/80 p-2.5 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform overflow-hidden">
                   {partner.logoUrl ? (
-                    <img
+                    <Image
                       src={partner.logoUrl}
                       alt={language === "ar" ? partner.nameAr : partner.nameEn}
-                      className="w-full h-full object-contain"
+                      fill
+                      sizes="64px"
+                      className="object-contain"
                     />
                   ) : (
                     <Building2 className="w-7 h-7 text-teal-600 dark:text-teal-400" />
@@ -528,10 +531,12 @@ export default function TrainingPage() {
                 className="shrink-0 w-64 sm:w-80 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group"
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                  <img
+                  <Image
                     src={photo.src}
                     alt={language === "ar" ? photo.captionAr : photo.captionEn}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 256px, 320px"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                     <p className="text-xs text-white font-medium leading-snug">
