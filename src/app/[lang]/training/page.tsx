@@ -95,7 +95,7 @@ export default function TrainingPage() {
   // Keep each half of the marquee wider than any viewport. With only one or two
   // uploaded photos, two copies alone leave empty space before the loop repeats.
   const marqueePhotos = Array.from(
-    { length: Math.max(1, Math.ceil(6 / carouselPhotos.length)) },
+    { length: Math.max(1, Math.ceil(16 / carouselPhotos.length)) },
     () => carouselPhotos
   ).flat();
   const getPartnerIcon = (nameAr: string) => {
@@ -541,7 +541,7 @@ export default function TrainingPage() {
                 {marqueePhotos.map((photo: any, i: number) => (
                   <div
                     key={`${copy}-${photo.id || photo.src || i}`}
-                    className="group w-64 shrink-0 overflow-hidden bg-white transition-transform duration-300 hover:z-10 hover:scale-[1.015] dark:bg-slate-900 sm:w-80"
+                    className="group -me-px w-64 shrink-0 overflow-hidden bg-white dark:bg-slate-900 sm:w-80"
                   >
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <Image
