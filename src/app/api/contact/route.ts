@@ -53,6 +53,21 @@ function writeMessages(messages: ContactMessageItem[]): void {
   fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(messages, null, 2), "utf-8");
 }
 
+/**
+ * Vercel functions have no durable writable project filesystem. A contact
+ * request must still reach the owner inbox when the optional local inbox
+ * mirror cannot be updated.
+ */
+function tryWriteMessages(messages: ContactMessageItem[]): boolean {
+  try {
+    writeMessages(messages);
+    return true;
+  } catch (err) {
+    console.error("Failed saving contact message locally:", err);
+    return false;
+  }
+}
+
 function resolveTypeLabel(typeKey: string, lang?: string): string {
   const entry = REQUEST_TYPE_LABELS[typeKey];
   if (!entry) return typeKey || REQUEST_TYPE_LABELS.other.ar;
@@ -153,7 +168,7 @@ export async function POST(request: NextRequest) {
     // Store the request first so a temporary mail failure never loses a visitor's message.
     const existing = readMessages();
     const updated = [newItem, ...existing];
-    writeMessages(updated);
+    const savedToLocalInbox = tryWriteMessages(updated);
 
     // Then send the optional notification to the owner inbox.
     const profile = getSavedProfile();
@@ -173,7 +188,7 @@ export async function POST(request: NextRequest) {
     if (emailResult.error) {
       newItem.emailError = emailResult.error;
     }
-    writeMessages(updated);
+    tryWriteMessages(updated);
 
     return NextResponse.json({
       success: true,
@@ -181,6 +196,7 @@ export async function POST(request: NextRequest) {
       data: newItem,
       emailStatus: emailResult.status,
       emailError: emailResult.error,
+      savedToLocalInbox,
     });
   } catch (err) {
     console.error("Failed to process contact submission:", err);
