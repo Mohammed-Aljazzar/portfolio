@@ -73,6 +73,25 @@ export default function TrainingPage() {
 
   // Fallback to overview.stats.traineesCount if both arrays happen to be empty
   const displayTrainees = totalTraineesCount > 0 ? totalTraineesCount : (overview?.stats?.traineesCount || 650);
+  const carouselPhotos = Array.isArray((overview as any)?.trainerPhotos) && (overview as any).trainerPhotos.length > 0
+    ? (overview as any).trainerPhotos
+    : [
+        {
+          src: "/assets/images/training/trainer-1.png",
+          captionAr: "المهندس محمد الجزار — مدرب ومحاضر تقني معتمد",
+          captionEn: "Eng. Mohammed Aljazzar — Certified Technical Instructor",
+        },
+        {
+          src: "/assets/images/training/trainer-2.png",
+          captionAr: "تقديم الورش التقنية والتدريب العملي المباشر",
+          captionEn: "Delivering hands-on technical workshops and training",
+        },
+        {
+          src: "/assets/images/training/trainer-3.jpg",
+          captionAr: "تمكين الكفاءات وتوجيه المتدربين نحو سوق العمل",
+          captionEn: "Empowering tech talent and career mentorship",
+        },
+      ];
   const getPartnerIcon = (nameAr: string) => {
     if (nameAr.includes("بيديا") || nameAr.includes("Pidea")) {
       return (
@@ -509,56 +528,36 @@ export default function TrainingPage() {
 
         {/* Infinite Continuous Auto-Scrolling Carousel (بدون ضباب على الأطراف) */}
         <div className="relative w-full overflow-hidden py-2">
-          <div className="animate-marquee-scroll flex gap-5 items-center">
-            {/* Double array to create seamless infinite loop from dynamic trainer photos */}
-            {((overview as any).trainerPhotos && (overview as any).trainerPhotos.length > 0
-              ? [...(overview as any).trainerPhotos, ...(overview as any).trainerPhotos, ...(overview as any).trainerPhotos]
-              : [
-                  {
-                    src: "/assets/images/training/trainer-1.png",
-                    captionAr: "المهندس محمد الجزار — مدرب ومحاضر تقني معتمد",
-                    captionEn: "Eng. Mohammed Aljazzar — Certified Technical Instructor",
-                  },
-                  {
-                    src: "/assets/images/training/trainer-2.png",
-                    captionAr: "تقديم الورش التقنية والتدريب العملي المباشر",
-                    captionEn: "Delivering hands-on technical workshops & training",
-                  },
-                  {
-                    src: "/assets/images/training/trainer-3.jpg",
-                    captionAr: "تمكين الكفاءات وتوجيه المتدربين نحو سوق العمل",
-                    captionEn: "Empowering tech talent & career mentorship",
-                  },
-                  {
-                    src: "/assets/images/training/trainer-1.png",
-                    captionAr: "المهندس محمد الجزار — مدرب ومحاضر تقني معتمد",
-                    captionEn: "Eng. Mohammed Aljazzar — Certified Technical Instructor",
-                  },
-                ]
-            ).map((photo: any, i: number) => (
-              <div
-                key={i}
-                className="shrink-0 w-64 sm:w-80 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group"
-              >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                  <Image
-                    src={photo.src}
-                    alt={language === "ar" ? photo.captionAr : photo.captionEn}
-                    fill
-                    sizes="(max-width: 640px) 256px, 320px"
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                    <p className="text-xs text-white font-medium leading-snug">
-                      {language === "ar" ? photo.captionAr : photo.captionEn}
-                    </p>
+          <div className="animate-marquee-scroll flex w-max items-center">
+            {/* Two identical groups make the final frame exactly equal to the first. */}
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex shrink-0 items-center gap-5 pe-5" aria-hidden={copy === 1}>
+                {carouselPhotos.map((photo: any, i: number) => (
+                  <div
+                    key={`${copy}-${photo.id || photo.src || i}`}
+                    className="group w-64 shrink-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900 sm:w-80"
+                  >
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                      <Image
+                        src={photo.src}
+                        alt={language === "ar" ? photo.captionAr : photo.captionEn}
+                        fill
+                        sizes="(max-width: 640px) 256px, 320px"
+                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 flex items-end bg-gradient-to-t from-slate-950/80 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                        <p className="text-xs font-medium leading-snug text-white">
+                          {language === "ar" ? photo.captionAr : photo.captionEn}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="border-t border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+                      <p className="truncate text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        {language === "ar" ? photo.captionAr : photo.captionEn}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="p-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
-                  <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 truncate">
-                    {language === "ar" ? photo.captionAr : photo.captionEn}
-                  </p>
-                </div>
+                ))}
               </div>
             ))}
           </div>
