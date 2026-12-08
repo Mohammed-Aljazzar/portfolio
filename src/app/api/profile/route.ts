@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { initialData } from "@/lib/initialData";
+import {
+  isProfileDatabaseConfigured,
+  readProfileSettings,
+  saveProfileSettings,
+} from "@/lib/profile/profileStore";
+import { isAdminAuthorized, unauthorizedAdminResponse } from "@/lib/adminSession";
 
 const DATA_FILE_PATH = path.join(process.cwd(), "src/data/profileData.json");
 const PROJECTS_FILE_PATH = path.join(process.cwd(), "src/data/projectsData.json");
@@ -125,8 +131,27 @@ export function getSavedProfile() {
   }
 }
 
+async function getPersistedProfile() {
+  const fallback = getSavedProfile();
+  if (!isProfileDatabaseConfigured()) return fallback;
+
+  try {
+    const saved = await readProfileSettings();
+    return saved
+      ? {
+          ...fallback,
+          ...saved,
+          ...computeLiveStats(),
+        }
+      : fallback;
+  } catch (error) {
+    console.error("Error reading persisted profile data:", error);
+    return fallback;
+  }
+}
+
 export async function GET() {
-  const data = getSavedProfile();
+  const data = await getPersistedProfile();
   return NextResponse.json(
     { success: true, data },
     {
@@ -140,18 +165,15 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAdminAuthorized(req)) return unauthorizedAdminResponse();
+
   try {
     const body = await req.json();
     if (!body || typeof body !== "object") {
       return NextResponse.json({ success: false, error: "Invalid profile data" }, { status: 400 });
     }
 
-    const dir = path.dirname(DATA_FILE_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-
-    const current = getSavedProfile();
+    const current = await getPersistedProfile();
     const liveStats = computeLiveStats();
 
     const updated = {
@@ -168,7 +190,15 @@ export async function POST(req: NextRequest) {
       ...liveStats
     };
 
-    fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(updated, null, 2), "utf-8");
+    if (isProfileDatabaseConfigured()) {
+      await saveProfileSettings(updated);
+    } else {
+      const dir = path.dirname(DATA_FILE_PATH);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(updated, null, 2), "utf-8");
+    }
     return NextResponse.json({ success: true, message: "Profile persisted successfully", data: updated });
   } catch (error) {
     console.error("Error saving profile data:", error);

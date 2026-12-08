@@ -107,6 +107,7 @@ export default function AdminDashboardPage() {
       email: "mailto:m.i.aljazzar19@gmail.com"
     }
   });
+  const [uploadingCv, setUploadingCv] = useState<"ar" | "en" | null>(null);
   // Certification Management States (Single Arabic Input + Instant Groq AI Translation)
   const [showAddCert, setShowAddCert] = useState(false);
   const [newCert, setNewCert] = useState({
@@ -788,10 +789,44 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) {
         triggerToast("تم حفظ ونشر المعلومات الشخصية وإعدادات الهوية فورياً على الموقع! ✓");
+        return true;
       }
+      triggerToast(data?.error || "تعذر حفظ المعلومات الشخصية", "error");
+      return false;
     } catch (err) {
       console.error("Save profile error:", err);
       triggerToast("حدث خطأ أثناء حفظ المعلومات الشخصية", "error");
+      return false;
+    }
+  };
+
+  const uploadCv = async (language: "ar" | "en", file: File) => {
+    setUploadingCv(language);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "cv");
+
+      const response = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success || !data?.url) {
+        throw new Error(data?.error || "تعذر رفع ملف السيرة الذاتية.");
+      }
+
+      const updatedConfig = {
+        ...config,
+        [language === "ar" ? "cvUrlAr" : "cvUrlEn"]: data.url,
+      };
+      setConfig(updatedConfig);
+      const saved = await persistProfileData(updatedConfig);
+      if (saved) {
+        triggerToast(`تم رفع وحفظ السيرة الذاتية ${language === "ar" ? "العربية" : "الإنجليزية"} بنجاح ✓`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "فشل رفع ملف السيرة الذاتية";
+      triggerToast(message, "error");
+    } finally {
+      setUploadingCv(null);
     }
   };
 
@@ -1566,29 +1601,18 @@ export default function AdminDashboardPage() {
                           dir="ltr"
                         />
                         <label className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-teal-600/25 hover:bg-teal-600/35 text-teal-300 border border-teal-500/40 text-xs font-bold cursor-pointer transition-colors">
-                          <Upload className="w-4 h-4" />
-                          <span>رفع ملف السيرة الذاتية العربية (PDF)</span>
+                          {uploadingCv === "ar" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          <span>{uploadingCv === "ar" ? "جاري رفع السيرة الذاتية..." : "رفع ملف السيرة الذاتية العربية (PDF)"}</span>
                           <input
                             type="file"
                             accept=".pdf,application/pdf"
                             className="hidden"
+                            disabled={uploadingCv !== null}
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              const fd = new FormData();
-                              fd.append("file", file);
-                              fd.append("type", "cv");
-                              try {
-                                const upRes = await fetch("/api/upload", { method: "POST", body: fd });
-                                const upData = await upRes.json();
-                                if (upData.success && upData.url) {
-                                  const updatedConfig = { ...config, cvUrlAr: upData.url };
-                                  setConfig(updatedConfig);
-                                  await persistProfileData(updatedConfig);
-                                }
-                              } catch {
-                                triggerToast("فشل رفع ملف السيرة الذاتية", "error");
-                              }
+                              await uploadCv("ar", file);
+                              e.currentTarget.value = "";
                             }}
                           />
                         </label>
@@ -1621,29 +1645,18 @@ export default function AdminDashboardPage() {
                           dir="ltr"
                         />
                         <label className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-teal-600/25 hover:bg-teal-600/35 text-teal-300 border border-teal-500/40 text-xs font-bold cursor-pointer transition-colors">
-                          <Upload className="w-4 h-4" />
-                          <span>رفع ملف السيرة الذاتية الإنجليزية (PDF)</span>
+                          {uploadingCv === "en" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                          <span>{uploadingCv === "en" ? "جاري رفع السيرة الذاتية..." : "رفع ملف السيرة الذاتية الإنجليزية (PDF)"}</span>
                           <input
                             type="file"
                             accept=".pdf,application/pdf"
                             className="hidden"
+                            disabled={uploadingCv !== null}
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              const fd = new FormData();
-                              fd.append("file", file);
-                              fd.append("type", "cv");
-                              try {
-                                const upRes = await fetch("/api/upload", { method: "POST", body: fd });
-                                const upData = await upRes.json();
-                                if (upData.success && upData.url) {
-                                  const updatedConfig = { ...config, cvUrlEn: upData.url };
-                                  setConfig(updatedConfig);
-                                  await persistProfileData(updatedConfig);
-                                }
-                              } catch {
-                                triggerToast("فشل رفع ملف السيرة الذاتية", "error");
-                              }
+                              await uploadCv("en", file);
+                              e.currentTarget.value = "";
                             }}
                           />
                         </label>
