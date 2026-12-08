@@ -17,6 +17,7 @@ export default function ExperiencePage() {
   const { language, t, isRTL } = useLanguage();
   const [expandedTech, setExpandedTech] = useState<Record<string, boolean>>({});
   const [allExperiences, setAllExperiences] = useState<Experience[]>(initialData.engineeringExperiences as Experience[]);
+  const [isExperiencesLoaded, setIsExperiencesLoaded] = useState(false);
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
@@ -30,7 +31,8 @@ export default function ExperiencePage() {
           setAllExperiences(res.data);
         }
       })
-      .catch((err) => console.log("Using fallback initial experiences"));
+      .catch(() => console.log("Using fallback initial experiences"))
+      .finally(() => setIsExperiencesLoaded(true));
   }, []);
 
   const toggleTech = (id: string) => {
@@ -43,6 +45,14 @@ export default function ExperiencePage() {
   const activeExps = allExperiences.filter((e) => !e.isHidden);
   const engineeringExps = activeExps.filter((e) => e.category === "engineering");
   const operationsExps = activeExps.filter((e) => e.category === "operations");
+
+  if (!isExperiencesLoaded) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading experience content">
+        <div className="h-[30rem] animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-900" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-20">

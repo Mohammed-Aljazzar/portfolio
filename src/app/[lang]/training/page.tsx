@@ -37,6 +37,7 @@ export default function TrainingPage() {
   const [partners, setPartners] = useState<any[]>(initialData.trainingPartners);
   const [programs, setPrograms] = useState<any[]>(initialData.trainingPrograms);
   const [workshops, setWorkshops] = useState<any[]>(initialData.workshops);
+  const [isTrainingLoaded, setIsTrainingLoaded] = useState(false);
 
   // Fetch updated data from persistent API
   useEffect(() => {
@@ -53,7 +54,8 @@ export default function TrainingPage() {
           if (res.data.workshops) setWorkshops(res.data.workshops);
         }
       })
-      .catch((err) => console.log("Using initial training data fallback"));
+      .catch(() => console.log("Using initial training data fallback"))
+      .finally(() => setIsTrainingLoaded(true));
   }, []);
 
   // Dynamically calculate total trainees/beneficiaries from all active programs and workshops
@@ -92,6 +94,14 @@ export default function TrainingPage() {
       </div>
     );
   };
+
+  if (!isTrainingLoaded) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading training content">
+        <div className="h-[34rem] animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-900" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16 selection:bg-teal-500 selection:text-white">

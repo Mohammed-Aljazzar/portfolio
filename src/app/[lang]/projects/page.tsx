@@ -25,6 +25,7 @@ export default function ProjectsPage() {
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
   const [projectsList, setProjectsList] = useState<any[]>(initialData.projects);
+  const [isProjectsLoaded, setIsProjectsLoaded] = useState(false);
 
   useEffect(() => {
     fetch("/api/projects", {
@@ -37,7 +38,8 @@ export default function ProjectsPage() {
           setProjectsList(res.data);
         }
       })
-      .catch((err) => console.log("Using initial projects fallback"));
+      .catch(() => console.log("Using initial projects fallback"))
+      .finally(() => setIsProjectsLoaded(true));
   }, []);
 
   // Drag-to-scroll for categories on mobile & tablet
@@ -77,6 +79,14 @@ export default function ProjectsPage() {
   const filteredProjects = visibleProjects.filter(
     (p) => activeFilter === "all" || p.category === activeFilter
   );
+
+  if (!isProjectsLoaded) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading projects">
+        <div className="h-[30rem] animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-900" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
