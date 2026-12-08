@@ -13,7 +13,7 @@ import { TypewriterText } from "@/components/common/TypewriterText";
 import {
   Layers, Server, Layout, Palette, ArrowRight, ArrowLeft,
   Sparkles, Github, CheckCircle2, Calendar, Users, Award,
-  GraduationCap, ExternalLink, ChevronRight, ChevronLeft,
+  GraduationCap, ExternalLink, ChevronRight, ChevronLeft, ChevronDown,
   Mail, Copy, Check, MapPin, Briefcase, Terminal, ShieldCheck,
   Cpu, Compass, Code2, Flame, Send, X, Clock, HelpCircle, CheckCircle,
   Lightbulb, Rocket, Shield, Eye, Download, Linkedin, AppWindow, Cable, Globe, ArrowUpRight,
@@ -46,6 +46,7 @@ export default function HomePage() {
   const [selectedProject, setSelectedProject] = useState<any | null>(null);
   const [featuredIndex, setFeaturedIndex] = useState<number>(0);
   const [cvMenuOpen, setCvMenuOpen] = useState(false);
+  const cvMenuRef = useRef<HTMLDivElement>(null);
 
   // Drag-to-scroll & swipe state for Skill Tabs on mobile & tablet
   const skillTabsRef = useRef<HTMLDivElement>(null);
@@ -98,6 +99,21 @@ export default function HomePage() {
       })
       .catch(() => console.log("Using initial projects data"))
       .finally(() => setAreProjectsLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    const closeMenu = (event: MouseEvent) => {
+      if (cvMenuRef.current && !cvMenuRef.current.contains(event.target as Node)) setCvMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCvMenuOpen(false);
+    };
+    document.addEventListener("mousedown", closeMenu);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeMenu);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, []);
 
   const pillars = initialData.pillars;
@@ -510,7 +526,7 @@ export default function HomePage() {
                 </Link>
 
                 {/* 2. CV download picker — visitors explicitly choose Arabic or English. */}
-                <div className="relative w-full sm:w-auto">
+                <div ref={cvMenuRef} className="relative w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setCvMenuOpen((open) => !open)}
@@ -520,38 +536,57 @@ export default function HomePage() {
                   >
                     <Download className="w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform group-hover:translate-y-0.5" />
                     <span>{language === "ar" ? "تحميل السيرة الذاتية" : "Download Resume (CV)"}</span>
-                    <ChevronRight className={`w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform ${cvMenuOpen ? "rotate-90" : ""} ${isRTL ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform ${cvMenuOpen ? "rotate-180" : ""}`} />
                   </button>
 
                   <AnimatePresence>
                     {cvMenuOpen && (
                       <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
+                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
                         transition={{ duration: 0.16 }}
                         role="menu"
-                        className="absolute z-30 mt-2 w-full min-w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-start shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                        className="absolute z-30 mt-2 w-full min-w-[18rem] overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2 text-start shadow-2xl shadow-slate-950/15 dark:border-slate-700/90 dark:bg-slate-900 dark:shadow-black/40 sm:w-[19rem]"
                       >
+                        <div className="flex items-center gap-2 px-2.5 pb-2 pt-1">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300">
+                            <Download className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <p className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                              {language === "ar" ? "اختر لغة السيرة الذاتية" : "Choose your resume language"}
+                            </p>
+                            <p className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">PDF · {language === "ar" ? "تحميل مباشر" : "Direct download"}</p>
+                          </div>
+                        </div>
                         <a
                           href="/api/profile/cv?lang=ar"
                           download="Mohammed_Aljazzar_CV_AR.pdf"
                           role="menuitem"
                           onClick={() => setCvMenuOpen(false)}
-                          className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-500/10 dark:hover:text-teal-300"
+                          className="group flex items-center gap-3 rounded-xl border border-transparent px-2.5 py-2.5 text-sm transition-all hover:border-teal-200 hover:bg-teal-50 dark:hover:border-teal-500/20 dark:hover:bg-teal-500/10"
                         >
-                          <Download className="h-4 w-4 shrink-0" />
-                          {language === "ar" ? "تنزيل السيرة الذاتية — العربية" : "Download CV — Arabic"}
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-600 text-xs font-extrabold text-white shadow-sm">ع</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-extrabold text-slate-800 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">{language === "ar" ? "السيرة الذاتية العربية" : "Arabic Resume"}</span>
+                            <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400">Arabic · PDF</span>
+                          </span>
+                          <Download className="h-4 w-4 shrink-0 text-teal-600 transition-transform group-hover:translate-y-0.5 dark:text-teal-300" />
                         </a>
                         <a
                           href="/api/profile/cv?lang=en"
                           download="Mohammed_Aljazzar_CV_EN.pdf"
                           role="menuitem"
                           onClick={() => setCvMenuOpen(false)}
-                          className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-teal-500/10 dark:hover:text-teal-300"
+                          className="group mt-1 flex items-center gap-3 rounded-xl border border-transparent px-2.5 py-2.5 text-sm transition-all hover:border-indigo-200 hover:bg-indigo-50 dark:hover:border-indigo-500/20 dark:hover:bg-indigo-500/10"
                         >
-                          <Download className="h-4 w-4 shrink-0" />
-                          {language === "ar" ? "تنزيل السيرة الذاتية — English" : "Download CV — English"}
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-[11px] font-extrabold text-white shadow-sm">EN</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-extrabold text-slate-800 group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-300">{language === "ar" ? "السيرة الذاتية الإنجليزية" : "English Resume"}</span>
+                            <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400">English · PDF</span>
+                          </span>
+                          <Download className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-hover:translate-y-0.5 dark:text-indigo-300" />
                         </a>
                       </motion.div>
                     )}
