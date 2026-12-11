@@ -17,6 +17,10 @@ import {
   ChevronLeft,
   Star,
   CheckCircle2,
+  BriefcaseBusiness,
+  Layers3,
+  Building2,
+  CalendarDays,
 } from "lucide-react";
 
 interface Props {
@@ -162,53 +166,90 @@ export default async function ProjectDetailPage({ params }: Props) {
             </p>
           </div>
 
-          {/* Clean Metadata Grid (Role, Project Type, Client, Status, Year) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 pt-4 border-t border-slate-100 dark:border-slate-800/70 text-start">
-            <div className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                {language === "ar" ? "الدور" : "Role"}
-              </span>
-              <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
-                {role || (language === "ar" ? "مهندس برمجيات" : "Software Engineer")}
+          {/* Project brief: long dynamic values receive their own responsive space. */}
+          <section
+            aria-label={language === "ar" ? "ملخص المشروع" : "Project brief"}
+            className="pt-5 border-t border-slate-100 dark:border-slate-800/70"
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {language === "ar" ? "ملخص المشروع" : "Project brief"}
               </p>
             </div>
 
-            <div className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                {language === "ar" ? "نوع المشروع" : "Project Type"}
-              </span>
-              <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
-                {projectType || categoryLabel}
-              </p>
-            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/45 sm:p-4 lg:col-span-3">
+                <div className="flex items-start gap-3">
+                  <BriefcaseBusiness className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                      {language === "ar" ? "الدور" : "Role"}
+                    </span>
+                    <p className="mt-1 break-words text-sm font-semibold leading-6 text-slate-800 dark:text-slate-100">
+                      {role || (language === "ar" ? "مهندس برمجيات" : "Software Engineer")}
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-            <div className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                {language === "ar" ? "الجهة / العميل" : "Client"}
-              </span>
-              <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
-                {client || (language === "ar" ? "عميل تجاري" : "Client Project")}
-              </p>
-            </div>
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/45 sm:p-4 lg:col-span-3">
+                <div className="flex items-start gap-3">
+                  <Layers3 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                      {language === "ar" ? "نوع المشروع" : "Project Type"}
+                    </span>
+                    <p className="mt-1 break-words text-sm font-semibold leading-6 text-slate-800 dark:text-slate-100">
+                      {projectType || categoryLabel}
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-            <div className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                {language === "ar" ? "الحالة" : "Status"}
-              </span>
-              <p className="text-xs sm:text-sm font-semibold text-teal-600 dark:text-teal-400 leading-snug">
-                {t.projectsPage.projectDetail.statusDelivered}
-              </p>
-            </div>
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/25 sm:p-4 lg:col-span-2">
+                <div className="flex items-start gap-3">
+                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                      {language === "ar" ? "الجهة / العميل" : "Client"}
+                    </span>
+                    <p className="mt-1 break-words text-sm font-semibold leading-6 text-slate-800 dark:text-slate-100">
+                      {client || (language === "ar" ? "عميل تجاري" : "Client Project")}
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-            <div className="space-y-1">
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                {language === "ar" ? "السنة" : "Year"}
-              </span>
-              <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
-                {year}
-              </p>
+              <div className="min-w-0 rounded-2xl border border-teal-200/80 bg-teal-50/60 p-3.5 dark:border-teal-900/70 dark:bg-teal-950/20 sm:p-4 lg:col-span-2">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-teal-700/70 dark:text-teal-300/70">
+                      {language === "ar" ? "الحالة" : "Status"}
+                    </span>
+                    <p className="mt-1 break-words text-sm font-semibold leading-6 text-teal-700 dark:text-teal-300">
+                      {t.projectsPage.projectDetail.statusDelivered}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/25 sm:p-4 lg:col-span-2">
+                <div className="flex items-start gap-3">
+                  <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                      {language === "ar" ? "السنة" : "Year"}
+                    </span>
+                    <p className="mt-1 text-sm font-semibold leading-6 text-slate-800 dark:text-slate-100">
+                      {year}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
 
           {/* Technologies + Action CTA Buttons */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-4 border-t border-slate-100 dark:border-slate-800/70">
