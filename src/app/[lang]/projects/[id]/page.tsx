@@ -2,10 +2,15 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import fs from "fs";
 import path from "path";
 import { initialData } from "@/lib/initialData";
 import { translations } from "@/lib/translations";
+import {
+  isProfileDatabaseConfigured,
+  readSettings,
+} from "@/lib/profile/profileStore";
 import {
   ExternalLink,
   Github,
@@ -30,7 +35,7 @@ interface Props {
   }>;
 }
 
-function getProjectsList() {
+function getFallbackProjectsList() {
   try {
     const dataFilePath = path.join(process.cwd(), "src/data/projectsData.json");
     if (fs.existsSync(dataFilePath)) {
@@ -46,9 +51,29 @@ function getProjectsList() {
   return initialData.projects;
 }
 
+/**
+ * The admin dashboard persists projects in Neon on production. Detail pages
+ * must read from that same source rather than the deployment's read-only file.
+ */
+async function getProjectsList() {
+  const fallback = getFallbackProjectsList();
+
+  if (!isProfileDatabaseConfigured()) return fallback;
+
+  try {
+    const saved = await readSettings<unknown>("projects");
+    return Array.isArray(saved) ? saved : fallback;
+  } catch (error) {
+    console.error("Using fallback projects data for detail page:", error);
+    return fallback;
+  }
+}
+
 export async function generateStaticParams() {
   const languages = ["ar", "en"];
-  const projects = getProjectsList();
+  // Build-time fallbacks provide known routes. Runtime data below supports
+  // projects created or edited later from the admin dashboard.
+  const projects = getFallbackProjectsList();
 
   const params: { lang: string; id: string }[] = [];
   for (const lang of languages) {
@@ -63,12 +88,16 @@ export async function generateStaticParams() {
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
+  // Project information is managed from the dashboard and must stay fresh.
+  // `connection()` intentionally defers this route to request time.
+  await connection();
+
   const { lang, id } = await params;
   const language = lang === "en" ? "en" : "ar";
   const isRTL = language === "ar";
   const t = translations[language];
 
-  const allProjects = getProjectsList();
+  const allProjects = await getProjectsList();
 
   // Find project by slug or id
   const projectIndex = allProjects.findIndex(
