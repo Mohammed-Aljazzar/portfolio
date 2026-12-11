@@ -1306,93 +1306,192 @@ export default function AdminDashboardPage() {
               SECTION 1: OVERVIEW DASHBOARD
              ══════════════════════════════════════════ */}
           {currentSection === "overview" && (
-            <div className="space-y-6">
-              {/* Stat Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 space-y-3 relative overflow-hidden">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400">إجمالي المشاريع</span>
-                    <FolderGit2 className="w-5 h-5 text-teal-400" />
-                  </div>
-                  <div className="text-3xl font-black text-white">{projects.length}</div>
-                  <div className="text-[11px] text-teal-400 flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    <span>منها {projects.filter((p) => p.isFeatured).length} مشاريع مميزة بالرئيسية</span>
-                  </div>
-                </div>
+            (() => {
+              const publishedProjects = projects.filter((project) => !project.isHidden);
+              const hiddenProjects = projects.length - publishedProjects.length;
+              const featuredProjects = publishedProjects.filter((project) => project.isFeatured).length;
+              const publishedPrograms = trainingPrograms.filter((program) => !program.isHidden);
+              const publishedWorkshops = workshops.filter((workshop) => !workshop.isHidden);
+              const traineesCount =
+                publishedPrograms.reduce((total, program) => total + (Number(program.traineesCount) || 0), 0) +
+                publishedWorkshops.reduce(
+                  (total, workshop) => total + (Number(workshop.beneficiariesCount ?? workshop.beneficiaries) || 0),
+                  0
+                );
+              const unreadMessages = messages.filter((message) => message.status === "unread").length;
+              const repliedMessages = messages.filter((message) => message.status === "replied").length;
+              const publishedExperiences = experiences.filter((experience) => !experience.isHidden).length;
+              const latestMessage = [...messages]
+                .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())[0];
+              const totalPublishedItems = publishedProjects.length + publishedPrograms.length + publishedWorkshops.length + publishedExperiences;
 
-                <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400">الورش التدريبية</span>
-                    <GraduationCap className="w-5 h-5 text-amber-400" />
-                  </div>
-                  <div className="text-3xl font-black text-white">{workshops.length}</div>
-                  <div className="text-[11px] text-amber-400">سديم، بيديا، فرصة بلس، والسراج</div>
-                </div>
+              return (
+                <div className="space-y-5 sm:space-y-6">
+                  <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-l from-slate-900 via-slate-900 to-teal-950/35 p-5 sm:p-7">
+                    <div className="pointer-events-none absolute -start-16 -top-20 h-48 w-48 rounded-full bg-teal-500/10 blur-3xl" />
+                    <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                      <div className="min-w-0 space-y-2">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                          <Activity className="h-3.5 w-3.5" />
+                          <span>لوحة متابعة المحتوى والخدمات</span>
+                        </div>
+                        <div>
+                          <h2 className="text-lg font-extrabold text-white sm:text-xl">نظرة سريعة على الموقع</h2>
+                          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+                            هذه الأرقام تُحتسب من المحتوى المحفوظ حاليًا في لوحة التحكم، ويمكنك الوصول مباشرة إلى أي قسم يحتاج تحديثًا.
+                          </p>
+                        </div>
+                      </div>
 
-                <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400">حالة المساعد الذكي AI</span>
-                    <Bot className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <div className="text-lg font-extrabold text-emerald-400">نشط ومدرّب بالكامل</div>
-                  <div className="text-[11px] text-slate-400">جدار حماية ضد الاستدراج والإساءة</div>
-                </div>
-
-                <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400">طلبات التواصل</span>
-                    <Inbox className="w-5 h-5 text-indigo-400" />
-                  </div>
-                  <div className="text-3xl font-black text-white">{messages.length}</div>
-                  <div className="text-[11px] text-indigo-400">
-                    {messages.filter((m) => m.status === "unread").length} طلبات جديدة لم تقرأ بعد
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Actions Grid */}
-              <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span>التحكم المباشر والموصى به</span>
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <button
-                    onClick={() => setCurrentSection("projects")}
-                    className="p-5 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/80 text-start space-y-2 transition-all cursor-pointer group"
-                  >
-                    <FolderGit2 className="w-6 h-6 text-teal-400 group-hover:scale-110 transition-transform" />
-                    <div className="font-bold text-sm text-white">إدارة وتعديل المشاريع</div>
-                    <div className="text-xs text-slate-400 leading-relaxed">
-                      تعديل الروابط، تفاصيل الأنظمة، وتعيين المشروع المعروض بالبطاقة الرئيسية.
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                        <div className="rounded-2xl border border-slate-700/80 bg-slate-950/40 px-3 py-2.5 text-center sm:min-w-28">
+                          <div className="text-lg font-black text-white">{totalPublishedItems}</div>
+                          <div className="text-[10px] font-medium text-slate-400">عنصر منشور</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-700/80 bg-slate-950/40 px-3 py-2.5 text-center sm:min-w-28">
+                          <div className="text-lg font-black text-white">{messages.length}</div>
+                          <div className="text-[10px] font-medium text-slate-400">رسالة مستلمة</div>
+                        </div>
+                      </div>
                     </div>
-                  </button>
+                  </section>
 
-                  <button
-                    onClick={() => setCurrentSection("ai_knowledge")}
-                    className="p-5 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/80 text-start space-y-2 transition-all cursor-pointer group"
-                  >
-                    <Bot className="w-6 h-6 text-indigo-400 group-hover:scale-110 transition-transform" />
-                    <div className="font-bold text-sm text-white">تغذية وتدريب المساعد الذكي</div>
-                    <div className="text-xs text-slate-400 leading-relaxed">
-                      إضافة إجابات جديدة وتحديث جدران الحماية ضد أي محاولات استدراج.
-                    </div>
-                  </button>
+                  <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentSection("projects")}
+                      className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-start transition-colors hover:border-teal-500/50 hover:bg-slate-900 sm:p-5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-slate-400 sm:text-xs">المشاريع المنشورة</span>
+                        <FolderGit2 className="h-4 w-4 shrink-0 text-teal-400 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="mt-3 text-2xl font-black text-white sm:text-3xl">{publishedProjects.length}</div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-teal-300 sm:text-[11px]">
+                        {featuredProjects} مميز بالرئيسية{hiddenProjects > 0 ? ` · ${hiddenProjects} مخفي` : ""}
+                      </p>
+                    </button>
 
-                  <button
-                    onClick={() => setCurrentSection("auto_translate")}
-                    className="p-5 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/80 text-start space-y-2 transition-all cursor-pointer group"
-                  >
-                    <Languages className="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" />
-                    <div className="font-bold text-sm text-white">الترجمة عبر Groq AI</div>
-                    <div className="text-xs text-slate-400 leading-relaxed">
-                      مزامنة وترجمة المحتوى العربي إلى الإنجليزية حصرياً عبر Groq AI.
+                    <button
+                      type="button"
+                      onClick={() => setCurrentSection("training")}
+                      className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-start transition-colors hover:border-amber-500/50 hover:bg-slate-900 sm:p-5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-slate-400 sm:text-xs">التدريب والورش</span>
+                        <GraduationCap className="h-4 w-4 shrink-0 text-amber-400 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="mt-3 text-2xl font-black text-white sm:text-3xl">{publishedPrograms.length + publishedWorkshops.length}</div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-amber-300 sm:text-[11px]">
+                        {publishedPrograms.length} برنامج · {publishedWorkshops.length} ورشة
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCurrentSection("contact_requests")}
+                      className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-start transition-colors hover:border-indigo-500/50 hover:bg-slate-900 sm:p-5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-slate-400 sm:text-xs">الرسائل والطلبات</span>
+                        <Inbox className="h-4 w-4 shrink-0 text-indigo-400 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="mt-3 text-2xl font-black text-white sm:text-3xl">{unreadMessages}</div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-indigo-300 sm:text-[11px]">
+                        {unreadMessages ? "رسالة جديدة بانتظار المتابعة" : `${repliedMessages} تم الرد عليها`}
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCurrentSection("ai_knowledge")}
+                      className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-start transition-colors hover:border-emerald-500/50 hover:bg-slate-900 sm:p-5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-slate-400 sm:text-xs">المساعد الذكي</span>
+                        <Bot className="h-4 w-4 shrink-0 text-emerald-400 sm:h-5 sm:w-5" />
+                      </div>
+                      <div className="mt-3 text-sm font-extrabold text-emerald-300 sm:text-base">نشط ومحمي</div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-slate-400 sm:text-[11px]">قاعدة المعرفة العامة وحماية الخصوصية مفعّلتان</p>
+                    </button>
+                  </section>
+
+                  <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.65fr)]">
+                    <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                        <div>
+                          <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+                            <Activity className="h-4 w-4 text-teal-400" />
+                            <span>جاهزية المحتوى والخدمات</span>
+                          </h3>
+                          <p className="mt-1 text-[11px] text-slate-400">مؤشرات عملية للمحتوى الذي يراه زوار الموقع الآن.</p>
+                        </div>
+                        <span className="rounded-full bg-teal-500/10 px-2.5 py-1 text-[10px] font-bold text-teal-300">محدّث من البيانات الحالية</span>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                        <div className="rounded-2xl border border-slate-800 bg-slate-950/35 p-3.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-200"><Briefcase className="h-3.5 w-3.5 text-teal-400" /> الخبرات المنشورة</div>
+                          <div className="mt-2 text-lg font-black text-white">{publishedExperiences}</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-800 bg-slate-950/35 p-3.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-200"><Presentation className="h-3.5 w-3.5 text-amber-400" /> إجمالي المتدربين</div>
+                          <div className="mt-2 text-lg font-black text-white">{traineesCount.toLocaleString("en-US")}</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-800 bg-slate-950/35 p-3.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-200"><Mail className="h-3.5 w-3.5 text-indigo-400" /> إشعارات البريد</div>
+                          <div className={`mt-2 text-sm font-extrabold ${emailSettings.configured ? "text-emerald-300" : "text-amber-300"}`}>
+                            {emailSettings.configured ? "مفعّلة" : "تحتاج إعدادًا"}
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCurrentSection("contact_requests")}
+                      className="min-w-0 rounded-3xl border border-slate-800 bg-slate-900/80 p-5 text-start transition-colors hover:border-indigo-500/50 sm:p-6"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 text-sm font-bold text-white"><Inbox className="h-4 w-4 text-indigo-400" /> آخر متابعة</div>
+                        <ArrowUpRight className="h-4 w-4 text-slate-500" />
+                      </div>
+                      {latestMessage ? (
+                        <div className="mt-4 min-w-0">
+                          <p className="truncate text-sm font-bold text-slate-100">{latestMessage.name || "طلب تواصل جديد"}</p>
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">{latestMessage.subject || latestMessage.message || "تم استلام رسالة من نموذج التواصل."}</p>
+                          <span className={`mt-3 inline-flex rounded-full px-2 py-1 text-[10px] font-bold ${latestMessage.status === "unread" ? "bg-amber-500/15 text-amber-300" : "bg-slate-800 text-slate-300"}`}>
+                            {latestMessage.status === "unread" ? "تحتاج متابعة" : latestMessage.status === "replied" ? "تم الرد" : "تمت القراءة"}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="mt-4 rounded-2xl border border-dashed border-slate-700 p-4 text-xs leading-relaxed text-slate-400">لا توجد رسائل واردة حاليًا. ستظهر أحدث رسالة هنا فور وصولها.</div>
+                      )}
+                    </button>
+                  </section>
+
+                  <section className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
+                    <div className="mb-4 flex items-center gap-2 text-sm font-bold text-white"><Sparkles className="h-4 w-4 text-amber-400" /> التحكم المباشر</div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                      {[
+                        { section: "projects" as const, icon: FolderGit2, color: "text-teal-400", title: "المشاريع والأعمال", description: "تحديث دراسة الحالة، الصور والروابط." },
+                        { section: "training" as const, icon: GraduationCap, color: "text-amber-400", title: "التدريب والورش", description: "إدارة البرامج والشركاء والصور." },
+                        { section: "contact_requests" as const, icon: Inbox, color: "text-indigo-400", title: "صندوق الرسائل", description: unreadMessages ? `${unreadMessages} رسالة تحتاج متابعة.` : "راجع السجل وإعدادات الإشعارات." },
+                        { section: "auto_translate" as const, icon: Languages, color: "text-emerald-400", title: "ترجمة Groq AI", description: "ترجمة المحتوى المضاف إلى الإنجليزية." },
+                      ].map((action) => {
+                        const Icon = action.icon;
+                        return (
+                          <button key={action.section} type="button" onClick={() => setCurrentSection(action.section)} className="group flex min-w-0 items-start gap-3 rounded-2xl border border-slate-800 bg-slate-950/35 p-4 text-start transition-colors hover:border-slate-700 hover:bg-slate-800/70">
+                            <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${action.color}`} />
+                            <span className="min-w-0"><span className="block text-xs font-bold text-white">{action.title}</span><span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{action.description}</span></span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
                 </div>
-              </div>
-            </div>
+              );
+            })()
           )}
 
           {/* ══════════════════════════════════════════
