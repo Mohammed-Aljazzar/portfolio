@@ -1,5 +1,6 @@
 export type Language = "ar" | "en";
 export type Theme = "light" | "dark";
+export type ProjectStatus = "delivered" | "in_progress" | "maintenance" | "paused";
 
 export interface SiteConfig {
   id: number;
@@ -54,6 +55,8 @@ export interface Project {
   titleEn: string;
   category: "erp" | "backend" | "frontend" | "uiux";
   isFeatured: boolean;
+  /** Defaults to delivered for projects created before status management. */
+  projectStatus?: ProjectStatus;
   year?: string;
   roleAr?: string;
   roleEn?: string;

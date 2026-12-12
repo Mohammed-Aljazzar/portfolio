@@ -6,7 +6,6 @@ import { connection } from "next/server";
 import fs from "fs";
 import path from "path";
 import { initialData } from "@/lib/initialData";
-import { translations } from "@/lib/translations";
 import {
   isProfileDatabaseConfigured,
   readSettings,
@@ -95,7 +94,6 @@ export default async function ProjectDetailPage({ params }: Props) {
   const { lang, id } = await params;
   const language = lang === "en" ? "en" : "ar";
   const isRTL = language === "ar";
-  const t = translations[language];
 
   const allProjects = await getProjectsList();
 
@@ -156,6 +154,34 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   const categoryLabel =
     categoryNames[project.category]?.[language] || project.category.toUpperCase();
+
+  const projectStatusLabels: Record<
+    string,
+    { ar: string; en: string; className: string }
+  > = {
+    delivered: {
+      ar: "مكتمل ومسلّم للإنتاج",
+      en: "Delivered & Production Ready",
+      className: "border-teal-200/80 bg-teal-50/60 dark:border-teal-900/70 dark:bg-teal-950/20",
+    },
+    in_progress: {
+      ar: "قيد التطوير",
+      en: "In Development",
+      className: "border-blue-200/80 bg-blue-50/60 dark:border-blue-900/70 dark:bg-blue-950/20",
+    },
+    maintenance: {
+      ar: "صيانة وتحسين مستمر",
+      en: "In Maintenance & Improvement",
+      className: "border-amber-200/80 bg-amber-50/60 dark:border-amber-900/70 dark:bg-amber-950/20",
+    },
+    paused: {
+      ar: "مؤجل مؤقتًا",
+      en: "Temporarily Paused",
+      className: "border-slate-300/80 bg-slate-100/70 dark:border-slate-700 dark:bg-slate-800/50",
+    },
+  };
+  const projectStatus =
+    projectStatusLabels[project.projectStatus] ?? projectStatusLabels.delivered;
 
   return (
     <article className="min-h-screen text-slate-900 dark:text-slate-100">
@@ -250,7 +276,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                 </div>
               </div>
 
-              <div className="min-w-0 rounded-2xl border border-teal-200/80 bg-teal-50/60 p-3.5 dark:border-teal-900/70 dark:bg-teal-950/20 sm:p-4 lg:col-span-2">
+              <div className={`min-w-0 rounded-2xl border p-3.5 sm:p-4 lg:col-span-2 ${projectStatus.className}`}>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <div className="min-w-0">
@@ -258,7 +284,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                       {language === "ar" ? "الحالة" : "Status"}
                     </span>
                     <p className="mt-1 break-words text-sm font-semibold leading-6 text-teal-700 dark:text-teal-300">
-                      {t.projectsPage.projectDetail.statusDelivered}
+                      {projectStatus[language]}
                     </p>
                   </div>
                 </div>

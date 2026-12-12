@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { initialData } from "@/lib/initialData";
-import { Project, Experience, TrainingProgram, Workshop, TrainingPartner } from "@/lib/types";
+import { Project, ProjectStatus, Experience, TrainingProgram, Workshop, TrainingPartner } from "@/lib/types";
 import {
   Shield,
   LayoutDashboard,
@@ -271,6 +271,13 @@ export default function AdminDashboardPage() {
     setSaveToast(message);
     setTimeout(() => setSaveToast(null), 4000);
   };
+  const normalizeProjectSlug = (value: string) =>
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
   const [showAddProject, setShowAddProject] = useState(false);
   const [isUploadingProjectImage, setIsUploadingProjectImage] = useState(false);
   const [isUploadingProjectGallery, setIsUploadingProjectGallery] = useState(false);
@@ -278,7 +285,9 @@ export default function AdminDashboardPage() {
   const [newProject, setNewProject] = useState({
     titleAr: "",
     titleEn: "",
+    slug: "",
     category: "erp" as "erp" | "backend" | "frontend" | "uiux",
+    projectStatus: "delivered" as ProjectStatus,
     summaryAr: "",
     summaryEn: "",
     roleAr: "مهندس برمجيات رئيسي ومطور النظام",
@@ -312,7 +321,9 @@ export default function AdminDashboardPage() {
   const [editingProjectData, setEditingProjectData] = useState<any>({
     titleAr: "",
     titleEn: "",
+    slug: "",
     category: "erp",
+    projectStatus: "delivered" as ProjectStatus,
     summaryAr: "",
     summaryEn: "",
     roleAr: "",
@@ -2431,6 +2442,33 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">رابط صفحة التفاصيل (Slug)</label>
+                        <input
+                          type="text"
+                          value={newProject.slug}
+                          onChange={(e) => setNewProject((prev) => ({ ...prev, slug: normalizeProjectSlug(e.target.value) }))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="enterprise-sla-ticketing"
+                          dir="ltr"
+                        />
+                        <p className="text-[10px] text-slate-500" dir="ltr">/ar/projects/{newProject.slug || "auto-generated"}</p>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">حالة المشروع</label>
+                        <select
+                          value={newProject.projectStatus}
+                          onChange={(e) => setNewProject({ ...newProject, projectStatus: e.target.value as ProjectStatus })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        >
+                          <option value="delivered">مكتمل ومسلّم للإنتاج</option>
+                          <option value="in_progress">قيد التطوير</option>
+                          <option value="maintenance">صيانة وتحسين مستمر</option>
+                          <option value="paused">مؤجل مؤقتًا</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-slate-300">التقنيات المستخدمة (Tech Stack)</label>
                         <input
                           type="text"
@@ -2881,7 +2919,12 @@ export default function AdminDashboardPage() {
                         const autoMyContributionsEn = newProject.myContributionsEn || (newProject.myContributionsAr ? await translateWithAPI(newProject.myContributionsAr) : "");
                         const autoOutcomesEn = newProject.outcomesEn || (newProject.outcomesAr ? await translateWithAPI(newProject.outcomesAr) : "");
 
-                        const generatedSlug = autoTitleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `project-${Date.now()}`;
+                        const generatedSlug = normalizeProjectSlug(newProject.slug || autoTitleEn) || `project-${Date.now()}`;
+
+                        if (projects.some((project) => project.slug === generatedSlug || project.id === generatedSlug)) {
+                          showAlert("هذا الـ slug مستخدم بالفعل. اختر رابطًا مختلفًا للمشروع.", "warning");
+                          return;
+                        }
 
                         const splitLines = (str: string) => str ? str.split("\n").map((s) => s.trim()).filter(Boolean) : [];
 
@@ -2891,6 +2934,7 @@ export default function AdminDashboardPage() {
                           titleAr: newProject.titleAr,
                           titleEn: autoTitleEn,
                           category: newProject.category,
+                          projectStatus: newProject.projectStatus,
                           summaryAr: newProject.summaryAr,
                           summaryEn: autoSummaryEn,
                           roleAr: newProject.roleAr,
@@ -2928,7 +2972,9 @@ export default function AdminDashboardPage() {
                         setNewProject({
                           titleAr: "",
                           titleEn: "",
+                          slug: "",
                           category: "erp",
+                          projectStatus: "delivered",
                           summaryAr: "",
                           summaryEn: "",
                           roleAr: "مهندس برمجيات رئيسي ومطور النظام",
@@ -3026,6 +3072,33 @@ export default function AdminDashboardPage() {
                           onChange={(e) => setEditingProjectData({ ...editingProjectData, techStack: e.target.value })}
                           className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
                         />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">رابط صفحة التفاصيل (Slug)</label>
+                        <input
+                          type="text"
+                          value={editingProjectData.slug || ""}
+                          onChange={(e) => setEditingProjectData((prev: any) => ({ ...prev, slug: normalizeProjectSlug(e.target.value) }))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono"
+                          placeholder="enterprise-sla-ticketing"
+                          dir="ltr"
+                        />
+                        <p className="text-[10px] text-slate-500" dir="ltr">/ar/projects/{editingProjectData.slug || "required-slug"}</p>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300">حالة المشروع</label>
+                        <select
+                          value={editingProjectData.projectStatus || "delivered"}
+                          onChange={(e) => setEditingProjectData({ ...editingProjectData, projectStatus: e.target.value as ProjectStatus })}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+                        >
+                          <option value="delivered">مكتمل ومسلّم للإنتاج</option>
+                          <option value="in_progress">قيد التطوير</option>
+                          <option value="maintenance">صيانة وتحسين مستمر</option>
+                          <option value="paused">مؤجل مؤقتًا</option>
+                        </select>
                       </div>
 
                       <div className="space-y-1">
@@ -3460,12 +3533,25 @@ export default function AdminDashboardPage() {
                           const autoKeyFeaturesEn = editingProjectData.keyFeaturesEn || (editingProjectData.keyFeaturesAr ? await translateWithAPI(editingProjectData.keyFeaturesAr) : "");
                           const autoMyContributionsEn = editingProjectData.myContributionsEn || (editingProjectData.myContributionsAr ? await translateWithAPI(editingProjectData.myContributionsAr) : "");
                           const autoOutcomesEn = editingProjectData.outcomesEn || (editingProjectData.outcomesAr ? await translateWithAPI(editingProjectData.outcomesAr) : "");
+                          const selectedSlug = normalizeProjectSlug(editingProjectData.slug || "");
+
+                          if (!selectedSlug) {
+                            showAlert("يرجى تحديد slug صالح لرابط صفحة تفاصيل المشروع.", "warning");
+                            return;
+                          }
+
+                          if (projects.some((project) => project.id !== editingProjectId && (project.slug === selectedSlug || project.id === selectedSlug))) {
+                            showAlert("هذا الـ slug مستخدم بالفعل. اختر رابطًا مختلفًا للمشروع.", "warning");
+                            return;
+                          }
 
                           const updated = projects.map((p) => {
                             if (p.id === editingProjectId) {
                               return {
                                 ...p,
                                 ...editingProjectData,
+                                slug: selectedSlug,
+                                projectStatus: editingProjectData.projectStatus || "delivered",
                                 projectTypeAr: editingProjectData.projectTypeAr || undefined,
                                 projectTypeEn: autoProjectTypeEn || undefined,
                                 year: editingProjectData.year || "2026",
@@ -3511,6 +3597,13 @@ export default function AdminDashboardPage() {
                 <div className="space-y-3 pt-2">
                   {filteredProjects.map((proj, projIdx) => {
                     const isHidden = !!proj.isHidden;
+                    const statusMeta: Record<string, { label: string; className: string }> = {
+                      delivered: { label: "مسلّم", className: "bg-teal-500/15 text-teal-300 border-teal-500/30" },
+                      in_progress: { label: "قيد التطوير", className: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
+                      maintenance: { label: "صيانة", className: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+                      paused: { label: "مؤجل", className: "bg-slate-700/70 text-slate-300 border-slate-600" },
+                    };
+                    const status = statusMeta[proj.projectStatus || "delivered"] || statusMeta.delivered;
                     return (
                       <div
                         key={proj.id}
@@ -3545,6 +3638,9 @@ export default function AdminDashboardPage() {
 
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
                               {proj.category}
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${status.className}`}>
+                              {status.label}
                             </span>
                             <h3 className="font-bold text-sm text-white truncate">{proj.titleAr}</h3>
                             <span className="text-xs text-slate-400 font-mono hidden sm:inline">({proj.titleEn})</span>
@@ -3609,7 +3705,9 @@ export default function AdminDashboardPage() {
                               setEditingProjectData({
                                 titleAr: proj.titleAr || "",
                                 titleEn: proj.titleEn || "",
+                                slug: proj.slug || "",
                                 category: proj.category || "erp",
+                                projectStatus: proj.projectStatus || "delivered",
                                 summaryAr: proj.summaryAr || "",
                                 summaryEn: proj.summaryEn || "",
                                 roleAr: proj.roleAr || "",
