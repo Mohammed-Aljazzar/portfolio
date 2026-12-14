@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Mohammed Aljazzar" }],
   creator: "Mohammed Aljazzar",
   publisher: "Mohammed Aljazzar",
+  verification: {
+    google: "Lf9q7pDwF7DNT60uWv1c2uT1BqOnvrpW-Y6aIw_YIdY",
+  },
   robots: {
     index: true,
     follow: true,
