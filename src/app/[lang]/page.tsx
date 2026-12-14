@@ -186,6 +186,8 @@ export default function HomePage() {
   const selectedProjects = liveProjects
     .filter((p: any) => (activeCategory === "all" || p.category === activeCategory) && !p.isHidden)
     .slice(0, 6) as any[];
+  // Keep the hero statistic identical to the projects catalogue: only visible projects count.
+  const visibleProjectsCount = liveProjects.filter((project: any) => !project.isHidden).length;
 
   // Dynamic Typewriter phrases from profileData or fallback
   const customHeroTitlesAr = Array.isArray(config.heroTitlesAr) && config.heroTitlesAr.length > 0
@@ -772,8 +774,7 @@ export default function HomePage() {
             {/* 2. Completed Software Projects */}
             <div className="relative p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-indigo-500/50 hover:shadow-md transition-all duration-200 flex flex-col justify-center text-center sm:text-start">
               <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 tracking-tight flex items-center justify-center sm:justify-start">
-                <AnimatedCounter value={config.completedProjects} />
-                <span className="text-xl font-sans ltr:ml-0.5 rtl:mr-0.5 text-indigo-500">+</span>
+                <AnimatedCounter value={visibleProjectsCount} />
               </div>
               <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-medium leading-snug">
                 {t.hero.stats.projects}
