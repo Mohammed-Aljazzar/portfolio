@@ -3,40 +3,45 @@ import { connection } from "next/server";
 import { initialData } from "@/lib/initialData";
 import {
   isProfileDatabaseConfigured,
-  readSettings,
+  readSettingsWithMeta,
 } from "@/lib/profile/profileStore";
+import { SITE_URL } from "@/lib/seo";
 
-const siteUrl = "https://mohammed-aljazzar.vercel.app";
 const languages = ["ar", "en"] as const;
 const publicPages = ["", "/about", "/projects", "/training", "/experience", "/contact"];
 
 async function getPublicProjects() {
-  if (!isProfileDatabaseConfigured()) return initialData.projects;
+  if (!isProfileDatabaseConfigured()) return { projects: initialData.projects, lastModified: undefined };
 
   try {
-    const saved = await readSettings<unknown>("projects");
-    return Array.isArray(saved) ? saved : initialData.projects;
+    const saved = await readSettingsWithMeta<unknown>("projects");
+    return {
+      projects: saved && Array.isArray(saved.value) ? saved.value : initialData.projects,
+      // This is the actual database timestamp for the project collection. If
+      // data came from the code fallback, omit lastmod rather than guessing.
+      lastModified: saved && saved.updatedAt.getTime() > 0 ? saved.updatedAt : undefined,
+    };
   } catch {
-    return initialData.projects;
+    return { projects: initialData.projects, lastModified: undefined };
   }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Project pages are edited from the dashboard, so expose their current public URLs.
   await connection();
-  const projects = (await getPublicProjects()).filter((project: any) => !project.isHidden);
-  const lastModified = new Date();
+  const { projects: savedProjects, lastModified } = await getPublicProjects();
+  const projects = savedProjects.filter((project: any) => !project.isHidden && (project.slug || project.id));
 
   const pageEntries = publicPages.flatMap((page) =>
     languages.map((lang) => ({
-      url: `${siteUrl}/${lang}${page}`,
-      lastModified,
+      url: `${SITE_URL}/${lang}${page}`,
       changeFrequency: (page === "" ? "weekly" : "monthly") as "weekly" | "monthly",
       priority: page === "" ? 1 : 0.8,
       alternates: {
         languages: {
-          ar: `${siteUrl}/ar${page}`,
-          en: `${siteUrl}/en${page}`,
+          ar: `${SITE_URL}/ar${page}`,
+          en: `${SITE_URL}/en${page}`,
+          "x-default": `${SITE_URL}/ar${page}`,
         },
       },
     }))
@@ -47,14 +52,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!slug) return [];
 
     return languages.map((lang) => ({
-      url: `${siteUrl}/${lang}/projects/${slug}`,
-      lastModified,
+      url: `${SITE_URL}/${lang}/projects/${slug}`,
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: "monthly" as const,
       priority: 0.7,
       alternates: {
         languages: {
-          ar: `${siteUrl}/ar/projects/${slug}`,
-          en: `${siteUrl}/en/projects/${slug}`,
+          ar: `${SITE_URL}/ar/projects/${slug}`,
+          en: `${SITE_URL}/en/projects/${slug}`,
+          "x-default": `${SITE_URL}/ar/projects/${slug}`,
         },
       },
     }));

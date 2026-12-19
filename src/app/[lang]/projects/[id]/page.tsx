@@ -1,7 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import fs from "fs";
 import path from "path";
@@ -26,6 +27,7 @@ import {
   Building2,
   CalendarDays,
 } from "lucide-react";
+import { absoluteUrl, breadcrumbJsonLd, localizedMetadata } from "@/lib/seo";
 
 interface Props {
   params: Promise<{
@@ -78,12 +80,38 @@ export async function generateStaticParams() {
   for (const lang of languages) {
     for (const project of projects) {
       params.push({ lang, id: project.slug || project.id });
-      if (project.id !== project.slug) {
-        params.push({ lang, id: project.id });
-      }
     }
   }
   return params;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await connection();
+  const { lang, id } = await params;
+  const locale = lang === "en" ? "en" : "ar";
+  const project = (await getProjectsList()).find(
+    (item: any) => !item.isHidden && (item.slug === id || item.id === id)
+  );
+
+  if (!project) return {};
+
+  const title = locale === "ar" ? project.titleAr : project.titleEn;
+  const summary = locale === "ar" ? project.summaryAr : project.summaryEn;
+  return localizedMetadata(
+    locale,
+    `projects/${project.slug || project.id}`,
+    {
+      ar: {
+        title: `${project.titleAr} | دراسة حالة برمجية`,
+        description: project.summaryAr,
+      },
+      en: {
+        title: `${project.titleEn} | Software Project Case Study`,
+        description: project.summaryEn,
+      },
+    },
+    project.coverImage
+  );
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
@@ -102,11 +130,15 @@ export default async function ProjectDetailPage({ params }: Props) {
     (p: any) => p.slug === id || p.id === id
   );
 
-  if (projectIndex === -1) {
+  if (projectIndex === -1 || allProjects[projectIndex]?.isHidden) {
     notFound();
   }
 
   const project = allProjects[projectIndex];
+  const canonicalSlug = project.slug || project.id;
+  if (id !== canonicalSlug) {
+    permanentRedirect(`/${language}/projects/${canonicalSlug}`);
+  }
   const totalProjects = allProjects.length;
   const currentIndex = projectIndex + 1;
   const isUiUx = project.category === "uiux";
@@ -140,6 +172,71 @@ export default async function ProjectDetailPage({ params }: Props) {
     project.galleryImages && project.galleryImages.length > 0
       ? project.galleryImages
       : [project.coverImage];
+  const relatedProjects = allProjects
+    .filter((item: any) => !item.isHidden && item.id !== project.id)
+    .sort((a: any, b: any) => {
+      const sameCategory = Number(b.category === project.category) - Number(a.category === project.category);
+      return sameCategory || (a.order ?? 0) - (b.order ?? 0);
+    })
+    .slice(0, 3);
+
+  const pageUrl = `https://mohammed-aljazzar.vercel.app/${language}/projects/${canonicalSlug}`;
+  const projectStructuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: title,
+        description: summary,
+        inLanguage: language,
+        isPartOf: { "@id": "https://mohammed-aljazzar.vercel.app/#website" },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${pageUrl}#software`,
+        name: title,
+        description: summary,
+        applicationCategory: projectType || project.category,
+        operatingSystem: "Web",
+        image: absoluteUrl(project.coverImage),
+        dateCreated: year,
+        author: {
+          "@type": "Person",
+          name: "Mohammed Ibrahim Aljazzar",
+          url: "https://mohammed-aljazzar.vercel.app/ar",
+        },
+        keywords: project.techStack,
+      },
+      {
+        "@type": "CreativeWork",
+        "@id": `${pageUrl}#case-study`,
+        name: title,
+        description: summary,
+        image: absoluteUrl(project.coverImage),
+        inLanguage: language,
+        about: { "@id": `${pageUrl}#software` },
+        author: { "@id": "https://mohammed-aljazzar.vercel.app/#person" },
+      },
+      {
+        "@type": "Article",
+        "@id": `${pageUrl}#article`,
+        headline: title,
+        description: summary,
+        image: [absoluteUrl(project.coverImage)],
+        inLanguage: language,
+        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+        author: { "@id": "https://mohammed-aljazzar.vercel.app/#person" },
+        about: { "@id": `${pageUrl}#software` },
+      },
+      breadcrumbJsonLd(language, [
+        { name: language === "ar" ? "الرئيسية" : "Home", path: "" },
+        { name: language === "ar" ? "المشاريع" : "Projects", path: "/projects" },
+        { name: title, path: `/projects/${canonicalSlug}` },
+      ]),
+    ],
+  };
 
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   const BackArrow = isRTL ? ArrowRight : ArrowLeft;
@@ -184,7 +281,9 @@ export default async function ProjectDetailPage({ params }: Props) {
     projectStatusLabels[project.projectStatus] ?? projectStatusLabels.delivered;
 
   return (
-    <article className="min-h-screen text-slate-900 dark:text-slate-100">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectStructuredData) }} />
+      <article className="min-h-screen text-slate-900 dark:text-slate-100">
       {/* ══════════════════════════════════════════════
           HERO SECTION & KEY METADATA
          ══════════════════════════════════════════════ */}
@@ -641,6 +740,43 @@ export default async function ProjectDetailPage({ params }: Props) {
         )}
       </div>
 
+      {relatedProjects.length > 0 && (
+        <section className="border-t border-slate-200/80 bg-white py-10 dark:border-slate-800/80 dark:bg-[#0B1120] sm:py-12">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold text-teal-600 dark:text-teal-400">
+                  {language === "ar" ? "استكشف المزيد" : "Explore more"}
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
+                  {language === "ar" ? "مشاريع ودراسات حالة ذات صلة" : "Related projects & case studies"}
+                </h2>
+              </div>
+              <Link href={`/${language}/projects`} className="shrink-0 text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400">
+                {language === "ar" ? "كل المشاريع" : "All projects"}
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {relatedProjects.map((related: any) => (
+                <Link
+                  key={related.id}
+                  href={`/${language}/projects/${related.slug || related.id}`}
+                  className="group rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 transition-colors hover:border-teal-300 hover:bg-teal-50/60 dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-teal-800 dark:hover:bg-teal-950/20"
+                >
+                  <p className="text-xs font-semibold text-teal-600 dark:text-teal-400">{related.category?.toUpperCase()}</p>
+                  <h3 className="mt-2 line-clamp-2 text-sm font-bold leading-6 text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
+                    {language === "ar" ? related.titleAr : related.titleEn}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    {language === "ar" ? related.summaryAr : related.summaryEn}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ══════════════════════════════════════════════
           5. BOTTOM PAGINATION BAR (Prev / Next with Index)
              Matches "Previous project Shams Flowers | 02 / 06 | Next project Z Agency"
@@ -695,6 +831,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           </div>
         </div>
       </footer>
-    </article>
+      </article>
+    </>
   );
 }

@@ -46,14 +46,6 @@ export default function ExperiencePage() {
   const engineeringExps = activeExps.filter((e) => e.category === "engineering");
   const operationsExps = activeExps.filter((e) => e.category === "operations");
 
-  if (!isExperiencesLoaded) {
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading experience content">
-        <div className="h-[30rem] animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-900" />
-      </div>
-    );
-  }
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-20">
       {/* ══════════════════════════════════════════════

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -21,6 +22,12 @@ export const metadata: Metadata = {
   publisher: "Mohammed Aljazzar",
   verification: {
     google: "Lf9q7pDwF7DNT60uWv1c2uT1BqOnvrpW-Y6aIw_YIdY",
+    // Add BING_SITE_VERIFICATION in Vercel after claiming the site in Bing
+    // Webmaster Tools. Keeping the value in an environment variable avoids
+    // hard-coding a provider-specific verification token.
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : {},
   },
   robots: {
     index: true,
@@ -52,26 +59,48 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg", apple: "/favicon.svg" },
 };
 
-const personStructuredData = {
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Mohammed Aljazzar",
-  alternateName: "محمد الجزار",
-  url: "https://mohammed-aljazzar.vercel.app/ar",
-  image: "https://mohammed-aljazzar.vercel.app/assets/images/mohammed-aljazzar.jpg",
-  jobTitle: "Software Engineer & AI Specialist",
-  description: "Full-Stack Software Engineer, ERP developer, UI/UX designer, and technical trainer specializing in Odoo, ERPNext, Frappe, Next.js, and Django.",
-  knowsAbout: ["ERP", "Odoo", "ERPNext", "Frappe Framework", "Next.js", "Django", "Python", "UI/UX", "Artificial Intelligence"],
-  sameAs: [
-    "https://github.com/Mohammed-Aljazzar",
-    "https://www.linkedin.com/in/mohammed-aljazzar/",
-    "https://behance.net/moh_aljazzar",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://mohammed-aljazzar.vercel.app/#website",
+      url: "https://mohammed-aljazzar.vercel.app/ar",
+      name: "Mohammed Aljazzar Portfolio",
+      inLanguage: ["ar", "en"],
+      publisher: { "@id": "https://mohammed-aljazzar.vercel.app/#person" },
+    },
+    {
+      "@type": "Person",
+      "@id": "https://mohammed-aljazzar.vercel.app/#person",
+      name: "Mohammed Ibrahim Aljazzar",
+      alternateName: ["Mohammed Aljazzar", "محمد إبراهيم الجزار", "محمد الجزار"],
+      url: "https://mohammed-aljazzar.vercel.app/ar",
+      image: "https://mohammed-aljazzar.vercel.app/assets/images/mohammed-aljazzar.jpg",
+      jobTitle: "Software Engineer & AI Solutions Developer",
+      description: "Full-Stack Software Engineer, ERP developer, UI/UX designer, and technical trainer specializing in Odoo, ERPNext, Frappe, Next.js, and Django.",
+      knowsAbout: ["ERP", "Odoo", "ERPNext", "Frappe Framework", "Next.js", "Django", "Python", "UI/UX", "Artificial Intelligence"],
+      sameAs: [
+        "https://github.com/Mohammed-Aljazzar",
+        "https://www.linkedin.com/in/mohammed-aljazzar/",
+        "https://behance.net/moh_aljazzar",
+      ],
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://mohammed-aljazzar.vercel.app/ar#profile",
+      url: "https://mohammed-aljazzar.vercel.app/ar",
+      mainEntity: { "@id": "https://mohammed-aljazzar.vercel.app/#person" },
+      inLanguage: "ar",
+    },
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const requestHeaders = await headers();
+  const locale = requestHeaders.get("x-portfolio-locale") === "en" ? "en" : "ar";
   return (
-    <html lang="ar" dir="rtl" className="dark" suppressHydrationWarning>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -81,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personStructuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 antialiased selection:bg-teal-500 selection:text-white">

@@ -43,13 +43,28 @@ async function ensureSchema(): Promise<void> {
 }
 
 export async function readSettings<T>(key: string): Promise<T | null> {
+  const setting = await readSettingsWithMeta<T>(key);
+  return setting?.value ?? null;
+}
+
+/**
+ * Reads persisted content together with the database-managed modification time.
+ * Consumers such as sitemap generation must never invent a last-modified date.
+ */
+export async function readSettingsWithMeta<T>(
+  key: string
+): Promise<{ value: T; updatedAt: Date } | null> {
   await ensureSchema();
   const sql = getSql();
-  const rows = await sql`SELECT value_json FROM portfolio_settings WHERE setting_key = ${key} LIMIT 1`;
+  const rows = await sql`SELECT value_json, updated_at FROM portfolio_settings WHERE setting_key = ${key} LIMIT 1`;
   const value = rows[0]?.value_json;
   if (typeof value !== "string") return null;
   try {
-    return JSON.parse(value) as T;
+    const updatedAt = new Date(rows[0]?.updated_at);
+    return {
+      value: JSON.parse(value) as T,
+      updatedAt: Number.isNaN(updatedAt.getTime()) ? new Date(0) : updatedAt,
+    };
   } catch {
     return null;
   }

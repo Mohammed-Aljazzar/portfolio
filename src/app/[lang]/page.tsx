@@ -408,16 +408,6 @@ export default function HomePage() {
     },
   ];
 
-  // Do not paint bundled fallback content before Neon has answered; otherwise old
-  // images briefly replace the fresh images stored by the dashboard.
-  if (!isProfileLoaded || !areProjectsLoaded) {
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading portfolio">
-        <div className="h-[32rem] animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-900" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-24 sm:space-y-32 pb-24">
       {/* ══════════════════════════════════════════════
