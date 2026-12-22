@@ -101,6 +101,17 @@ export default function TrainingPage() {
     { length: Math.max(1, Math.ceil(16 / carouselPhotos.length)) },
     () => carouselPhotos
   ).flat();
+  // A content-aware signature restarts the seamless track when the dashboard
+  // replaces photos without changing their count.
+  const marqueeSignature = carouselPhotos
+    .map((photo: any) => `${photo.id || ""}:${photo.src || ""}`)
+    .join("|");
+
+  const photoCaption = (photo: any) => {
+    const preferred = language === "ar" ? photo.captionAr : photo.captionEn;
+    const fallback = language === "ar" ? photo.captionEn : photo.captionAr;
+    return preferred?.trim() || fallback?.trim() || (language === "ar" ? "لقطة من التدريب والمحاضرات" : "Training and workshop moment");
+  };
 
   useEffect(() => {
     const track = marqueeTrackRef.current;
@@ -136,7 +147,7 @@ export default function TrainingPage() {
       cancelAnimationFrame(frameId);
       observer.disconnect();
     };
-  }, [marqueePhotos.length]);
+  }, [marqueeSignature]);
   const getPartnerIcon = (nameAr: string) => {
     if (nameAr.includes("بيديا") || nameAr.includes("Pidea")) {
       return (
@@ -583,20 +594,20 @@ export default function TrainingPage() {
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <Image
                         src={photo.src}
-                        alt={language === "ar" ? photo.captionAr : photo.captionEn}
+                        alt={photoCaption(photo)}
                         fill
                         sizes="(max-width: 640px) 256px, 320px"
                         className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent p-3 pt-10">
                         <p className="line-clamp-2 text-xs font-bold leading-snug text-white drop-shadow-sm">
-                          {language === "ar" ? photo.captionAr : photo.captionEn}
+                          {photoCaption(photo)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
                       <span className="truncate text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                        {language === "ar" ? "لقطة من التدريب والمحاضرات" : "Training & workshop moment"}
+                        {photoCaption(photo)}
                       </span>
                       <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[9px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
                         {language === "ar" ? "عرض" : "VIEW"}
