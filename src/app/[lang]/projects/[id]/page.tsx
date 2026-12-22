@@ -28,6 +28,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { absoluteUrl, breadcrumbJsonLd, localizedMetadata } from "@/lib/seo";
+import ProjectImageGallery from "./ProjectImageGallery";
 
 interface Props {
   params: Promise<{
@@ -516,37 +517,12 @@ export default async function ProjectDetailPage({ params }: Props) {
             </p>
           </div>
 
-          {/* Primary Main Cover Image */}
-          <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <Image
-              src={project.coverImage || "/assets/images/projects/erp-smart-service.jpg"}
-              alt={title}
-              fill
-              className="object-cover object-center"
-              priority
-              sizes="(max-width: 1200px) 100vw, 1000px"
-            />
-          </div>
-
-          {/* Secondary Gallery Images */}
-          {gallery.length > 1 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {gallery.map((imgUrl: string, idx: number) => (
-                <div
-                  key={idx}
-                  className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-950 border border-slate-200/80 dark:border-slate-800"
-                >
-                  <Image
-                    src={imgUrl}
-                    alt={`${title} - screenshot ${idx + 1}`}
-                    fill
-                    className="object-cover object-center"
-                    sizes="(max-width: 768px) 100vw, 500px"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <ProjectImageGallery
+            coverImage={project.coverImage || "/assets/images/projects/erp-smart-service.jpg"}
+            galleryImages={gallery}
+            title={title}
+            language={language}
+          />
         </section>
 
         {/* SECTION: OVERVIEW & CHALLENGE / SOLUTION */}
