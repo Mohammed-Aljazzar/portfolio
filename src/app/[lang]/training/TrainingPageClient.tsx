@@ -25,9 +25,6 @@ import {
   CheckCircle2,
   Image as ImageIcon,
   Flame,
-  ChevronLeft,
-  ChevronRight,
-  Quote,
 } from "lucide-react";
 
 type TrainingData = {
@@ -46,7 +43,6 @@ export default function TrainingPageClient({ initialTrainingData }: { initialTra
   const [partners, setPartners] = useState<any[]>(initialTrainingData.trainingPartners);
   const [programs, setPrograms] = useState<any[]>(initialTrainingData.trainingPrograms);
   const [workshops, setWorkshops] = useState<any[]>(initialTrainingData.workshops);
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const marqueeGroupRef = useRef<HTMLDivElement>(null);
   const marqueePausedRef = useRef(false);
@@ -80,24 +76,6 @@ export default function TrainingPageClient({ initialTrainingData }: { initialTra
   const dynamicProgramsCount = programs.filter((p) => !p.isHidden).length;
   const dynamicWorkshopsCount = workshops.filter((w) => !w.isHidden).length;
   const dynamicPartnersCount = partners.filter((p) => !p.isHidden).length;
-
-  const testimonials = partners
-    .filter((partner) => !partner.isHidden)
-    .map((partner) => ({
-      name: language === "ar" ? partner.nameAr : partner.nameEn,
-      role: language === "ar" ? partner.roleAr : partner.roleEn,
-      quote:
-        (language === "ar" ? partner.descriptionAr : partner.descriptionEn) ||
-        (language === "ar"
-          ? "شراكة تدريبية معتمدة لتقديم برامج وورش تقنية عملية ذات أثر ملموس."
-          : "A trusted training partnership delivering practical, high-impact technical programs and workshops."),
-      logoUrl: partner.logoUrl,
-    }));
-  const selectedTestimonial = testimonials[activeTestimonial] || null;
-
-  useEffect(() => {
-    if (activeTestimonial >= testimonials.length) setActiveTestimonial(0);
-  }, [activeTestimonial, testimonials.length]);
 
   const totalTraineesCount =
     programs
@@ -411,88 +389,7 @@ export default function TrainingPageClient({ initialTrainingData }: { initialTra
       </section>
 
       {/* ══════════════════════════════════════════════
-          4. CLIENT & PARTNER TESTIMONIALS
-         ══════════════════════════════════════════════ */}
-      {selectedTestimonial && (
-        <section className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#020b26] px-5 py-10 sm:px-10 sm:py-14 lg:px-16 lg:py-16 text-center text-white shadow-2xl shadow-blue-950/20">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(79,70,229,0.34),transparent_32%),radial-gradient(circle_at_90%_24%,rgba(14,165,233,0.24),transparent_36%),linear-gradient(118deg,#080838_0%,#020a22_48%,#062f61_100%)]" />
-          <div className="pointer-events-none absolute -bottom-20 left-[-10%] h-48 w-[120%] rounded-[50%] border-t border-indigo-400/25" />
-          <div className="pointer-events-none absolute -bottom-28 left-[8%] h-52 w-[84%] rounded-[50%] border-t border-cyan-300/20" />
-
-          <div className="relative mx-auto flex max-w-5xl flex-col items-center">
-            <div className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-cyan-300 sm:text-base">
-              <span className="h-2 w-2 rounded-full bg-teal-300 shadow-[0_0_16px_rgba(45,212,191,1)]" />
-              {language === "ar" ? "آراء العملاء والشركاء" : "Client & Partner Feedback"}
-            </div>
-            <h2 className="text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-              {language === "ar" ? "تجربتهم " : "Their experience "}
-              <span className="bg-gradient-to-l from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
-                {language === "ar" ? "معنا" : "with us"}
-              </span>
-            </h2>
-
-            <div className="mt-7 flex w-full items-center justify-between gap-3 sm:mt-9">
-              <button
-                type="button"
-                aria-label={language === "ar" ? "الرأي السابق" : "Previous testimonial"}
-                onClick={() => setActiveTestimonial((current) => (current - 1 + testimonials.length) % testimonials.length)}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/35 text-white/90 transition hover:border-cyan-300 hover:bg-white/10 hover:text-cyan-200 sm:h-12 sm:w-12"
-              >
-                {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
-              </button>
-
-              <div className="max-w-4xl">
-                <Quote className="mx-auto mb-3 h-7 w-7 rotate-180 text-cyan-300/70 sm:h-9 sm:w-9" />
-                <p className="text-xl font-bold leading-relaxed text-slate-50 sm:text-3xl lg:text-4xl lg:leading-relaxed">
-                  {selectedTestimonial.quote}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                aria-label={language === "ar" ? "الرأي التالي" : "Next testimonial"}
-                onClick={() => setActiveTestimonial((current) => (current + 1) % testimonials.length)}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/35 text-white/90 transition hover:border-cyan-300 hover:bg-white/10 hover:text-cyan-200 sm:h-12 sm:w-12"
-              >
-                {isRTL ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
-              </button>
-            </div>
-
-            <div className="mt-8 flex flex-col items-center sm:mt-10">
-              <button
-                type="button"
-                onClick={() => setActiveTestimonial((current) => (current + 1) % testimonials.length)}
-                className="relative grid h-24 w-24 place-items-center overflow-hidden rounded-full border-[3px] border-cyan-300 bg-white p-3 shadow-[0_0_0_5px_rgba(34,211,238,0.16),0_0_34px_rgba(34,211,238,0.32)] sm:h-28 sm:w-28"
-                aria-label={language === "ar" ? "عرض الرأي التالي" : "Show next testimonial"}
-              >
-                {selectedTestimonial.logoUrl ? (
-                  <Image src={selectedTestimonial.logoUrl} alt={selectedTestimonial.name} fill sizes="112px" className="object-contain p-3" />
-                ) : (
-                  <Building2 className="h-9 w-9 text-slate-700" />
-                )}
-              </button>
-              <p className="mt-4 text-lg font-extrabold sm:text-2xl">{selectedTestimonial.name}</p>
-              <p className="mt-1 text-sm text-slate-300 sm:text-base">{selectedTestimonial.role}</p>
-            </div>
-
-            <div className="mt-7 flex items-center justify-center gap-2" aria-label={language === "ar" ? "اختيار رأي" : "Choose testimonial"}>
-              {testimonials.map((testimonial, index) => (
-                <button
-                  key={`${testimonial.name}-${index}`}
-                  type="button"
-                  onClick={() => setActiveTestimonial(index)}
-                  className={`h-2.5 rounded-full transition-all ${index === activeTestimonial ? "w-7 bg-cyan-300" : "w-2.5 bg-white/35 hover:bg-white/70"}`}
-                  aria-label={`${language === "ar" ? "عرض رأي" : "Show testimonial"} ${index + 1}`}
-                  aria-current={index === activeTestimonial ? "true" : undefined}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ══════════════════════════════════════════════
-          5. FILTER TABS (All / Programs / Workshops)
+          4. FILTER TABS (All / Programs / Workshops)
          ══════════════════════════════════════════════ */}
       <section className="space-y-8 text-start">
         <ScrollReveal>
