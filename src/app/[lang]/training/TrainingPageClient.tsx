@@ -34,6 +34,15 @@ type TrainingData = {
   workshops: any[];
 };
 
+// These were the original gallery assets. The gallery now only presents the
+// newly uploaded training photos managed from the dashboard.
+const legacyTrainingPhotoSources = new Set([
+  "/uploads/training/__________________1795691458960.png",
+  "/assets/images/training/trainer-1.png",
+  "/assets/images/training/trainer-2.png",
+  "/assets/images/training/trainer-3.jpg",
+]);
+
 export default function TrainingPageClient({ initialTrainingData }: { initialTrainingData: TrainingData }) {
   const { language, t, isRTL } = useLanguage();
   const [activeTab, setActiveTab] = useState<"all" | "programs" | "workshops">("all");
@@ -87,31 +96,18 @@ export default function TrainingPageClient({ initialTrainingData }: { initialTra
 
   // Fallback to overview.stats.traineesCount if both arrays happen to be empty
   const displayTrainees = totalTraineesCount > 0 ? totalTraineesCount : (overview?.stats?.traineesCount || 650);
-  const carouselPhotos = Array.isArray((overview as any)?.trainerPhotos) && (overview as any).trainerPhotos.length > 0
+  const carouselPhotos = (Array.isArray((overview as any)?.trainerPhotos)
     ? (overview as any).trainerPhotos
-    : [
-        {
-          src: "/assets/images/training/trainer-1.png",
-          captionAr: "المهندس محمد الجزار — مدرب ومحاضر تقني معتمد",
-          captionEn: "Eng. Mohammed Aljazzar — Certified Technical Instructor",
-        },
-        {
-          src: "/assets/images/training/trainer-2.png",
-          captionAr: "تقديم الورش التقنية والتدريب العملي المباشر",
-          captionEn: "Delivering hands-on technical workshops and training",
-        },
-        {
-          src: "/assets/images/training/trainer-3.jpg",
-          captionAr: "تمكين الكفاءات وتوجيه المتدربين نحو سوق العمل",
-          captionEn: "Empowering tech talent and career mentorship",
-        },
-      ];
+    : []
+  ).filter((photo: any) => photo?.src && !legacyTrainingPhotoSources.has(photo.src));
   // Keep each half of the marquee wider than any viewport. With only one or two
   // uploaded photos, two copies alone leave empty space before the loop repeats.
-  const marqueePhotos = Array.from(
-    { length: Math.max(1, Math.ceil(16 / carouselPhotos.length)) },
-    () => carouselPhotos
-  ).flat();
+  const marqueePhotos = carouselPhotos.length
+    ? Array.from(
+        { length: Math.max(1, Math.ceil(16 / carouselPhotos.length)) },
+        () => carouselPhotos
+      ).flat()
+    : [];
   // A content-aware signature restarts the seamless track when the dashboard
   // replaces photos without changing their count.
   const marqueeSignature = carouselPhotos
